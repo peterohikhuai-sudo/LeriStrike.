@@ -153,7 +153,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ====== Trystero loader (non-blocking, jsDelivr ESM) ======
+// ====== Trystero loader ======
 window.__joinRoom = null;
 window.__tryS = "loading";
 (async function loadTrystero(){
@@ -269,7 +269,7 @@ const busM=new THREE.Group();
 let S=null,run=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;
 const K={},T={mx:0,my:0};
 let CFG={mode:"solo",players:10,map:"grass",wx:"clear"};
-let MP={room:null,isHost:false,selfId:null,players:{},teams:"ffa",lastBroadcast:0,started:false};
+let MP={room:null,isHost:false,selfId:null,players:{},teams:"ffa",lastBroadcast:0,started:false,actions:null};
 
 // ====== PERSON ======
 function person(hue,pl,name){
@@ -574,16 +574,34 @@ function joinRoomByCode(code){
     $("#joinStatus").textContent="Failed: "+e.message;
   }
 }
+
+// ====== NETWORK HANDLERS (Trystero tuple API) ======
 function setupHandlers(){
   if(!MP.room)return;
-  const sendHello=MP.room.makeAction("hello");
-  const onHello=MP.room.makeAction("hello");
+
+  // makeAction returns [send, receive]
+  MP.actions={
+    hello:        MP.room.makeAction("hello"),
+    input:        MP.room.makeAction("input"),
+    state:        MP.room.makeAction("state"),
+    playerlist:   MP.room.makeAction("playerlist"),
+    clientready:  MP.room.makeAction("clientready")
+  };
+
+  const sendHello      = MP.actions.hello[0];
+  const onHello        = MP.actions.hello[1];
+  const onInput        = MP.actions.input[1];
+  const onState        = MP.actions.state[1];
+  const onPlayerList   = MP.actions.playerlist[1];
+  const onClientReady  = MP.actions.clientready[1];
+
   onHello((data,peerId)=>{
-    if(!MP.players[peerId])MP.players[peerId]={name:data.name||"Player",team:0,input:null};
-    else MP.players[peerId].name=data.name||"Player";
+    if(!MP.players[peerId])MP.players[peerId]={name:(data&&data.name)||"Player",team:0,input:null};
+    else MP.players[peerId].name=(data&&data.name)||"Player";
     updatePlayerListUI();
     if(MP.isHost)broadcastPlayerList();
   });
+
   MP.room.onPeerJoin(peerId=>{
     try{sendHello({name:SAVE.name});}catch(e){}
     if(MP.isHost){
@@ -596,10 +614,13 @@ function setupHandlers(){
         rp.peerId=peerId;rp.isRemote=true;
         rp.x=S.bus.x;rp.z=S.bus.z;rp.y=80;rp.ph="bus";
         S.remote.push(rp);
-        sendStateAction({type:"start",state:serializeState()},peerId);
+        MP.actions.state[0]({type:"start",state:serializeState()},peerId);
       }
+    }else{
+      try{MP.actions.clientready[0]({ready:true});}catch(e){}
     }
   });
+
   MP.room.onPeerLeave(peerId=>{
     delete MP.players[peerId];
     if(MP.isHost){
@@ -607,38 +628,47 @@ function setupHandlers(){
       if(S&&S.remote)S.remote=S.remote.filter(r=>r.peerId!==peerId);
     }
   });
+
   if(MP.isHost){
-    const onInput=MP.room.makeAction("input");
     onInput((data,peerId)=>{
       if(MP.players[peerId])MP.players[peerId].input=data;
     });
-    const onReady=MP.room.makeAction("clientready");
-    onReady((data,peerId)=>{
+    onClientReady((data,peerId)=>{
       if(S&&S.cfg&&S.cfg.mode==="mp"){
-        sendStateAction({type:"start",state:serializeState()},peerId);
+        MP.actions.state[0]({type:"start",state:serializeState()},peerId);
       }
     });
   }else{
-    const onState=MP.room.makeAction("state");
     onState(data=>{applyState(data);});
-    const onList=MP.room.makeAction("playerlist");
-    onList(list=>{MP.players=list.others||{};updatePlayerListUI();});
-    try{MP.room.makeAction("clientready")({ready:true});}catch(e){}
+    onPlayerList(list=>{MP.players=(list&&list.others)||{};updatePlayerListUI();});
   }
 }
+
 function broadcastPlayerList(){
-  if(!MP.room||!MP.isHost)return;
+  if(!MP.room||!MP.isHost||!MP.actions)return;
   try{
     const others={};
     for(const pid of Object.keys(MP.players))others[pid]={name:MP.players[pid].name};
-    MP.room.makeAction("playerlist")({others,hostId:MP.selfId});
+    MP.actions.playerlist[0]({others,hostId:MP.selfId});
     updatePlayerListUI();
   }catch(e){}
 }
+
 function sendStateAction(data,target){
-  if(!MP.room)return;
-  try{MP.room.makeAction("state")(data,target);}catch(e){}
+  if(!MP.room||!MP.actions)return;
+  try{
+    if(target)MP.actions.state[0](data,target);
+    else MP.actions.state[0](data);
+  }catch(e){}
 }
+
+function broadcastState(force){
+  if(!MP.room||!MP.isHost||!S||!MP.actions)return;
+  if(!force&&S.t-MP.lastBroadcast<0.05)return;
+  MP.lastBroadcast=S.t;
+  sendStateAction({type:"state",state:serializeState()});
+}
+
 function serializeState(){
   if(!S)return null;
   const ser=e=>e?{
@@ -656,12 +686,7 @@ function serializeState(){
     kills:S.kills,earned:S.earned,over:S.over
   };
 }
-function broadcastState(force){
-  if(!MP.room||!MP.isHost||!S)return;
-  if(!force&&S.t-MP.lastBroadcast<0.05)return;
-  MP.lastBroadcast=S.t;
-  sendStateAction({type:"state",state:serializeState()});
-}
+
 function applyState(data){
   if(!data)return;
   if(data.type==="start"){
@@ -725,6 +750,7 @@ function applyState(data){
   if(S.over!==st.over)S.over=st.over;
   if(S.over){run=false;endMP(st);}
 }
+
 function endMP(st){
   const meAlive=S.p.alive;
   setTimeout(()=>{
@@ -735,11 +761,13 @@ function endMP(st){
     $("#ov").style.display="flex";$("#cfg").hidden=true;
   },900);
 }
+
 function sendLocalInput(){
-  if(!MP.room||MP.isHost)return;
+  if(!MP.room||MP.isHost||!MP.actions)return;
   const inp={f:T.my,s:T.mx,yaw,pitch,fire,sprint:sprintHeld,piece:S?S.piece:0};
-  try{MP.room.makeAction("input")(inp);}catch(e){}
+  try{MP.actions.input[0](inp);}catch(e){}
 }
+
 function applyRemoteInputs(dt){
   if(!MP.isHost||!S)return;
   for(const rp of S.remote){
@@ -1334,7 +1362,14 @@ function rewardFor(players,wxId,mapId){
 document.querySelectorAll("#modeOpts button").forEach(b=>{
   b.onclick=()=>{
     CFG.mode=b.dataset.mode;renderCfg();
-    if(CFG.mode==="host"&&!MP.room)hostRoom();
+    if(CFG.mode==="host"){
+      if(window.__tryS==="ok"&&window.__joinRoom){
+        if(!MP.room)hostRoom();
+        else $("#mpStatus").textContent="Room already active: "+($("#roomCodeDisplay").textContent||"");
+      }else{
+        $("#mpStatus").textContent="Multiplayer still loading or unavailable. Wait a second and try again.";
+      }
+    }
   };
 });
 document.querySelectorAll("#teamOpts button").forEach(b=>{
@@ -1373,7 +1408,7 @@ $("#startBtn").onclick=()=>{
     if(!MP.room){hostRoom();setTimeout(()=>newGameMPHost(),500);}
     else newGameMPHost();
   }else if(CFG.mode==="join"){
-    if(MP.room){try{MP.room.makeAction("clientready")({ready:true});}catch(e){}}
+    if(MP.room&&MP.actions){try{MP.actions.clientready[0]({ready:true});}catch(e){}}
   }
   run=true;setPiece(0);
   cam.fov=70;cam.updateProjectionMatrix();
