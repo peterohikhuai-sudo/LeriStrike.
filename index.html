@@ -50,6 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .lbrow .c{color:#3ddc84;font-weight:800}
 #startBtn{font:900 1.2rem system-ui;padding:1rem 2.6rem;border:0;border-radius:14px;background:linear-gradient(90deg,#ff2d6f,#ffb020);color:#fff;cursor:pointer;box-shadow:0 10px 34px rgba(255,45,111,.4);margin-top:1rem}
 #mpCode{text-transform:uppercase;font-weight:900;letter-spacing:.1em}
+#mpCopy{padding:.6rem 1rem;border:0;border-radius:8px;background:#38bdf8;color:#04121e;font-weight:900;cursor:pointer;margin-left:.4rem}
 </style>
 </head>
 <body>
@@ -168,6 +169,33 @@ let CFG={players:10,map:"grass",wx:"clear"};
 const MP={peer:null,conn:null,isHost:false,peers:{},mode:'ffa',team:0};
 const mpStatus=t=>{const el=document.getElementById('mpStatus');if(el)el.textContent=t;};
 
+// ---------- Name tag sprite ----------
+function makeTag(text){
+  const c=document.createElement('canvas');
+  c.width=256;c.height=64;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,0.6)';
+  ctx.fillRect(8,8,240,48);
+  ctx.strokeStyle='rgba(255,255,255,0.35)';
+  ctx.lineWidth=3;
+  ctx.strokeRect(8,8,240,48);
+  ctx.font='900 30px system-ui,sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle='#ffd23f';
+  ctx.strokeStyle='#000';
+  ctx.lineWidth=4;
+  ctx.strokeText(text,128,34);
+  ctx.fillText(text,128,34);
+  const tex=new THREE.CanvasTexture(c);
+  tex.minFilter=THREE.LinearFilter;
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  spr.scale.set(3,0.75,1);
+  spr.position.y=3.2;
+  spr.renderOrder=999;
+  return spr;
+}
+
 // ---------- Config UI ----------
 function rewardFor(players,wxId,mapId){
 const wx=WX.find(w=>w.id===wxId),mp=MAPS.find(m=>m.id===mapId);
@@ -204,7 +232,7 @@ $("#go").onclick=()=>{$("#cfg").hidden=false;$("#shop").hidden=true;$("#htp").hi
 $("#shopb").onclick=()=>{const s=$("#shop");s.hidden=!s.hidden;if(!s.hidden){$("#cfg").hidden=true;$("#htp").hidden=true;renderShop();}};
 $("#htpb").onclick=()=>{const h=$("#htp");h.hidden=!h.hidden;if(!h.hidden){$("#cfg").hidden=true;$("#shop").hidden=true;}};
 
-// Insert multiplayer UI into #cfg after it exists
+// Multiplayer UI
 document.getElementById('cfg').insertAdjacentHTML('beforeend',`
 <h3>🌐 Multiplayer</h3>
 <div class="cfgrow">
@@ -214,39 +242,62 @@ document.getElementById('cfg').insertAdjacentHTML('beforeend',`
 <button data-m="teams">Teams</button>
 </div></div>
 <div class="cfgrow">
+<label>Your name (shows over your head)</label>
+<input id="mpName" placeholder="Player" maxlength="12" style="padding:.6rem;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);width:100%;font-weight:800">
+</div>
+<div class="cfgrow">
 <button id="mpHost" style="padding:.6rem 1.2rem;border:0;border-radius:8px;background:#8b5cf6;color:#fff;font-weight:900;cursor:pointer">HOST</button>
-<input id="mpCode" placeholder="Friend's ID" style="padding:.6rem;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);width:150px;margin-left:.5rem">
+<input id="mpCode" placeholder="4-char code" maxlength="4" style="padding:.6rem;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);width:150px;margin-left:.5rem;text-align:center;font-size:1.1rem">
 <button id="mpJoin" style="padding:.6rem 1.2rem;border:0;border-radius:8px;background:#3ddc84;color:#04120a;font-weight:900;cursor:pointer">JOIN</button>
 </div>
-<div id="mpStatus" style="color:#ffd23f;font-weight:800;margin:.5rem 0"></div>
+<div id="mpStatus" style="color:#ffd23f;font-weight:800;margin:.5rem 0;font-size:1.1rem"></div>
+<div id="mpCodeWrap" style="display:none;margin:.5rem 0">
+<span style="font-size:.85rem;color:#a49bbd">Share this code:</span><br>
+<span id="mpCodeShow" style="font-size:2rem;font-weight:900;letter-spacing:.3em;color:#ffd23f;font-family:monospace"></span>
+<button id="mpCopy">Copy</button>
+</div>
 `);
 
 document.querySelectorAll('#mpMode button').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('#mpMode button').forEach(x=>x.classList.remove('on'));
 b.classList.add('on');MP.mode=b.dataset.m;});
 
+function getName(){const n=document.getElementById('mpName').value.trim();return n||('P'+(Math.random()*100|0));}
+function getShortId(){return Math.random().toString(36).slice(2,6).toUpperCase();}
+
 document.getElementById('mpHost').onclick=()=>{
-MP.peer=new Peer();MP.isHost=true;
-MP.peer.on('open',id=>mpStatus('YOUR ID: '+id+'  — send this to your friend'));
+MP.peer=new Peer(getShortId());MP.isHost=true;
+MP.peer.on('open',id=>{
+document.getElementById('mpCodeShow').textContent=id;
+document.getElementById('mpCodeWrap').style.display='block';
+mpStatus('Waiting for friend...');
+});
 MP.peer.on('connection',c=>{MP.conn=c;wireConn();mpStatus('Friend connected! Starting...');});
 MP.peer.on('error',e=>mpStatus('Error: '+e.type));
 };
 
 document.getElementById('mpJoin').onclick=()=>{
-const id=document.getElementById('mpCode').value.trim();
-if(!id)return mpStatus('Enter the host ID first');
-MP.peer=new Peer();MP.isHost=false;
+const id=document.getElementById('mpCode').value.trim().toUpperCase();
+if(id.length<3)return mpStatus('Enter the 4-char code from your friend');
+MP.peer=new Peer(getShortId());MP.isHost=false;
 MP.peer.on('open',()=>{MP.conn=MP.peer.connect(id,{reliable:true});wireConn();mpStatus('Connecting...');});
 MP.peer.on('error',e=>mpStatus('Error: '+e.type));
 };
 
+document.getElementById('mpCopy').onclick=()=>{
+const t=document.getElementById('mpCodeShow').textContent;
+navigator.clipboard?.writeText(t);
+document.getElementById('mpCopy').textContent='Copied!';
+setTimeout(()=>document.getElementById('mpCopy').textContent='Copy',1200);
+};
+
 function wireConn(){
 const c=MP.conn;
-c.on('open',()=>{if(!MP.isHost){mpStatus('Connected! Waiting for host...');c.send({type:'hello',mode:MP.mode});}});
+c.on('open',()=>{if(!MP.isHost){mpStatus('Connected! Waiting for host...');c.send({type:'hello',mode:MP.mode,name:getName()});}});
 c.on('data',d=>{
-if(d.type==='hello'){if(MP.isHost){MP.team=0;c.send({type:'team',team:1});}startMatch();}
-if(d.type==='team')MP.team=d.team;
-if(d.type==='state'&&S&&MP.peers.other){const e=MP.peers.other;e.x=d.x;e.y=d.y;e.z=d.z;e.yaw=d.yaw;e.hp=d.hp;e.alive=d.alive;e.ph=d.ph;e.m.visible=d.alive;}
+if(d.type==='hello'){if(MP.isHost){MP.team=0;c.send({type:'team',team:1,name:getName()});}startMatch(d.name);}
+if(d.type==='team'){MP.team=d.team;if(d.name)MP.remoteName=d.name;}
+if(d.type==='state'&&S&&MP.peers.other){const e=MP.peers.other;e.x=d.x;e.y=d.y;e.z=d.z;e.yaw=d.yaw;e.hp=d.hp;e.alive=d.alive;e.ph=d.ph;e.m.visible=d.alive;if(e.tag)e.tag.visible=d.alive&&d.ph==='land';}
 if(d.type==='shoot'&&S){const m=new THREE.Mesh(gBul,mBul);m.position.set(d.x,d.y,d.z);scene.add(m);S.bul.push({x:d.x,y:d.y,z:d.z,vx:d.vx,vz:d.vz,l:0,life:1.2,d:d.dmg,o:null,m});}
 if(d.type==='hit'&&S)dmg(S.p,d.dmg,null);
 if(d.type==='start')startMatch();
@@ -254,13 +305,16 @@ if(d.type==='start')startMatch();
 c.on('close',()=>mpStatus('Disconnected'));
 }
 
-function startMatch(){
+function startMatch(remoteName){
 document.getElementById('ov').style.display='none';
 newGame();setPiece(0);run=true;
 if(S){
 const e=mk(false);e.isRemote=true;MP.peers.other=e;S.bots.push(e);
 scene.remove(e.m);
 e.m=person(d_teamColor(),false);
+const label=remoteName||MP.remoteName||'PLAYER';
+e.tag=makeTag(label);
+e.m.add(e.tag);
 scene.add(e.m);
 }
 if(MP.isHost&&MP.conn&&MP.conn.open)MP.conn.send({type:'start'});
@@ -274,7 +328,7 @@ const p=S.p;
 MP.conn.send({type:'state',x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),yaw:+yaw.toFixed(2),hp:Math.round(p.hp),alive:p.alive,ph:p.ph});
 },66);
 
-// ---------- Map / weather build ----------
+// ---------- Map / weather ----------
 function buildWorld(){
 if(ground){scene.remove(ground);ground.geometry.dispose();ground.material.dispose();ground=null;}
 if(sea){scene.remove(sea);sea.geometry.dispose();sea.material.dispose();sea=null;}
