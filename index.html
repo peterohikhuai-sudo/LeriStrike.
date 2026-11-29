@@ -552,7 +552,16 @@ function hostRoom(){
   const code=genCode();
   $("#roomCodeDisplay").textContent=code;
   try{
-    MP.room=window.__joinRoom({appId:"leristrike-v1",maxUsers:8},code);
+    MP.room=window.__joinRoom({
+      appId:"leristrike-v1",
+      maxUsers:8,
+      relayUrls:[
+        "wss://relay.damus.io",
+        "wss://nos.lol",
+        "wss://relay.nostr.band",
+        "wss://nostr.mom"
+      ]
+    },code);
     MP.isHost=true;MP.selfId=MP.room.selfId;
     $("#mpStatus").textContent="Room created! Waiting for players...";
     setupHandlers();
@@ -566,7 +575,16 @@ function joinRoomByCode(code){
     return;
   }
   try{
-    MP.room=window.__joinRoom({appId:"leristrike-v1",maxUsers:8},code.toUpperCase().trim());
+    MP.room=window.__joinRoom({
+      appId:"leristrike-v1",
+      maxUsers:8,
+      relayUrls:[
+        "wss://relay.damus.io",
+        "wss://nos.lol",
+        "wss://relay.nostr.band",
+        "wss://nostr.mom"
+      ]
+    },code.toUpperCase().trim());
     MP.isHost=false;
     setupHandlers();
     $("#joinStatus").textContent="Connecting...";
@@ -575,12 +593,12 @@ function joinRoomByCode(code){
   }
 }
 
-// ====== NETWORK HANDLERS (Trystero tuple API) ======
+// ====== NETWORK HANDLERS (Trystero 0.27.0 tuple API) ======
 function setupHandlers(){
   if(!MP.room)return;
 
-  // makeAction returns [send, receive]
-  MP.actions={
+  // Trystero 0.27.0: makeAction returns [send, receive] tuple
+  MP.actions = {
     hello:        MP.room.makeAction("hello"),
     input:        MP.room.makeAction("input"),
     state:        MP.room.makeAction("state"),
@@ -588,6 +606,7 @@ function setupHandlers(){
     clientready:  MP.room.makeAction("clientready")
   };
 
+  // Destructure: [0]=send, [1]=receive
   const sendHello      = MP.actions.hello[0];
   const onHello        = MP.actions.hello[1];
   const onInput        = MP.actions.input[1];
@@ -595,12 +614,15 @@ function setupHandlers(){
   const onPlayerList   = MP.actions.playerlist[1];
   const onClientReady  = MP.actions.clientready[1];
 
-  onHello((data,peerId)=>{
-    if(!MP.players[peerId])MP.players[peerId]={name:(data&&data.name)||"Player",team:0,input:null};
-    else MP.players[peerId].name=(data&&data.name)||"Player";
-    updatePlayerListUI();
-    if(MP.isHost)broadcastPlayerList();
-  });
+  // Guard every receiver with typeof check
+  if(typeof onHello === "function"){
+    onHello((data, peerId)=>{
+      if(!MP.players[peerId])MP.players[peerId]={name:(data&&data.name)||"Player",team:0,input:null};
+      else MP.players[peerId].name=(data&&data.name)||"Player";
+      updatePlayerListUI();
+      if(MP.isHost)broadcastPlayerList();
+    });
+  }
 
   MP.room.onPeerJoin(peerId=>{
     try{sendHello({name:SAVE.name});}catch(e){}
@@ -614,7 +636,7 @@ function setupHandlers(){
         rp.peerId=peerId;rp.isRemote=true;
         rp.x=S.bus.x;rp.z=S.bus.z;rp.y=80;rp.ph="bus";
         S.remote.push(rp);
-        MP.actions.state[0]({type:"start",state:serializeState()},peerId);
+        try{MP.actions.state[0]({type:"start",state:serializeState()},peerId);}catch(e){}
       }
     }else{
       try{MP.actions.clientready[0]({ready:true});}catch(e){}
@@ -630,17 +652,25 @@ function setupHandlers(){
   });
 
   if(MP.isHost){
-    onInput((data,peerId)=>{
-      if(MP.players[peerId])MP.players[peerId].input=data;
-    });
-    onClientReady((data,peerId)=>{
-      if(S&&S.cfg&&S.cfg.mode==="mp"){
-        MP.actions.state[0]({type:"start",state:serializeState()},peerId);
-      }
-    });
+    if(typeof onInput === "function"){
+      onInput((data,peerId)=>{
+        if(MP.players[peerId])MP.players[peerId].input=data;
+      });
+    }
+    if(typeof onClientReady === "function"){
+      onClientReady((data,peerId)=>{
+        if(S&&S.cfg&&S.cfg.mode==="mp"){
+          try{MP.actions.state[0]({type:"start",state:serializeState()},peerId);}catch(e){}
+        }
+      });
+    }
   }else{
-    onState(data=>{applyState(data);});
-    onPlayerList(list=>{MP.players=(list&&list.others)||{};updatePlayerListUI();});
+    if(typeof onState === "function"){
+      onState(data=>{applyState(data);});
+    }
+    if(typeof onPlayerList === "function"){
+      onPlayerList(list=>{MP.players=(list&&list.others)||{};updatePlayerListUI();});
+    }
   }
 }
 
@@ -655,7 +685,7 @@ function broadcastPlayerList(){
 }
 
 function sendStateAction(data,target){
-  if(!MP.room||!MP.actions)return;
+  if(!MP.room||!MP.actions||!MP.actions.state)return;
   try{
     if(target)MP.actions.state[0](data,target);
     else MP.actions.state[0](data);
