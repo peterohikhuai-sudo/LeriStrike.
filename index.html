@@ -165,7 +165,19 @@ const busM=new THREE.Group();{const bd=new THREE.Mesh(new THREE.BoxGeometry(6,4,
 let S=null,run=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;const K={},T={mx:0,my:0};
 let CFG={players:10,map:"grass",wx:"clear"};
 
-// ============ MULTIPLAYER (PeerJS) ============
+// ============ MULTIPLAYER (PeerJS + Metered TURN) ============
+const ICE_CFG = {
+  config: {
+    iceServers: [
+      { urls: "stun:stun.relay.metered.ca:80" },
+      { urls: "turn:global.relay.metered.ca:80", username: "c865011c2c9c4d87df0951ce", credential: "6rIm+aM8wTL4NuNs" },
+      { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "c865011c2c9c4d87df0951ce", credential: "6rIm+aM8wTL4NuNs" },
+      { urls: "turn:global.relay.metered.ca:443", username: "c865011c2c9c4d87df0951ce", credential: "6rIm+aM8wTL4NuNs" },
+      { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "c865011c2c9c4d87df0951ce", credential: "6rIm+aM8wTL4NuNs" }
+    ]
+  }
+};
+
 const MP={peer:null,conn:null,isHost:false,peers:{},mode:'ffa',team:0};
 const mpStatus=t=>{const el=document.getElementById('mpStatus');if(el)el.textContent=t;};
 
@@ -266,7 +278,7 @@ function getName(){const n=document.getElementById('mpName').value.trim();return
 function getShortId(){return Math.random().toString(36).slice(2,6).toUpperCase();}
 
 document.getElementById('mpHost').onclick=()=>{
-MP.peer=new Peer(getShortId());MP.isHost=true;
+MP.peer=new Peer(getShortId(), ICE_CFG);MP.isHost=true;
 MP.peer.on('open',id=>{
 document.getElementById('mpCodeShow').textContent=id;
 document.getElementById('mpCodeWrap').style.display='block';
@@ -279,7 +291,7 @@ MP.peer.on('error',e=>mpStatus('Error: '+e.type));
 document.getElementById('mpJoin').onclick=()=>{
 const id=document.getElementById('mpCode').value.trim().toUpperCase();
 if(id.length<3)return mpStatus('Enter the 4-char code from your friend');
-MP.peer=new Peer(getShortId());MP.isHost=false;
+MP.peer=new Peer(getShortId(), ICE_CFG);MP.isHost=false;
 MP.peer.on('open',()=>{MP.conn=MP.peer.connect(id,{reliable:true});wireConn();mpStatus('Connecting...');});
 MP.peer.on('error',e=>mpStatus('Error: '+e.type));
 };
