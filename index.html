@@ -176,7 +176,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <b>Friendly fire is ON.</b> Your bullets hurt allies the same as enemies.<br><br>
 
-<b>Bots do NOT target their own team.</b> Enemy bots shoot you and your allies. Ally bots shoot enemies only.<br><br>
+<b>Bots do NOT target their own team.</b> Enemy bots hunt you and your allies. Ally bots actively hunt enemies, move into firing range, strafe in fights, and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
 
 <b>Revive system:</b><br>
 • HP 0 → <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
@@ -255,7 +255,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button>
 
 <div id="cfg" hidden>
-<h3>⚙️ Match Setup</h3>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between"><h3>⚙️ Match Setup</h3><button id="changeModeBtn" type="button" style="padding:.55rem .8rem;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.15);color:#8bdcff;font:800 .85rem system-ui;cursor:pointer">↔ CHANGE GAME TYPE</button></div>
 <div class="cfgrow" id="teamSizeRow" style="display:none">
 <label>Your team size: <span id="allyCount">3</span> (you + <span id="allyN">2</span> allies)</label>
 <input id="allyIn" type="range" min="2" max="20" step="1" value="3" style="width:100%">
@@ -356,9 +356,9 @@ const WX=[
 {id:"storm",n:"Storm",mult:1.4,skyMul:.3,fogMul:.5,sunI:.3,hemiI:.5,rain:700,sprintMul:.85,aimMul:.8}
 ];
 const DIFF={
-easy:{aimJitter:.30,reactMul:1.6,sightMul:.7,accMul:.6},
-normal:{aimJitter:.12,reactMul:1.0,sightMul:1.0,accMul:1.0},
-hard:{aimJitter:.05,reactMul:.7,sightMul:1.3,accMul:1.4}
+easy:{aimJitter:.22,reactMul:1.25,sightMul:1.05,accMul:.85},
+normal:{aimJitter:.075,reactMul:.8,sightMul:1.35,accMul:1.2},
+hard:{aimJitter:.025,reactMul:.48,sightMul:1.8,accMul:1.55}
 };
 const VEH=[
 {id:"sedan",n:"Sedan",price:0,color:0x3b82f6,maxSpd:26,accel:18,turn:1.8,hp:160},
@@ -634,6 +634,7 @@ function loadMag(e){const s=e.inventory&&e.inventory[e.slot];if(!s)return;if(s.m
 
 function mk(pl,isBot,isRemote,team){
 const w=pl?{t:START[SAVE.starter].t,r:START[SAVE.starter].r}:randW();
+if(isBot&&!pl&&Math.random()<.72){w.t=[2,4,5,9,1,3][Math.floor(Math.random()*6)];w.r=Math.max(w.r,1);}
 const isTeamMode=CFG.mode==="teams";
 const ally=isTeamMode&&team===TEAM_ALLY;
 const enemy=isTeamMode&&team===TEAM_ENEMY;
@@ -650,11 +651,11 @@ w:w,
 inventory:[{t:w.t,r:w.r}],
 slot:0,
 reserve:{
-light:Math.round((pl?120:60)*ammoMul),
-heavy:Math.round((pl?60:40)*ammoMul),
-shell:Math.round((pl?20:16)*ammoMul),
-sniper:Math.round((pl?10:8)*ammoMul),
-special:Math.round((pl?0:24)*ammoMul)
+light:Math.round((pl?120:150)*ammoMul),
+heavy:Math.round((pl?60:100)*ammoMul),
+shell:Math.round((pl?20:40)*ammoMul),
+sniper:Math.round((pl?10:18)*ammoMul),
+special:Math.round((pl?0:40)*ammoMul)
 },
 fr:-1,fcd:0,fz:0,bn:0,
 stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
@@ -1143,7 +1144,8 @@ if(cw.t!==0){
 }
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
-e.cd=w.rate*(e.pl?1:2.2/sprintMul);
+const botRate=CFG.diff==="hard"?.72:(CFG.diff==="normal"?.9:1.2);
+e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
 if(S.bul.length>250)S.bul.shift();
@@ -1345,7 +1347,7 @@ if(b.downed){
   continue;
 }
 const dToP=Math.hypot(b.x-p.x,b.z-p.z);
-if(dToP>80&&(frameCount+bi)%5!==0)continue;
+if(dToP>150&&(frameCount+bi)%3!==0)continue;
 if(b.ph==="bus"){b.x=B.x;b.z=B.z;b.y=80;if(S.t>=b.jt||B.x>R+50){jump(b);b.tx=rnd(-R*.6,R*.6);b.tz=rnd(-R*.6,R*.6)}continue}
 if(b.ph==="fall"){const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;b.x+=ax/al*14*dt;b.z+=az/al*14*dt;phys(b,dt);continue}
 b.cd-=dt;b.tt-=dt;if(b.fz>0){phys(b,dt);continue}
@@ -1354,7 +1356,7 @@ if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x
 }
 // bots auto-reload when their magazine is empty
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=70*(dconf.sightMul||1);
+let tg=null,bd=115*(dconf.sightMul||1);
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -1397,9 +1399,24 @@ if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
 let teamSp=1;
 if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
-const bsp=6*(b.sprint?1.55:1)*teamSp;
+const bsp=(CFG.diff==="hard"?9.5:CFG.diff==="normal"?8.5:7.2)*(b.sprint?1.45:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
-if(tg){b.yaw=Math.atan2(-(tg.x-b.x),-(tg.z-b.z));if(bd<55&&!fleeing)shoot(b,b.yaw+rnd(-dconf.aimJitter,dconf.aimJitter)*2);}
+if(tg){
+  const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
+  b.yaw=Math.atan2(-tx,-tz);
+  // Aggressive combat movement: close distance, then strafe instead of wandering away.
+  if(!fleeing){
+    const ideal=CFG.diff==="hard"?22:30;
+    const side=(Math.sin(S.t*2.1+bi*2.7)>=0?1:-1);
+    if(td>ideal+7){b.tx=tg.x-tx/td*ideal;b.tz=tg.z-tz/td*ideal;}
+    else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
+    else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
+  }
+  if(bd<88&&!fleeing){
+    const aimScale=dconf.aimJitter||.08;
+    shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>55?1.5:1));
+  }
+}
 else b.yaw=Math.atan2(-ax,-az);
 if(tg&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
 if(dToP<50){
@@ -1952,6 +1969,12 @@ function renderTsPerks(){
     owned.map(p=>`<span style="background:rgba(255,176,32,.25);border:1px solid #ffb020;color:#ffd98a;padding:.25rem .6rem;border-radius:8px;font-size:.8rem;font-weight:800">${p.icon} ${p.n}</span>`).join('')+'</div>';
 }
 const pci=$("#pcountIn");if(pci)pci.addEventListener("input",e=>{CFG.players=+e.target.value;renderCfg();});
+const changeModeBtn=document.getElementById("changeModeBtn");
+if(changeModeBtn)changeModeBtn.onclick=()=>{
+  if(S&&run){msg("Finish or forfeit the current match before changing game type.");return;}
+  const ov=document.getElementById("ov");if(ov)ov.style.display="none";
+  const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
+};
 const allyI=$("#allyIn");if(allyI)allyI.addEventListener("input",e=>{
   CFG.teamSize=+e.target.value;
   CFG.players=CFG.teamSize*2;
@@ -1989,25 +2012,23 @@ const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
 }
 },80);
 
-document.getElementById("modeSolo").onclick=()=>{
+function chooseGameMode(mode){
+  CFG.mode=mode;
+  if(mode==="teams"){
+    CFG.teamSize=Math.max(2,CFG.teamSize||3);
+    CFG.players=CFG.teamSize*2;
+  }
   const ms=document.getElementById("modeScr");if(ms)ms.style.display="none";
-  CFG.mode="solo";
-  const ov=document.getElementById("ov");if(ov)ov.style.display="flex";
-  renderCfg();
-  startMusic();
-};
-document.getElementById("modeTeam").onclick=()=>{
-  const ms=document.getElementById("modeScr");if(ms)ms.style.display="none";
-  CFG.mode="teams";
-  CFG.teamSize=Math.max(2,CFG.teamSize);
-  CFG.players=CFG.teamSize*2;
   const ov=document.getElementById("ov");if(ov)ov.style.display="flex";
   const cfg=document.getElementById("cfg");if(cfg)cfg.hidden=false;
   const shop=document.getElementById("shop");if(shop)shop.hidden=true;
   const htp=document.getElementById("htp");if(htp)htp.hidden=true;
+  const go=document.getElementById("go");if(go)go.textContent="PLAY";
   renderCfg();
   startMusic();
-};
+}
+document.getElementById("modeSolo").onclick=()=>chooseGameMode("solo");
+document.getElementById("modeTeam").onclick=()=>chooseGameMode("teams");
 
 document.getElementById("tsShop").onclick=()=>{
   const shp=document.getElementById("teamShopScr");if(shp)shp.style.display="flex";
