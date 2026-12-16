@@ -52,6 +52,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .lbrow .c{color:#3ddc84;font-weight:800}
 #startBtn{font:900 1.2rem system-ui;padding:1rem 2.6rem;border:0;border-radius:14px;background:linear-gradient(90deg,#ff2d6f,#ffb020);color:#fff;cursor:pointer;box-shadow:0 10px 34px rgba(255,45,111,.4);margin-top:1rem}
 #hintBack{font-size:.6rem;color:#555a6e;letter-spacing:.02em;margin-top:2rem;opacity:.6;font-family:monospace}
+#deathUI{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);display:none;gap:.6rem;z-index:6}
+#deathUI button{padding:.9rem 1.6rem;border:0;border-radius:12px;font:900 1rem system-ui;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#specBtn{background:#38bdf8;color:#04121e}
+#endBtn{background:#ff5a5a;color:#fff}
 </style>
 </head>
 <body>
@@ -66,6 +70,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="bar"><div id="hpb"></div></div>
 </div>
 <div id="msg"></div>
+<div id="deathUI">
+<button id="specBtn">👁 Spectate</button>
+<button id="endBtn">✖ End Match</button>
+</div>
 <button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button>
 
 <div id="ov"><div>
@@ -113,6 +121,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <script>
 if(typeof THREE==="undefined"){document.getElementById("sub").textContent="Could not load the 3D library. Check your internet connection and reload the page.";document.getElementById("go").disabled=true;throw new Error("three.js missing")}
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),R=260;
+const $$=s=>document.querySelector(s); // same as $, safe alias
+function setText(sel,txt){const el=document.querySelector(sel);if(el)el.textContent=txt;}
+function setStyle(sel,prop,val){const el=document.querySelector(sel);if(el&&el.style)el.style[prop]=val;}
+function setHTML(sel,html){const el=document.querySelector(sel);if(el)el.innerHTML=html;}
 const WP=[{n:"Pistol",rate:.3,dmg:18,pel:1,sp:.02,spd:95},{n:"Shotgun",rate:.9,dmg:10,pel:6,sp:.13,spd:80},{n:"Rifle",rate:.12,dmg:13,pel:1,sp:.04,spd:110},{n:"Sniper",rate:1.3,dmg:75,pel:1,sp:0,spd:170}];
 const RA=[["Common",0x9aa0a6,1],["Uncommon",0x3ddc84,1.1],["Rare",0x38bdf8,1.25],["Epic",0xa855f7,1.45],["Legendary",0xffb020,1.7]];
 const PN=["Wall","Floor","Ramp"],hx6=n=>"#"+n.toString(16).padStart(6,"0");
@@ -155,7 +167,6 @@ const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE)
 const earn=n=>{SAVE.coins+=n;if(S)S.earned=(S.earned||0)+n};
 const randW=()=>({t:Math.floor(rnd(0,4)),r:Math.min(4,Math.floor(Math.pow(Math.random(),2.2)*5))});
 
-// ---------- THREE scene ----------
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,1,.1,900);
 const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -370,7 +381,7 @@ S.vehs.forEach(v=>{if(v.m){scene.remove(v.m);disposeObj(v.m);}});
 if(S.roads)S.roads.forEach(r=>{if(r.m)scene.remove(r.m);});
 S=null;
 }
-function msg(t){const m=$("#msg");m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>m.style.opacity=0,2400)}
+function msg(t){const m=$("#msg");if(!m)return;m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>{const mm=$("#msg");if(mm)mm.style.opacity=0},2400)}
 
 function addBox(x,z,hx,hz,h,y,col,ty,hp){
 const m=new THREE.Mesh(new THREE.BoxGeometry(hx*2,h,hz*2),new THREE.MeshStandardMaterial({color:col,roughness:.8}));
@@ -406,7 +417,6 @@ makeRoad(0,0,R,roadW/2);
 makeRoad(0,0,roadW/2,R);
 makeRoad(0,-R*.55,R,roadW/2);
 makeRoad(0,R*.55,R,roadW/2);
-// reuse materials for obstacle types
 const treeTrunkMat=new THREE.MeshStandardMaterial({color:0x7a5230,roughness:1});
 const treeLeafMat=new THREE.MeshStandardMaterial({color:0x1f7a3a,roughness:.9});
 const rockMat=new THREE.MeshStandardMaterial({color:0xcfd6e0,roughness:1});
@@ -519,7 +529,7 @@ if(!e.veh)return;
 const v=e.veh;
 v.driver=null;e.veh=null;
 e.x=v.x-Math.cos(v.yaw)*3.5;e.z=v.z-Math.sin(v.yaw)*3.5;e.y=getH(e.x,e.z,e.y);
-$("#vehPill").style.display="none";
+const vp=$("#vehPill");if(vp)vp.style.display="none";
 }
 function exitVehAction(e){exitVehInternal(e);}
 function enterVeh(e){
@@ -528,8 +538,8 @@ const v=nearestVeh(e);
 if(!v)return;
 v.driver=e;e.veh=v;
 e.x=v.x;e.z=v.z;e.y=getH(e.x,e.z,e.y);
-$("#vehPill").style.display='inline-block';
-$("#vehName").textContent=v.spec.n;
+const vp=$("#vehPill");if(vp)vp.style.display='inline-block';
+const vn=$("#vehName");if(vn)vn.textContent=v.spec.n;
 if(e.pl)msg("Entered "+v.spec.n+" — W/S drive, A/D steer, SPACE handbrake, E exit, G despawn");
 }
 function nearestVeh(e){
@@ -687,7 +697,7 @@ gx=Math.round((e.x+fx*6)/5)*5,gz=Math.round((e.z+fz*6)/5)*5,ty=S.piece;
 if(S.walls.some(w=>Math.abs(w.x-gx)<2.6&&Math.abs(w.z-gz)<2.6))return;
 e.wood-=10;addPiece(ty,gx,gz,sx,sz);
 }
-function setPiece(i){S.piece=i;$("#pc").textContent=PN[i];$("#tp").textContent=PN[i].toUpperCase()}
+function setPiece(i){S.piece=i;const pc=$("#pc");if(pc)pc.textContent=PN[i];const tp=$("#tp");if(tp)tp.textContent=PN[i].toUpperCase()}
 
 function newGame(){
 clearAll();
@@ -736,7 +746,7 @@ if(T.mx!==0)steer=-T.mx;
 vehPhysics(v,dt,{accel,steer,brake});
 p.yaw=v.yaw;
 if(fire)shoot(p,aimAssist(p));
-$("#vehSpd").textContent=Math.round(Math.abs(v.speed)*3.6);
+const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6);
 }else{
 let f=T.my,s=T.mx;
 if(K.w||K.arrowup)f++;if(K.s||K.arrowdown)f--;if(K.d||K.arrowright)s++;if(K.a||K.arrowleft)s--;
@@ -845,15 +855,15 @@ end(true,1);
 
 function showDeathUI(){
 if(specMode)return;
-$("#deathUI").style.display='flex';
-$("#specBtn").onclick=()=>{
-specMode=true;
-$("#deathUI").style.display='none';
-};
-$("#endBtn").onclick=()=>{
-$("#deathUI").style.display='none';
+const ui=$("#deathUI");
+if(!ui)return;
+ui.style.display='flex';
+const sb=$("#specBtn"), eb=$("#endBtn");
+if(sb)sb.onclick=()=>{specMode=true;ui.style.display='none';};
+if(eb)eb.onclick=()=>{
+ui.style.display='none';
 const aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
-const aliveHumans=(S.p.alive?1:0);
+const aliveHumans=(S&&S.p&&S.p.alive?1:0);
 const place=aliveBots+aliveHumans+1;
 end(false,place);
 };
@@ -874,14 +884,17 @@ document.exitPointerLock&&document.exitPointerLock();
 lastPointerLockExit=performance.now();
 setTimeout(()=>{
 run=false;
-$("#ttl").textContent=win?"VICTORY ROYALE!":"ELIMINATED";
-$("#sub").textContent=win
+const ttl=$("#ttl");if(ttl)ttl.textContent=win?"VICTORY ROYALE!":"ELIMINATED";
+const sub=$("#sub");if(sub)sub.textContent=win
 ?`You are the last one standing on ${mp.n} (${wx.n}). Eliminations: ${S.kills}. Earned ${S.earned} Lerocoins.`
 :`You placed #${pl} on ${mp.n} (${wx.n}) with ${S.kills} elimination(s). Earned ${S.earned} Lerocoins.`;
-$("#go").textContent="PLAY";
+const go=$("#go");if(go)go.textContent="PLAY";
 renderShop();renderCfg();renderLeaderboard();
-$("#ov").style.display="flex";$("#cfg").hidden=true;$("#shop").hidden=true;$("#htp").hidden=true;
-$("#deathUI").style.display='none';
+const ov=$("#ov");if(ov)ov.style.display="flex";
+const cfg=$("#cfg");if(cfg)cfg.hidden=true;
+const shop=$("#shop");if(shop)shop.hidden=true;
+const htp=$("#htp");if(htp)htp.hidden=true;
+const dui=$("#deathUI");if(dui)dui.style.display='none';
 },900);
 }
 
@@ -941,17 +954,26 @@ for(const b of S.bots){if(b.alive){mmc.beginPath();mmc.arc(110+b.x*k,110+b.z*k,3
 mmc.fillStyle="#fff";mmc.beginPath();mmc.arc(110+p.x*k,110+p.z*k,5,0,7);mmc.fill();
 const aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
 const aliveHumans=(p.alive?1:0);
-$("#left").textContent=aliveBots+aliveHumans;
-$("#kills").textContent=S.kills;
-$("#storm").textContent=Math.max(0,Math.ceil(st.next-S.t));
+setText("#left",String(aliveBots+aliveHumans));
+setText("#kills",String(S.kills));
+setText("#storm",String(Math.max(0,Math.ceil(st.next-S.t))));
 const w=WP[p.w.t],r=RA[p.w.r];
-$("#wp").textContent=r[0]+" "+w.n;$("#wp").style.color=hx6(r[1]);
-const fr=p.fr>=0?FR[p.fr]:null;$("#fr").textContent=fr?fr.n+(p.fcd>0?" ("+Math.ceil(p.fcd)+"s)":" [F] ready"):"No fruit";$("#fr").style.color=fr?hx6(fr.c):"#999";
-$("#cg").textContent=SAVE.coins;$("#ammo").textContent=p.ammo;$("#wood").textContent=p.wood;
-$("#hpb").style.width=Math.max(0,p.hp)+"%";$("#shb").style.width=p.sh+"%";
-$("#stb").style.width=Math.max(0,Math.min(100,p.stam))+"%";
-$("#stb").style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";
-$("#invPill").style.display=p.invis?"inline-block":"none";
+const wpEl=$("#wp");
+if(wpEl){wpEl.textContent=r[0]+" "+w.n;wpEl.style.color=hx6(r[1]);}
+const frEl=$("#fr");
+if(frEl){
+const fr=p.fr>=0?FR[p.fr]:null;
+frEl.textContent=fr?fr.n+(p.fcd>0?" ("+Math.ceil(p.fcd)+"s)":" [F] ready"):"No fruit";
+frEl.style.color=fr?hx6(fr.c):"#999";
+}
+setText("#cg",String(SAVE.coins));
+setText("#ammo",String(p.ammo));
+setText("#wood",String(p.wood));
+setStyle("#hpb","width",Math.max(0,p.hp)+"%");
+setStyle("#shb","width",p.sh+"%");
+const stbEl=$("#stb");
+if(stbEl){stbEl.style.width=Math.max(0,Math.min(100,p.stam))+"%";stbEl.style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";}
+const invEl=$("#invPill");if(invEl)invEl.style.display=p.invis?"inline-block":"none";
 }
 function frame(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(S){if(run)update(dt);draw()}requestAnimationFrame(frame)}
 
@@ -1005,7 +1027,7 @@ $("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation(
 $("#ib").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleInvis();},{passive:false});
 
 function renderShop(){
-$("#cn").textContent=SAVE.coins;const d=c=>c?"disabled":"";
+setText("#cn",String(SAVE.coins));const d=c=>c?"disabled":"";
 let o='<h3>Fruits (equipped each match)</h3><div class="sg">';
 FR.forEach((f,i)=>{const own=SAVE.fruits.includes(i),eq=SAVE.eq===i;o+=`<div class="sc"><b style="color:${hx6(f.c)}">${f.n}</b><small>Cooldown ${f.cd}s</small><button data-t="f" data-i="${i}" ${d(eq||(!own&&SAVE.coins<PR[i]))}>${eq?"Equipped":own?"Equip":"Buy 🪙"+PR[i]}</button></div>`});
 o+='</div><h3>Starter Weapons</h3><div class="sg">';
@@ -1016,7 +1038,7 @@ OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div cla
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
 VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
 o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
-$("#shop").innerHTML=o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), and winning.</p>';
+setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), and winning.</p>');
 }
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const i=+b.dataset.i;
 if(b.dataset.t==="f"){if(!SAVE.fruits.includes(i)){if(SAVE.coins<PR[i])return;SAVE.coins-=PR[i];SAVE.fruits.push(i)}SAVE.eq=i}
@@ -1027,6 +1049,7 @@ store();renderShop()});
 
 function renderLeaderboard(){
 const lb=$("#lbRows");
+if(!lb)return;
 if(!SAVE.leaderboard.length){lb.innerHTML='<div class="keys">No runs yet. Play a match to set a record!</div>';return}
 lb.innerHTML=SAVE.leaderboard.slice(0,5).map((r,i)=>
 `<div class="lbrow"><span class="p">#${i+1}</span><span class="m">${r.map} · ${r.wx} · ${r.players}p — ${r.kills} elim${r.win?" · 🏆 VICTORY":""}</span><span class="c">+${r.coins} 🪙</span></div>`
@@ -1037,23 +1060,25 @@ const wx=WX.find(w=>w.id===wxId),mp=MAPS.find(m=>m.id===mapId);
 return {elim:Math.round((20+players)*wx.mult*mp.mult),roy:Math.round((100+players*10)*wx.mult*mp.mult)};
 }
 function renderCfg(){
-$("#pcount").textContent=CFG.players;
-$("#pcountIn").value=CFG.players;
-const mo=$("#mapOpts");mo.innerHTML="";
-MAPS.forEach(m=>{const b=document.createElement("button");b.textContent=m.n;b.className=CFG.map===m.id?"on":"";b.onclick=()=>{CFG.map=m.id;renderCfg();};mo.appendChild(b);});
-const wo=$("#wxOpts");wo.innerHTML="";
-WX.forEach(w=>{const b=document.createElement("button");b.textContent=w.n;b.className=CFG.wx===w.id?"on":"";b.onclick=()=>{CFG.wx=w.id;renderCfg();};wo.appendChild(b);});
+setText("#pcount",String(CFG.players));
+const pci=$("#pcountIn");if(pci)pci.value=CFG.players;
+const mo=$("#mapOpts");
+if(mo){mo.innerHTML="";
+MAPS.forEach(m=>{const b=document.createElement("button");b.textContent=m.n;b.className=CFG.map===m.id?"on":"";b.onclick=()=>{CFG.map=m.id;renderCfg();};mo.appendChild(b);});}
+const wo=$("#wxOpts");
+if(wo){wo.innerHTML="";
+WX.forEach(w=>{const b=document.createElement("button");b.textContent=w.n;b.className=CFG.wx===w.id?"on":"";b.onclick=()=>{CFG.wx=w.id;renderCfg();};wo.appendChild(b);});}
 const r=rewardFor(CFG.players,CFG.wx,CFG.map);
 const wx=WX.find(w=>w.id===CFG.wx);
-$("#rewardPrev").innerHTML=`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory Royale: <b style="color:#ffd23f">+${r.roy}</b> 🪙<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`;
+setHTML("#rewardPrev",`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory Royale: <b style="color:#ffd23f">+${r.roy}</b> 🪙<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`);
 }
-$("#pcountIn").addEventListener("input",e=>{CFG.players=+e.target.value;renderCfg();});
-$("#go").onclick=()=>{$("#cfg").hidden=false;$("#shop").hidden=true;$("#htp").hidden=true;renderCfg();};
-$("#shopb").onclick=()=>{const s=$("#shop");s.hidden=!s.hidden;if(!s.hidden){$("#cfg").hidden=true;$("#htp").hidden=true;renderShop();}};
-$("#htpb").onclick=()=>{const h=$("#htp");h.hidden=!h.hidden;if(!h.hidden){$("#cfg").hidden=true;$("#shop").hidden=true;}};
+const pci=$("#pcountIn");if(pci)pci.addEventListener("input",e=>{CFG.players=+e.target.value;renderCfg();});
+$("#go").onclick=()=>{const c=$("#cfg"),s=$("#shop"),h=$("#htp");if(c)c.hidden=false;if(s)s.hidden=true;if(h)h.hidden=true;renderCfg();};
+$("#shopb").onclick=()=>{const s=$("#shop"),c=$("#cfg"),h=$("#htp");if(!s)return;s.hidden=!s.hidden;if(!s.hidden){if(c)c.hidden=true;if(h)h.hidden=true;renderShop();}};
+$("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;h.hidden=!h.hidden;if(!h.hidden){if(c)c.hidden=true;if(s)s.hidden=true;}};
 
 $("#startBtn").onclick=()=>{
-$("#ov").style.display="none";
+const ov=$("#ov");if(ov)ov.style.display="none";
 yaw=0;pitch=.15;T.mx=T.my=0;jT=null;lT=null;mx=0;my=0;fire=false;fbTouchId=null;sprintHeld=false;sbTouchId=null;jbTouchId=null;
 lowPerfMode=false;slowFrames=0;
 ren.shadowMap.enabled=true;
@@ -1063,9 +1088,14 @@ cam.fov=70;cam.updateProjectionMatrix();
 if(!matchMedia("(pointer:coarse)").matches&&ren.domElement.requestPointerLock)try{ren.domElement.requestPointerLock()}catch(_){}
 };
 
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){if(S)run=false;}
+else{last=performance.now();if(S&&!S.over)run=true;}
+});
+
 renderShop();renderCfg();renderLeaderboard();
-$("#ttl").textContent="LERISTRIKE";
-$("#ov").style.display="flex";
+const ttl=$("#ttl");if(ttl)ttl.textContent="LERISTRIKE";
+const ov=$("#ov");if(ov)ov.style.display="flex";
 buildWorld();
 requestAnimationFrame(frame);
 </script>
