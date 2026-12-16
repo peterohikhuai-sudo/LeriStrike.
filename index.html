@@ -280,7 +280,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car OR revives a downed ally. I toggles invisibility once unlocked. P pauses. M mutes music.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles or revives ally, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause.</p>
 <p class="keys">Team mode: allies have cyan ALLY tags, enemies have red ENEMY tags. Friendly fire IS ON. When HP hits 0 → DOWNED for 15s — ally can revive by holding E nearby.</p>
 </div>
@@ -433,21 +433,26 @@ let reviveTarget=null;
 let playerTeam=0;
 const TEAM_ALLY=0, TEAM_ENEMY=1;
 
+let _grassTex=null,_roadTex=null;
 function makeGrassTexture(){
+if(_grassTex)return _grassTex;
 const c=document.createElement('canvas');c.width=128;c.height=128;
 const x=c.getContext('2d');
 x.fillStyle='#4aa35a';x.fillRect(0,0,128,128);
 for(let i=0;i<800;i++){const g=rnd(60,140);x.fillStyle=`rgba(${g*0.3|0},${g|0},${g*0.35|0},0.5)`;x.fillRect(rnd(0,128),rnd(0,128),2,2);}
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(R/20,R/20);return t;
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(R/20,R/20);
+_grassTex=t;return t;
 }
 function makeRoadTexture(){
+if(_roadTex)return _roadTex;
 const c=document.createElement('canvas');c.width=128;c.height=128;
 const x=c.getContext('2d');
 x.fillStyle='#2b2d33';x.fillRect(0,0,128,128);
 for(let i=0;i<600;i++){x.fillStyle='rgba(255,255,255,0.03)';x.fillRect(rnd(0,128),rnd(0,128),2,2);}
 x.fillStyle='#ffd23f';
 for(let i=0;i<128;i+=24){x.fillRect(58,i,12,14);}
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,20);return t;
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,20);
+_roadTex=t;return t;
 }
 function buildSky(mp,wx){
 if(skyDome){scene.remove(skyDome);skyDome.geometry.dispose();skyDome.material.dispose();skyDome=null;}
@@ -607,6 +612,10 @@ scene.add(v.m);
 return v;
 }
 
+/* per-slot magazine helpers */
+function saveMag(e){const s=e.inventory&&e.inventory[e.slot];if(s)s.mag=e.ammo}
+function loadMag(e){const s=e.inventory&&e.inventory[e.slot];if(!s)return;if(s.mag===undefined)s.mag=WP[s.t].max;e.ammo=s.mag}
+
 function mk(pl,isBot,isRemote,team){
 const w=pl?{t:START[SAVE.starter].t,r:START[SAVE.starter].r}:randW();
 const isTeamMode=CFG.mode==="teams";
@@ -619,17 +628,17 @@ if(isTeamMode&&hasPerk("shield"))startSh=50;
 const ammoMul=isTeamMode&&hasPerk("ammo")?1.5:1;
 const p={
 x:0,z:0,y:80,vy:0,m:person(pl?OUT[SAVE.out].h:rnd(0,360),pl,isBot&&!pl,enemy),
-hp:maxHp,sh:startSh,ammo:pl?80:40,wood:pl?60:20,cd:0,pl,yaw:rnd(0,6),
+hp:maxHp,sh:startSh,ammo:0,wood:pl?60:20,cd:0,pl,yaw:rnd(0,6),
 tx:0,tz:0,tt:0,alive:true,ph:"bus",gl:false,jt:rnd(1.5,11),
 w:w,
-inventory:pl?[{t:w.t,r:w.r}]:[w],
+inventory:[{t:w.t,r:w.r}],
 slot:0,
 reserve:{
-light:Math.round((pl?120:30)*ammoMul),
-heavy:Math.round((pl?60:15)*ammoMul),
-shell:Math.round((pl?20:8)*ammoMul),
-sniper:Math.round((pl?10:4)*ammoMul),
-special:Math.round((pl?0:0)*ammoMul)
+light:Math.round((pl?120:60)*ammoMul),
+heavy:Math.round((pl?60:40)*ammoMul),
+shell:Math.round((pl?20:16)*ammoMul),
+sniper:Math.round((pl?10:8)*ammoMul),
+special:Math.round((pl?0:24)*ammoMul)
 },
 fr:-1,fcd:0,fz:0,bn:0,
 stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
@@ -638,6 +647,7 @@ team:team||0,isAlly:!!ally,isEnemy:!!enemy,
 downed:false,downTimer:0,maxHp:maxHp,
 name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):""))
 };
+loadMag(p);
 if(isTeamMode&&!pl&&isBot){
   const tag=makeTag(ally?"ALLY":"ENEMY",ally?"#38bdf8":"#ff5a5a");
   p.m.add(tag);
@@ -661,7 +671,7 @@ S.loot.forEach(l=>{if(l.m){scene.remove(l.m);disposeObj(l.m);}});
 S.bul.forEach(b=>{if(b.m)scene.remove(b.m);});
 S.fx.forEach(f=>{if(f.m){scene.remove(f.m);disposeObj(f.m);}});
 S.vehs.forEach(v=>{if(v.m){scene.remove(v.m);disposeObj(v.m);}});
-if(S.roads)S.roads.forEach(r=>{if(r.m)scene.remove(r.m);});
+if(S.roads)S.roads.forEach(r=>{if(r.m){scene.remove(r.m);try{r.m.geometry.dispose()}catch(_){}}});
 S=null;myCar=null;specMode=false;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 }
 function msg(t){const m=$("#msg");if(!m)return;m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>{const mm=$("#msg");if(mm)mm.style.opacity=0},2400)}
@@ -885,8 +895,9 @@ msg("👻 The edge gives you a power! Press I to toggle invisibility");
 return;
 }
 if(CFG.mode==="teams"&&!e.downed&&(e.pl||e.isAlly)){
-  const anyAllyAlive=(e.pl?1:0)+S.bots.filter(b=>b.isAlly&&b.alive&&!b.downed).length+(e.isAlly?1:0)>0;
-  if(anyAllyAlive){
+  // FIX: count only OTHER living teammates (not the dying entity itself)
+  const others=(e.pl?0:(S.p.alive&&!S.p.downed&&!specMode?1:0))+S.bots.filter(b=>b!==e&&b.alive&&b.isAlly&&!b.downed).length;
+  if(others>0){
     startDowned(e);
     if(!e.pl)msg("⚠ "+e.name+" is downed!");
     return;
@@ -896,7 +907,7 @@ const victimTeam=e.pl?'me':(e.isAlly?'ally':(e.isEnemy?'enemy':'neutral'));
 const killerTeam=by?(by.pl?'me':(by.isAlly?'ally':(by.isEnemy?'enemy':'neutral'))):'storm';
 const victimName=e.pl?"YOU":(e.isAlly?"ALLY":(e.isEnemy?"ENEMY":(e.name||"Bot")));
 const killerName=by?(by.pl?"YOU":(by.isAlly?"ALLY":(by.isEnemy?"ENEMY":(by.name||"Bot")))):"STORM";
-const weaponUsed=by&&by.w?WP[by.w.t].n:"Storm";
+const weaponUsed=by&&by.w?WP[currentWeapon(by).t].n:"Storm";
 const kCls=killerTeam==='me'?'me':(killerTeam==='ally'?'ally':(killerTeam==='enemy'?'enemy':''));
 const vCls=victimTeam==='me'?'me':(victimTeam==='ally'?'ally':(victimTeam==='enemy'?'enemy':''));
 killFeed(killerName,victimName,weaponUsed,kCls,vCls);
@@ -970,13 +981,19 @@ for(const w of v.m.userData.wheels)w.rotation.x-=spin;
 function currentWeapon(e){if(!e||!e.inventory)return {t:0,r:0};return e.inventory[e.slot]||e.inventory[0]||{t:0,r:0};}
 function switchSlot(e,idx){
 if(idx<0||idx>=9||!e.inventory[idx])return;
+if(idx===e.slot)return;
+saveMag(e);
 e.slot=idx;
+e.reloading=0;
+loadMag(e);
 if(e.pl)msg("Slot "+(idx+1)+": "+WP[currentWeapon(e).t].n);
 }
 function pickupWeapon(e,w){
 if(!e.inventory)e.inventory=[{t:w.t,r:w.r}];
 const old=e.inventory[e.slot];
 e.inventory[e.slot]={t:w.t,r:w.r};
+e.reloading=0;
+loadMag(e);
 if(old){if(e.pl)msg("Slot "+(e.slot+1)+": "+RA[w.r][0]+" "+WP[w.t].n+" (replaced "+WP[old.t].n+")");}
 else{if(e.pl)msg("Slot "+(e.slot+1)+": "+RA[w.r][0]+" "+WP[w.t].n);}
 }
@@ -1183,11 +1200,14 @@ stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0},
 earned:0};
 placeObstacles(mp);
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
-if(CFG.mode==="teams"){
 const tp=$("#teamPill");
+if(CFG.mode==="teams"){
 if(tp){tp.style.display='inline-block';tp.textContent="👥 "+CFG.teamSize+"v"+CFG.teamSize;}
 msg("TEAMS: "+CFG.teamSize+"v"+CFG.teamSize+" — ally tags cyan, enemy tags red. Revive downed allies!");
-}else msg("Press SPACE (or FIRE) to jump from the bus!");
+}else{
+if(tp)tp.style.display='none';
+msg("Press SPACE (or FIRE) to jump from the bus!");
+}
 }
 
 function update(dt){
@@ -1316,6 +1336,8 @@ b.cd-=dt;b.tt-=dt;if(b.fz>0){phys(b,dt);continue}
 if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fruit":"gun");
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
+// bots auto-reload when their magazine is empty
+if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
 let tg=null,bd=70*(dconf.sightMul||1);
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
@@ -1335,6 +1357,8 @@ if(CFG.mode==="teams"&&b.isAlly&&!tg){
     }
   }
 }
+// FIX: 'fleeing' must be declared outside the if/else so it is in scope below
+let fleeing=false;
 if(reviveGoal){
   b.tx=reviveGoal.x;b.tz=reviveGoal.z;
   const d=Math.hypot(reviveGoal.x-b.x,reviveGoal.z-b.z);
@@ -1345,8 +1369,8 @@ if(reviveGoal){
     }
   }
 }else{
-const fleeing=b.hp<30&&tg;
-if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
+  fleeing=!!(b.hp<30&&tg);
+  if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
 }
 const canSprint=b.ph==="land"&&b.fz<=0;
 if(fleeing&&canSprint&&b.stam>25)b.sprint=true;
@@ -1418,7 +1442,8 @@ for(const l of S.loot){l.m.rotation.y+=dt*2;l.m.position.y=1+Math.sin(S.t*3+l.x)
 if(!S.over&&S&&S.p){
 if(CFG.mode==="teams"){
   const enemiesAlive=countEnemiesAlive();
-  const alliesAlive=countAlliesAlive()+(p.alive&&!p.downed?1:0);
+  const pLive=(p.alive&&!p.downed&&!specMode)?1:0;
+  const alliesAlive=countAlliesAlive()+pLive;
   if(specMode){
     if(enemiesAlive===0){end(true,1);return;}
     if(alliesAlive===0){end(false,enemiesAlive+1);return;}
@@ -1465,7 +1490,6 @@ if(eb)eb.onclick=()=>{
   let place=deathPlacement||1;
   if(CFG.mode==="teams"){
     const enemiesAlive=countEnemiesAlive();
-    const alliesAlive=countAlliesAlive();
     win=enemiesAlive===0;
     place=enemiesAlive+1;
   }else{
@@ -1499,7 +1523,8 @@ if(!S||S.over)return;
 S.over=true;
 if(CFG.mode==="teams"){
   const enemiesAlive=countEnemiesAlive();
-  const alliesAlive=countAlliesAlive()+(S.p.alive&&!S.p.downed?1:0);
+  const pLive=(S.p.alive&&!S.p.downed&&!specMode)?1:0;
+  const alliesAlive=countAlliesAlive()+pLive;
   if(enemiesAlive===0)win=true;
   if(alliesAlive===0&&enemiesAlive>0)win=false;
 }
@@ -1599,7 +1624,7 @@ aliveBots=countEnemiesAlive()+countAlliesAlive();
 }else{
 aliveBots=S.bots.filter(b=>b&&b.alive&&b.isBot).length;
 }
-const aliveHumans=(p.alive?1:0);
+const aliveHumans=(p.alive&&!specMode?1:0);
 setText("#left",String(aliveBots+aliveHumans));
 setText("#kills",String(S.kills));
 setText("#storm",String(Math.max(0,Math.ceil(st.next-S.t))));
@@ -1618,7 +1643,7 @@ setText("#cg",String(SAVE.coins));
 if(cw.t===0)setText("#ammo","∞");
 else setText("#ammo",p.ammo+"/"+(p.reserve[w.ammo]||0));
 setText("#wood",String(p.wood));
-setStyle("#hpb","width",Math.max(0,p.hp)+"%");
+setStyle("#hpb","width",Math.max(0,p.hp/p.maxHp*100)+"%");
 setStyle("#shb","width",p.sh+"%");
 const stbEl=$("#stb");if(stbEl){stbEl.style.width=Math.max(0,Math.min(100,p.stam))+"%";stbEl.style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";}
 const invEl=$("#invPill");if(invEl)invEl.style.display=(p.invis||specMode)?"inline-block":"none";
@@ -1667,7 +1692,7 @@ const own=SAVE.starters.includes(i);
 const card=document.createElement("div");card.className="pcard";
 card.innerHTML=`<b style="color:${hx6(RA[s.r][1])}">${s.n}</b><small>${RA[s.r][0]} ${WP[s.t].n}</small><br><button ${own?"":"disabled"}>${SAVE.starter===i?"Equipped":own?"Use":"Locked"}</button>`;
 const btn=card.querySelector("button");
-if(btn&&!btn.disabled){btn.className=SAVE.starter===i?"on":"";btn.onclick=()=>{SAVE.starter=i;if(S&&S.p){S.p.inventory[0]={t:s.t,r:s.r};S.p.slot=0;}store();renderPauseMenu();};}
+if(btn&&!btn.disabled){btn.className=SAVE.starter===i?"on":"";btn.onclick=()=>{SAVE.starter=i;if(S&&S.p){saveMag(S.p);S.p.inventory[0]={t:s.t,r:s.r};S.p.slot=0;S.p.reloading=0;loadMag(S.p);}store();renderPauseMenu();};}
 wg.appendChild(card);
 });
 sg.innerHTML="";
@@ -1714,6 +1739,14 @@ if(e.button===2){if(S.p.veh)exitVehAction(S.p);else build(S.p);}
 else if(!specMode&&!S.p.downed)fire=true});
 addEventListener("mouseup",()=>fire=false);
 addEventListener("contextmenu",e=>e.preventDefault());
+// Esc releases pointer lock without firing keydown: use that to open the pause menu
+document.addEventListener("pointerlockchange",()=>{
+if(document.pointerLockElement)return;
+if(!run||!S||S.over||paused)return;
+if(matchMedia("(pointer:coarse)").matches)return;
+if(performance.now()-lastPointerLockExit<500)return;
+togglePause();
+});
 let jT=null,lT=null;
 ren.domElement.addEventListener("touchstart",e=>{e.preventDefault();for(const t of e.changedTouches){if(t.clientX<innerWidth/2&&!jT)jT={id:t.identifier,x:t.clientX,y:t.clientY};else if(t.clientX>=innerWidth/2&&!lT)lT={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
 ren.domElement.addEventListener("touchmove",e=>{e.preventDefault();for(const t of e.changedTouches){
@@ -1722,7 +1755,7 @@ else if(lT&&t.identifier===lT.id){yaw-=(t.clientX-lT.x)*.006;pitch=Math.max(-.3,
 const te=e=>{for(const t of e.changedTouches){if(jT&&t.identifier===jT.id){jT=null;T.mx=T.my=0}if(lT&&t.identifier===lT.id)lT=null}};
 ren.domElement.addEventListener("touchend",te);ren.domElement.addEventListener("touchcancel",te);
 const fb=$("#fb");let fbTouchId=null;
-fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;if(S&&run&&S.p.ph==="bus")jump(S.p);else if(!specMode&&!S.p.downed)fire=true;},{passive:false});
+fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;if(S&&run&&S.p.ph==="bus")jump(S.p);else if(!specMode&&S&&S.p&&!S.p.downed)fire=true;},{passive:false});
 const releaseFire=e=>{for(const t of e.changedTouches)if(t.identifier===fbTouchId){fire=false;fbTouchId=null;}};
 document.addEventListener("touchend",releaseFire);document.addEventListener("touchcancel",releaseFire);
 const sb=$("#sb");let sbTouchId=null;
@@ -1745,14 +1778,14 @@ let revBTouch=null;
 revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();revBTouch=e.changedTouches[0].identifier;K.e=true;},{passive:false});
 document.addEventListener("touchend",e=>{for(const t of e.changedTouches)if(t.identifier===revBTouch){K.e=false;reviveHold=0;revBTouch=null;}});
 document.addEventListener("touchcancel",()=>{K.e=false;reviveHold=0;revBTouch=null;});
-$("#pauseB").onclick=togglePause;
-$("#resumeBtn").onclick=togglePause;
+// FIX: arrow wrappers so these always call the CURRENT togglePause (including the music hook added below)
+$("#pauseB").onclick=()=>togglePause();
+$("#resumeBtn").onclick=()=>togglePause();
 $("#forfeitBtn").onclick=()=>{
   if(!S||S.over)return;
   paused=false;
   const pm=$("#pauseMenu");if(pm)pm.style.display="none";
   let place=CFG.mode==="teams"?countEnemiesAlive()+1:S.bots.filter(b=>b&&b.alive&&b.isBot).length+1;
-  stopMusic();
   end(false,place);
 };
 $("#statsClose").onclick=()=>{const st=$("#statsScreen");if(st)st.style.display='none';};
@@ -1832,11 +1865,6 @@ const pci=$("#pcountIn");if(pci)pci.addEventListener("input",e=>{CFG.players=+e.
 const allyI=$("#allyIn");if(allyI)allyI.addEventListener("input",e=>{
   CFG.teamSize=+e.target.value;
   CFG.players=CFG.teamSize*2;
-  setText("#allyCount",String(CFG.teamSize));
-  setText("#allyN",String(CFG.teamSize-1));
-  setText("#allyN2",String(CFG.teamSize-1));
-  setText("#enemyN",String(CFG.teamSize));
-  renderTsPerks();
   renderCfg();
 });
 $("#go").onclick=()=>{const c=$("#cfg"),s=$("#shop"),h=$("#htp");if(c)c.hidden=false;if(s)s.hidden=true;if(h)h.hidden=true;renderCfg();};
@@ -1845,8 +1873,10 @@ $("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;
 
 $("#startBtn").onclick=()=>{
 const ov=$("#ov");if(ov)ov.style.display="none";
+const sc=$("#statsScreen");if(sc)sc.style.display="none";
 yaw=0;pitch=.15;T.mx=T.my=0;jT=null;lT=null;mx=0;my=0;fire=false;fbTouchId=null;sprintHeld=false;sbTouchId=null;jbTouchId=null;
 lowPerfMode=false;slowFrames=0;paused=false;specMode=false;deathPlacement=0;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
+const pm=$("#pauseMenu");if(pm)pm.style.display="none";
 ren.shadowMap.enabled=true;sun.castShadow=true;
 newGame();setPiece(0);run=true;
 cam.fov=70;cam.updateProjectionMatrix();
@@ -1929,9 +1959,12 @@ function renderTeamShop(){
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S)run=false;}else{last=performance.now();if(S&&!S.over)run=true;}});
 
+/* FIX: localStorage reads wrapped in try/catch */
+let _muted=false;
+try{_muted=localStorage.getItem('leristrike_mute')==='1'}catch(_){}
 const MUSIC={
 ctx:null,musicGain:null,compressor:null,playing:false,
-muted:localStorage.getItem('leristrike_mute')==='1',
+muted:_muted,
 timer:null,step:0,bpm:132,
 bass:[45,45,0,45, 48,0,45,0, 43,43,0,43, 48,0,45,0, 45,45,0,45, 50,0,48,0, 43,43,0,43, 41,0,43,45],
 lead:[0,0,72,0, 0,0,69,0, 0,0,76,0, 74,72,0,0, 0,0,72,0, 0,0,74,0, 0,0,72,0, 69,67,0,0],
@@ -1994,7 +2027,7 @@ if(MUSIC.ctx.state==='suspended'){MUSIC.ctx.resume().then(go).catch(e=>console.w
 else{go();}
 }
 function stopMusic(){MUSIC.playing=false;if(MUSIC.timer){clearInterval(MUSIC.timer);MUSIC.timer=null;}}
-function toggleMute(){MUSIC.muted=!MUSIC.muted;localStorage.setItem('leristrike_mute',MUSIC.muted?'1':'0');if(MUSIC.musicGain)MUSIC.musicGain.gain.value=MUSIC.muted?0:.16;const btn=document.getElementById('musicB');if(btn)btn.textContent=MUSIC.muted?'🔇':'🔊';}
+function toggleMute(){MUSIC.muted=!MUSIC.muted;try{localStorage.setItem('leristrike_mute',MUSIC.muted?'1':'0')}catch(_){}if(MUSIC.musicGain)MUSIC.musicGain.gain.value=MUSIC.muted?0:.16;const btn=document.getElementById('musicB');if(btn)btn.textContent=MUSIC.muted?'🔇':'🔊';}
 
 let __audioUnlocked=false;
 document.addEventListener('click',()=>{if(__audioUnlocked)return;__audioUnlocked=true;if(!MUSIC.ctx)initAudio();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')MUSIC.ctx.resume().catch(()=>{});},{capture:true});
