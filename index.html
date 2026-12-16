@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Leristrike</title>
+<title>Leristrike v2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
@@ -11,6 +11,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #gl canvas{display:block}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:.5rem;padding:.6rem .8rem;pointer-events:none;font-weight:800;text-shadow:0 2px 4px #000;flex-wrap:wrap;z-index:3}
 .pill{background:rgba(0,0,0,.5);border-radius:10px;padding:.3rem .7rem;font-size:.9rem}
+.tbar{position:relative;overflow:hidden;min-width:130px;isolation:isolate}
+.tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;opacity:.55;transition:width .25s;z-index:-1}
 #bars{position:fixed;left:.8rem;bottom:.8rem;pointer-events:none;width:min(260px,50vw);z-index:3}
 .bar{height:14px;border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:6px}
 #hpb{height:100%;width:100%;background:#3ddc84;transition:width .15s}
@@ -57,10 +59,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #rewardPrev{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);padding:.7rem;border-radius:10px;font-size:.9rem;line-height:1.5;margin:.6rem 0}
 #lb{margin:1.2rem auto 0;max-width:680px;width:100%;text-align:left}
 #lb h3{margin:.4rem 0}
+#lb h4{margin:.8rem 0 .2rem;color:#e6e1ff}
 .lbrow{display:grid;grid-template-columns:1.5rem 1fr auto;gap:.5rem;padding:.35rem .6rem;background:rgba(255,255,255,.05);border-radius:8px;margin:.25rem 0;font-size:.85rem;align-items:center}
 .lbrow .p{color:#ffd23f;font-weight:900;text-align:center}
 .lbrow .m{color:#b8b3d0}
 .lbrow .c{color:#3ddc84;font-weight:800}
+#quests{margin:1.2rem auto 0;max-width:680px;width:100%;text-align:left}
+#quests h3{margin:.4rem 0}
+.qrow{background:rgba(255,255,255,.05);border-radius:10px;padding:.5rem .7rem;margin:.35rem 0;font-size:.88rem}
+.qrow .qt{display:flex;justify-content:space-between;gap:.5rem}
+.qrow .qt b{color:#ffd23f;white-space:nowrap}
+.qrow .qbar{height:8px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;margin:.35rem 0 .15rem}
+.qrow .qbar i{display:block;height:100%;background:#3ddc84}
+.qrow.done{opacity:.65}
+.qrow small{color:#a49bbd}
 #startBtn{font:900 1.2rem system-ui;padding:1rem 2.6rem;border:0;border-radius:14px;background:linear-gradient(90deg,#ff2d6f,#ffb020);color:#fff;cursor:pointer;box-shadow:0 10px 34px rgba(255,45,111,.4);margin-top:1rem}
 #hintBack{font-size:.6rem;color:#555a6e;letter-spacing:.02em;margin-top:2rem;opacity:.6;font-family:monospace}
 #deathUI{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);display:none;gap:.6rem;z-index:6}
@@ -185,7 +197,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="xh"></div>
 <div id="hitmark">×</div>
 <div id="hud">
-<div class="pill">Players: <span id="left">0</span></div>
+<div class="pill" id="playersPill">Players: <span id="left">0</span></div>
 <div class="pill">Kills: <span id="kills">0</span></div>
 <div class="pill">Storm: <span id="storm">0</span>s</div>
 <div class="pill">HP <span id="hpn">100</span>/100</div>
@@ -194,6 +206,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="pill" id="invPill" style="display:none;background:rgba(160,120,255,.55)">👻 Invisible</div>
 <div class="pill" id="scopePill" style="display:none;background:rgba(56,189,248,.55)">🔭 Scoped</div>
 <div class="pill" id="teamPill" style="display:none"></div>
+<div class="pill tbar" id="allyPill" style="display:none"><i id="allyFill" style="background:#38bdf8"></i>🔵 Allies <b id="allyLeft">0</b>/<span id="allyTotal">0</span></div>
+<div class="pill tbar" id="enemyPill" style="display:none"><i id="enemyFill" style="background:#ff5a5a"></i>🔴 Enemies <b id="enemyLeft">0</b>/<span id="enemyTotal">0</span></div>
 </div>
 <button id="pauseB" title="Pause (P)">⏸</button>
 <button id="musicB" title="Music (M)">🔊</button>
@@ -285,12 +299,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <p class="keys">Team mode: allies have cyan ALLY tags, enemies have red ENEMY tags. Friendly fire IS ON. When HP hits 0 → DOWNED for 15s — ally can revive by holding E nearby.</p>
 </div>
 
+<div id="quests"></div>
+
 <div id="lb">
 <h3>🏆 Top Runs</h3>
 <div id="lbRows"></div>
 </div>
 
-<p class="keys" style="margin-top:1rem">Earn Lerocoins by eliminating players, picking up gold coins, and winning. Bigger lobbies and harsher weather pay more.</p>
+<p class="keys" style="margin-top:1rem">Earn Lerocoins by eliminating players, picking up gold coins, completing daily quests, and winning. Bigger lobbies and harsher weather pay more.</p>
 <p id="hintBack">.rewop a teg dna egde eht no yatS</p>
 </div></div>
 
@@ -371,7 +387,7 @@ const TEAM_PERKS=[
 {id:"revive",n:"Team Fast Revive",icon:"💉",price:800,desc:"Revive takes 0.8s instead of 2s"}
 ];
 
-let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[]};
+let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null};
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
@@ -869,7 +885,7 @@ if(!e.downed)return;
 e.downed=false;
 e.hp=50;
 if(e.pl)msg("✅ Revived!");
-if(reviver&&reviver.pl)msg("✅ You revived "+e.name);
+if(reviver&&reviver.pl){msg("✅ You revived "+e.name);if(S&&S.stats)S.stats.revives=(S.stats.revives||0)+1;}
 }
 
 function dmg(e,d,by){
@@ -895,7 +911,7 @@ msg("👻 The edge gives you a power! Press I to toggle invisibility");
 return;
 }
 if(CFG.mode==="teams"&&!e.downed&&(e.pl||e.isAlly)){
-  // FIX: count only OTHER living teammates (not the dying entity itself)
+  // count only OTHER living teammates (not the dying entity itself)
   const others=(e.pl?0:(S.p.alive&&!S.p.downed&&!specMode?1:0))+S.bots.filter(b=>b!==e&&b.alive&&b.isAlly&&!b.downed).length;
   if(others>0){
     startDowned(e);
@@ -1014,7 +1030,7 @@ checked++;
 if(l.t==="hp"){if(e.hp>=e.maxHp)return true;e.hp=Math.min(e.maxHp,e.hp+35);playPickup(700)}
 else if(l.t==="shield"){if(e.sh>=100)return true;e.sh=Math.min(100,e.sh+50);playPickup(800)}
 else if(l.t==="gun"){pickupWeapon(e,l.w);playPickup(500)}
-else if(l.t==="coin"){if(!e.pl)return true;earn(5);playPickup(1200)}
+else if(l.t==="coin"){if(!e.pl)return true;earn(5);S.stats.coins=(S.stats.coins||0)+1;playPickup(1200)}
 else if(l.t==="fruit"){if(!e.pl&&e.fr>=0)return true;e.fr=l.f;if(e.pl)msg("You ate the "+FR[l.f].n+" fruit! Press F to use its power");playPickup(900)}
 else if(l.t==="ammo"){e.reserve.light=(e.reserve.light||0)+30;e.reserve.heavy=(e.reserve.heavy||0)+20;playPickup(600)}
 else if(l.t==="ammoType"){e.reserve[l.at]=(e.reserve[l.at]||0)+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30);if(e.pl)msg("+"+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30)+" "+AMMO_LABELS[l.at]+" ammo");playPickup(600)}
@@ -1196,7 +1212,7 @@ for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name="Bot"+(i+1);bots.
 S={t:0,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
-stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0},
+stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0,coins:0,revives:0},
 earned:0};
 placeObstacles(mp);
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
@@ -1357,7 +1373,7 @@ if(CFG.mode==="teams"&&b.isAlly&&!tg){
     }
   }
 }
-// FIX: 'fleeing' must be declared outside the if/else so it is in scope below
+// FIX: 'fleeing' is declared outside the if/else so it is in scope below
 let fleeing=false;
 if(reviveGoal){
   b.tx=reviveGoal.x;b.tz=reviveGoal.z;
@@ -1531,10 +1547,27 @@ if(CFG.mode==="teams"){
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 let royBonus=0;
 if(win){royBonus=Math.round((100+CFG.players*10)*wx.mult*mp.mult);earn(royBonus);}
-const entry={players:CFG.players,map:mp.n,wx:wx.n,kills:S.kills,win:!!win,coins:S.earned,ts:Date.now()};
+
+/* daily quests: check progress and pay out */
+ensureQuests();
+{
+const el2=(performance.now()-S.stats.startTime)/1000,tm=CFG.mode==="teams";
+const gain={kills:S.stats.kills,damage:S.stats.damage,distance:S.stats.distance,coins:S.stats.coins||0,revives:S.stats.revives||0,win:win?1:0,play:el2>=30?1:0,teamplay:(tm&&el2>=30)?1:0};
+let qBonus=0;
+for(const q of SAVE.quests.list){
+if(q.done)continue;
+q.prog+=gain[q.key]||0;
+if(q.prog>=q.goal){q.prog=q.goal;q.done=true;qBonus+=q.reward;}
+}
+if(qBonus>0)earn(qBonus);
+}
+
+/* separate Solo / Teams leaderboards */
+const entry={mode:CFG.mode,players:CFG.players,teamSize:CFG.teamSize,map:mp.n,wx:wx.n,kills:S.kills,win:!!win,coins:S.earned,ts:Date.now()};
 SAVE.leaderboard.push(entry);
-SAVE.leaderboard.sort((a,b)=>(b.win-a.win)||(b.kills-a.kills)||(b.coins-a.coins));
-SAVE.leaderboard=SAVE.leaderboard.slice(0,20);
+const rank=(a,b)=>(b.win-a.win)||(b.kills-a.kills)||(b.coins-a.coins);
+const modeOf=r=>r.mode||"solo";
+SAVE.leaderboard=["solo","teams"].flatMap(m=>SAVE.leaderboard.filter(r=>modeOf(r)===m).sort(rank).slice(0,20));
 store();
 document.exitPointerLock&&document.exitPointerLock();
 lastPointerLockExit=performance.now();
@@ -1626,6 +1659,23 @@ aliveBots=S.bots.filter(b=>b&&b.alive&&b.isBot).length;
 }
 const aliveHumans=(p.alive&&!specMode?1:0);
 setText("#left",String(aliveBots+aliveHumans));
+/* Teams mode: two bars (allies / enemies) instead of one counter */
+{
+const tm=CFG.mode==="teams";
+const pp=$("#playersPill"),ap=$("#allyPill"),ep=$("#enemyPill");
+if(pp)pp.style.display=tm?"none":"";
+if(ap)ap.style.display=tm?"":"none";
+if(ep)ep.style.display=tm?"":"none";
+if(tm){
+const aNow=countAlliesAlive()+((p.alive&&!p.downed&&!specMode)?1:0);
+const eNow=countEnemiesAlive();
+const tot=CFG.teamSize;
+setText("#allyLeft",String(aNow));setText("#allyTotal",String(tot));
+setText("#enemyLeft",String(eNow));setText("#enemyTotal",String(tot));
+setStyle("#allyFill","width",(aNow/tot*100)+"%");
+setStyle("#enemyFill","width",(eNow/tot*100)+"%");
+}
+}
 setText("#kills",String(S.kills));
 setText("#storm",String(Math.max(0,Math.ceil(st.next-S.t))));
 setText("#hpn",String(Math.max(0,Math.round(p.hp))));
@@ -1778,7 +1828,7 @@ let revBTouch=null;
 revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();revBTouch=e.changedTouches[0].identifier;K.e=true;},{passive:false});
 document.addEventListener("touchend",e=>{for(const t of e.changedTouches)if(t.identifier===revBTouch){K.e=false;reviveHold=0;revBTouch=null;}});
 document.addEventListener("touchcancel",()=>{K.e=false;reviveHold=0;revBTouch=null;});
-// FIX: arrow wrappers so these always call the CURRENT togglePause (including the music hook added below)
+// arrow wrappers so these always call the CURRENT togglePause (including the music hook added below)
 $("#pauseB").onclick=()=>togglePause();
 $("#resumeBtn").onclick=()=>togglePause();
 $("#forfeitBtn").onclick=()=>{
@@ -1808,7 +1858,7 @@ const own=hasPerk(p.id);
 const cls=own?"on":"";
 o+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class="${cls}" data-t="tp" data-i="${p.id}" ${d(false)}>${own?"✅ Active":"Buy 🪙"+p.price}</button></div>`;
 });
-setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), and winning.</p>');
+setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), completing daily quests, and winning.</p>');
 }
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
@@ -1821,12 +1871,52 @@ else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)r
 }
 store();renderShop();});
 
+/* ---------- Daily quests ---------- */
+const QUEST_POOL=[
+{key:"kills",desc:"Get 5 eliminations",goal:5,reward:100},
+{key:"kills",desc:"Get 10 eliminations",goal:10,reward:220},
+{key:"damage",desc:"Deal 500 damage",goal:500,reward:100},
+{key:"win",desc:"Win a match",goal:1,reward:250},
+{key:"play",desc:"Play 3 matches (30s+ each)",goal:3,reward:80},
+{key:"coins",desc:"Pick up 10 gold coins",goal:10,reward:90},
+{key:"distance",desc:"Travel 1500 units on foot",goal:1500,reward:70},
+{key:"revives",desc:"Revive 2 teammates",goal:2,reward:150},
+{key:"teamplay",desc:"Play a Teams match (30s+)",goal:1,reward:90}
+];
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function ensureQuests(){
+const day=todayKey();
+if(SAVE.quests&&SAVE.quests.day===day&&Array.isArray(SAVE.quests.list))return;
+let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;
+const rng=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
+const pool=QUEST_POOL.slice(),list=[];
+while(list.length<3&&pool.length){const i=Math.floor(rng()*pool.length);const q=pool.splice(i,1)[0];list.push(Object.assign({},q,{prog:0,done:false}));}
+SAVE.quests={day,list};store();
+}
+function renderQuests(){
+const el=$("#quests");if(!el)return;
+ensureQuests();
+el.innerHTML='<h3>📅 Daily Quests</h3>'+SAVE.quests.list.map(q=>{
+const pr=Math.min(q.goal,Math.round(q.prog));
+return `<div class="qrow${q.done?" done":""}"><div class="qt"><span>${q.done?"✅ ":""}${q.desc}</span><b>+${q.reward} 🪙</b></div><div class="qbar"><i style="width:${pr/q.goal*100}%"></i></div><small>${pr}/${q.goal}</small></div>`;
+}).join("")+'<p class="keys">New quests every day at midnight (your local time).</p>';
+}
+
+/* ---------- Leaderboards (solo and teams separate) ---------- */
 function renderLeaderboard(){
 const lb=$("#lbRows");if(!lb)return;
-if(!SAVE.leaderboard.length){lb.innerHTML='<div class="keys">No runs yet. Play a match to set a record!</div>';return}
-lb.innerHTML=SAVE.leaderboard.slice(0,5).map((r,i)=>
-`<div class="lbrow"><span class="p">#${i+1}</span><span class="m">${r.map} · ${r.wx} · ${r.players}p — ${r.kills} elim${r.win?" · 🏆 VICTORY":""}</span><span class="c">+${r.coins} 🪙</span></div>`
-).join("");
+const modeOf=r=>r.mode||"solo";
+const rows=m=>{
+const l=SAVE.leaderboard.filter(r=>modeOf(r)===m).slice(0,5);
+if(!l.length)return '<div class="keys">No runs yet.</div>';
+return l.map((r,i)=>{
+const ts=r.teamSize||Math.round(r.players/2);
+const size=m==="teams"?ts+"v"+ts:r.players+"p";
+return `<div class="lbrow"><span class="p">#${i+1}</span><span class="m">${r.map} · ${r.wx} · ${size} — ${r.kills} elim${r.win?" · 🏆 VICTORY":""}</span><span class="c">+${r.coins} 🪙</span></div>`;
+}).join("");
+};
+lb.innerHTML='<h4>👤 Solo</h4>'+rows("solo")+'<h4>👥 Teams</h4>'+rows("teams");
+renderQuests();
 }
 function rewardFor(players,wxId,mapId){
 const wx=WX.find(w=>w.id===wxId),mp=MAPS.find(m=>m.id===mapId);
@@ -1959,7 +2049,7 @@ function renderTeamShop(){
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S)run=false;}else{last=performance.now();if(S&&!S.over)run=true;}});
 
-/* FIX: localStorage reads wrapped in try/catch */
+/* localStorage reads wrapped in try/catch */
 let _muted=false;
 try{_muted=localStorage.getItem('leristrike_mute')==='1'}catch(_){}
 const MUSIC={
