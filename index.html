@@ -487,29 +487,43 @@ if(sea){scene.remove(sea);sea.geometry.dispose();sea.material.dispose();sea=null
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 buildSky(mp,wx);
-scene.fog=new THREE.Fog(new THREE.Color(mp.sky[0]).multiplyScalar(wx.skyMul).getHex(),R*1.2,mp.fog*wx.fogMul);
+// Keep fog near/far in the correct order; each weather type now has a distinct visibility range.
+const fogRanges={clear:[R*1.15,mp.fog*1.45],rain:[R*.28,mp.fog*.88],fog:[R*.035,mp.fog*.48],night:[R*.22,mp.fog*.82],storm:[R*.12,mp.fog*.58]};
+const fr=fogRanges[CFG.wx]||fogRanges.clear;
+scene.fog=new THREE.Fog(new THREE.Color(mp.sky[0]).multiplyScalar(wx.skyMul).getHex(),fr[0],Math.max(fr[0]+35,fr[1]));
 hemi.intensity=wx.hemiI;sun.intensity=wx.sunI;
-ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:mp.ground,roughness:1}));
+const wet=CFG.wx==="rain"||CFG.wx==="storm";
+const groundTint=wet?new THREE.Color(mp.ground).multiplyScalar(CFG.wx==="storm"?.58:.78):new THREE.Color(mp.ground);
+ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:groundTint,roughness:wet?.42:1,metalness:wet?.12:0}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 if(CFG.map!=="desert"){
 sea=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:CFG.wx==="storm"?0x263b49:CFG.wx==="fog"?0x607d82:0x477f83,roughness:.32,metalness:.18}));
 sea.rotation.x=-Math.PI/2;sea.position.y=-.15;scene.add(sea);
 }
 if(wx.rain>0){
-const pos=new Float32Array(wx.rain*3);
-for(let i=0;i<wx.rain;i++){pos[i*3]=rnd(-R,R);pos[i*3+1]=rnd(0,120);pos[i*3+2]=rnd(-R,R);}
+// Line-segment raindrops read as rain streaks rather than floating blue dots.
+const pos=new Float32Array(wx.rain*6);
+for(let i=0;i<wx.rain;i++){
+ const x=rnd(-R,R),y=rnd(0,125),z=rnd(-R,R),len=CFG.wx==="storm"?5.5:3.2;
+ pos[i*6]=x;pos[i*6+1]=y;pos[i*6+2]=z;
+ pos[i*6+3]=x+(CFG.wx==="storm"?-.9:-.25);pos[i*6+4]=y-len;pos[i*6+5]=z;
+}
 const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-rainMesh=new THREE.Points(g,new THREE.PointsMaterial({color:CFG.wx==="storm"?0x8296a8:0xb7c9d8,size:CFG.wx==="storm"?.48:.35,transparent:true,opacity:CFG.wx==="storm"?.78:.65}));
-scene.add(rainMesh);
+const rainMat=new THREE.LineBasicMaterial({color:CFG.wx==="storm"?0x9aafbd:0xc6d8df,transparent:true,opacity:CFG.wx==="storm"?.78:.58});
+rainMesh=new THREE.LineSegments(g,rainMat);scene.add(rainMesh);
 }
 busM.visible=true;
 }
 function updateRain(dt){
 if(!rainMesh)return;
 const arr=rainMesh.geometry.attributes.position.array;
-for(let i=0;i<arr.length;i+=3){
-arr[i+1]-=70*dt;
-if(arr[i+1]<0){arr[i+1]=120;arr[i]=rnd(-R,R);arr[i+2]=rnd(-R,R);}
+const speed=CFG.wx==="storm"?145:92;
+for(let i=0;i<arr.length;i+=6){
+ arr[i+1]-=speed*dt;arr[i+4]-=speed*dt;
+ if(arr[i+1]<0){
+  const x=rnd(-R,R),y=125,z=rnd(-R,R),len=CFG.wx==="storm"?5.5:3.2;
+  arr[i]=x;arr[i+1]=y;arr[i+2]=z;arr[i+3]=x+(CFG.wx==="storm"?-.9:-.25);arr[i+4]=y-len;arr[i+5]=z;
+ }
 }
 rainMesh.geometry.attributes.position.needsUpdate=true;
 }
@@ -1146,7 +1160,8 @@ if(cw.t!==0){
 }
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
-const botRate=CFG.diff==="hard"?.72:(CFG.diff==="normal"?.9:1.2);
+const baseBotRate=CFG.diff==="hard"?.88:(CFG.diff==="normal"?1.12:1.38);
+const botRate=(CFG.mode==="teams"&&e.isAlly)?baseBotRate*.78:baseBotRate;
 e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
@@ -1351,7 +1366,7 @@ if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x
 }
 // bots auto-reload when their magazine is empty
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=115*(dconf.sightMul||1);
+let tg=null,bd=115*(dconf.sightMul||1)*(CFG.mode==="teams"?(b.isAlly?1.28:.78):1);
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -1381,7 +1396,7 @@ if(reviveGoal){
     b.tt=0;
   }
 }else{
-  fleeing=!!(b.hp<30&&tg);
+  fleeing=!!(b.hp<(CFG.mode==="teams"&&b.isAlly?12:30)&&tg);
   if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
 }
 const canSprint=b.ph==="land"&&b.fz<=0;
@@ -1393,7 +1408,9 @@ if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
 let teamSp=1;
 if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
-const bsp=(CFG.diff==="hard"?9.5:CFG.diff==="normal"?8.5:7.2)*(b.sprint?1.45:1)*teamSp;
+const baseBsp=(CFG.diff==="hard"?8.2:CFG.diff==="normal"?7.4:6.6);
+const roleSp=CFG.mode==="teams"?(b.isAlly?1.28:.88):1;
+const bsp=baseBsp*roleSp*(b.sprint?1.35:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
 if(tg&&!reviveGoal){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
@@ -1406,8 +1423,9 @@ if(tg&&!reviveGoal){
     else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
-  if(bd<88&&!fleeing){
-    const aimScale=dconf.aimJitter||.08;
+  if(bd<(CFG.mode==="teams"?(b.isAlly?105:72):88)&&!fleeing){
+    const baseAim=dconf.aimJitter||.08;
+    const aimScale=CFG.mode==="teams"?(b.isAlly?baseAim*.48:baseAim*1.75):baseAim;
     shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>55?1.5:1));
   }
 }
