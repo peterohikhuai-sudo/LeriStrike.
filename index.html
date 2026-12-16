@@ -1882,8 +1882,9 @@ o+=`<div class="sc"><b style="color:${col}">${s.n}</b><small>${rar} ${WP[s.t].n}
 o+='</div><h3>Outfits</h3><div class="sg">';
 OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div class="sc"><b style="color:hsl(${f.h} 70% 60%)">${f.n}</b><button data-t="o" data-i="${i}" ${d(eq||(!own&&SAVE.coins<f.p))}>${eq?"Wearing":own?"Wear":"Buy 🪙"+f.p}</button></div>`});
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
-VEH.forEach((v,i)=>{if(v.multiplayerOnly&&!CFG.multiplayer)return;const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
-o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
+VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
+const availability=v.multiplayerOnly?"Multiplayer vehicle · ":"Single-player vehicle · ";
+o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>${availability}Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
 o+='</div><h3>🎁 Team Perks (apply to whole team in Teams mode)</h3><div class="sg">';
 TEAM_PERKS.forEach(p=>{
 const own=hasPerk(p.id);
@@ -1895,7 +1896,7 @@ setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
-else if(t==="v"){const idx=+i;if(VEH[idx]?.multiplayerOnly&&!CFG.multiplayer)return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx}
+else if(t==="v"){const idx=+i;if(!VEH[idx])return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}if(!VEH[idx].multiplayerOnly||CFG.multiplayer)SAVE.veh=idx;else msg("Purchased! This vehicle can be selected when multiplayer is available.");}
 else if(t==="o"){const idx=+i;if(!SAVE.outs.includes(idx)){if(SAVE.coins<OUT[idx].p)return;SAVE.coins-=OUT[idx].p;SAVE.outs.push(idx)}SAVE.out=idx}
 else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)return;
   if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
