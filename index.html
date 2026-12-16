@@ -1161,7 +1161,7 @@ if(cw.t!==0){
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
 const baseBotRate=CFG.diff==="hard"?.88:(CFG.diff==="normal"?1.12:1.38);
-const botRate=(CFG.mode==="teams"&&e.isAlly)?baseBotRate*.78:baseBotRate;
+const botRate=baseBotRate; // equal firing cadence for both teams
 e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
@@ -1366,7 +1366,7 @@ if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x
 }
 // bots auto-reload when their magazine is empty
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=115*(dconf.sightMul||1)*(CFG.mode==="teams"?(b.isAlly?1.28:.78):1);
+let tg=null,bd=115*(dconf.sightMul||1)*(CFG.mode==="teams"?1.28:1);
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -1396,7 +1396,7 @@ if(reviveGoal){
     b.tt=0;
   }
 }else{
-  fleeing=!!(b.hp<(CFG.mode==="teams"&&b.isAlly?12:30)&&tg);
+  fleeing=!!(b.hp<12&&tg);
   if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
 }
 const canSprint=b.ph==="land"&&b.fz<=0;
@@ -1409,7 +1409,7 @@ const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
 let teamSp=1;
 if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
 const baseBsp=(CFG.diff==="hard"?8.2:CFG.diff==="normal"?7.4:6.6);
-const roleSp=CFG.mode==="teams"?(b.isAlly?1.28:.88):1;
+const roleSp=CFG.mode==="teams"?1.28:1;
 const bsp=baseBsp*roleSp*(b.sprint?1.35:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
 if(tg&&!reviveGoal){
@@ -1423,9 +1423,9 @@ if(tg&&!reviveGoal){
     else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
-  if(bd<(CFG.mode==="teams"?(b.isAlly?105:72):88)&&!fleeing){
+  if(bd<(CFG.mode==="teams"?105:88)&&!fleeing){
     const baseAim=dconf.aimJitter||.08;
-    const aimScale=CFG.mode==="teams"?(b.isAlly?baseAim*.48:baseAim*1.75):baseAim;
+    const aimScale=CFG.mode==="teams"?baseAim*.48:baseAim;
     shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>55?1.5:1));
   }
 }
