@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #mm{position:fixed;right:.8rem;top:3.2rem;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.4);pointer-events:none;z-index:3}
 #xh{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;z-index:3}
 #hitmark{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;opacity:0;z-index:4;color:#ff5a5a;font:900 26px system-ui;text-align:center;line-height:26px;text-shadow:0 0 6px #ff0000}
+#hitmark.crit{color:#ffd23f;font-size:34px;line-height:30px;text-shadow:0 0 12px #ffb020}
 #msg{position:fixed;top:22%;left:0;right:0;text-align:center;font-size:1.3rem;font-weight:900;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s;z-index:4}
 .tb{position:fixed;display:none;width:72px;height:72px;border-radius:50%;border:3px solid #fff;color:#fff;font:800 .85rem system-ui;z-index:4;padding:0}
 #fb{right:1rem;bottom:1.2rem;background:rgba(255,45,111,.55)}#tp{right:1rem;bottom:9.8rem;background:rgba(139,92,246,.6)}#pw{right:5.8rem;bottom:1rem;background:rgba(255,176,32,.65)}
@@ -27,6 +28,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #ib{right:5.8rem;bottom:10rem;background:rgba(160,120,255,.65);font-size:.75rem;display:none}
 #cb{right:10.6rem;bottom:10rem;background:rgba(255,140,60,.7);font-size:.75rem}
 #scopeB{right:1rem;bottom:26.4rem;background:rgba(56,189,248,.7);font-size:.75rem}
+#reviveB{right:10.6rem;bottom:14.4rem;background:rgba(56,189,248,.85);font-size:.75rem;display:none}
 #pauseB{position:fixed;left:1rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
 #pauseB:hover{background:rgba(255,255,255,.15)}
 #musicB{position:fixed;left:4rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
@@ -44,12 +46,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
 .sc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.7rem}.sc b{display:block}.sc small{color:#a49bbd}
 .sc button{margin-top:.5rem;width:100%;padding:.5rem;border:0;border-radius:8px;font:800 .85rem system-ui;cursor:pointer;background:#3ddc84;color:#04120a}.sc button:disabled{background:#444;color:#aaa;cursor:not-allowed}
+.sc button.on{background:#ffb020;color:#1b1200}
 .cfgrow{margin:.8rem 0}
 .cfgrow label{font-weight:800;display:block;margin-bottom:.35rem;color:#e6e1ff}
 .cfgrow .opts{display:flex;flex-wrap:wrap;gap:.4rem}
 .cfgrow .opts button{flex:1 1 110px;padding:.55rem;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;border-radius:10px;font:700 .85rem system-ui;cursor:pointer}
 .cfgrow .opts button.on{border-color:#ffb020;background:rgba(255,176,32,.2);color:#ffd98a}
 #pcount{color:#ffd23f;font-weight:900}
+#allyCount,#enemyCount{color:#ffd23f;font-weight:900}
 #rewardPrev{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);padding:.7rem;border-radius:10px;font-size:.9rem;line-height:1.5;margin:.6rem 0}
 #lb{margin:1.2rem auto 0;max-width:680px;width:100%;text-align:left}
 #lb h3{margin:.4rem 0}
@@ -75,11 +79,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #pauseMenu .pcard button.on{background:#ffb020;color:#1b1200}
 #pauseMenu .pcard button:disabled{background:#444;color:#aaa;cursor:not-allowed}
 #pauseMenu .presume{display:block;margin:1.5rem auto 0;padding:.85rem 2rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1.1rem system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(255,176,32,.35)}
-#killfeed{position:fixed;right:.8rem;top:9.8rem;width:220px;display:flex;flex-direction:column;gap:.25rem;pointer-events:none;z-index:3;font-size:.78rem}
+#killfeed{position:fixed;right:.8rem;top:9.8rem;width:230px;display:flex;flex-direction:column;gap:.25rem;pointer-events:none;z-index:3;font-size:.78rem}
 .kf-row{background:rgba(0,0,0,.55);border-radius:6px;padding:.25rem .5rem;text-align:right;animation:kfIn .2s ease-out}
 @keyframes kfIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
 .kf-row b{color:#ffd23f}
-.kf-row i{color:#38bdf8;font-style:normal}
+.kf-row b.ally{color:#38bdf8}
+.kf-row b.enemy{color:#ff5a5a}
+.kf-row b.me{color:#3ddc84}
+.kf-row i{color:#ddd;font-style:normal}
 #dmgLayer{position:fixed;inset:0;pointer-events:none;z-index:2}
 .dmg-num{position:absolute;font:900 1rem system-ui;color:#ff5a5a;text-shadow:0 1px 2px #000;transform:translate(-50%,-50%);animation:dmgRise .7s ease-out forwards}
 @keyframes dmgRise{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-90%)}}
@@ -92,9 +99,125 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #statsScreen .sclose{display:block;margin:1.2rem auto 0;padding:.8rem 2rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer}
 #streakMsg{position:fixed;top:36%;left:0;right:0;text-align:center;font:900 2.2rem system-ui;color:#ffd23f;text-shadow:0 3px 12px #000,0 0 20px #ffb020;pointer-events:none;opacity:0;transition:opacity .4s;z-index:4;letter-spacing:.06em}
 #reloadHint{position:fixed;left:50%;bottom:9rem;transform:translateX(-50%);font:900 1rem system-ui;color:#ffd23f;text-shadow:0 1px 3px #000;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+#ammoWarn{position:fixed;left:.9rem;bottom:5.6rem;font:900 1rem system-ui;color:#ff5a5a;text-shadow:0 1px 3px #000;pointer-events:none;opacity:0;transition:opacity .2s;z-index:4}
+#ammoWarn.on{opacity:1;animation:blink .5s infinite}
+@keyframes blink{50%{opacity:.4}}
+#downedHint{position:fixed;left:50%;bottom:12rem;transform:translateX(-50%);background:rgba(0,0,0,.75);border:2px solid #38bdf8;border-radius:12px;padding:.6rem 1.2rem;font:900 1rem system-ui;color:#38bdf8;opacity:0;pointer-events:none;z-index:5;transition:opacity .3s;text-align:center}
+#loadScr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0f1a;z-index:99;transition:opacity .6s}
+#loadScr h1{font-size:clamp(2.5rem,10vw,5rem);font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#ff2d6f,#ffb020,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0;text-shadow:0 0 40px rgba(255,176,32,.3)}
+#loadScr p{color:#8d87aa;letter-spacing:.3em;font-size:.8rem;margin-top:.5rem;text-transform:uppercase}
+#loadBar{width:min(280px,70vw);height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:2rem;overflow:hidden}
+#loadFill{height:100%;width:0%;background:linear-gradient(90deg,#ff2d6f,#ffb020,#22d3ee);transition:width .1s}
+#modeScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(700px 400px at 70% 10%,rgba(139,92,246,.35),transparent),radial-gradient(600px 400px at 10% 90%,rgba(34,211,238,.25),transparent),#0c0f1a;z-index:20;padding:1.5rem;overflow:auto}
+#modeScr h1{font-size:clamp(2rem,7vw,3.5rem);font-weight:900;margin:0 0 .3rem;text-align:center;background:linear-gradient(90deg,#ff2d6f,#ffb020,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+#modeScr p{color:#b8b3d0;margin:.3rem 0 1.5rem;max-width:48ch;text-align:center}
+#modeScr .mc{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.modeCard{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:1.6rem 1.2rem;width:min(260px,80vw);cursor:pointer;text-align:center;transition:transform .15s,border-color .15s,background .15s}
+.modeCard:hover{transform:translateY(-3px);border-color:#ffb020;background:rgba(255,176,32,.08)}
+.modeCard .icon{font-size:3rem;margin-bottom:.4rem}
+.modeCard b{font-size:1.3rem;display:block;margin-bottom:.3rem}
+.modeCard small{color:#a49bbd;font-size:.8rem;display:block;line-height:1.4}
+.modeCard.solo b{color:#ffd23f}
+.modeCard.team b{color:#38bdf8}
+#teamScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(700px 400px at 70% 10%,rgba(56,189,248,.3),transparent),#0c0f1a;z-index:20;padding:1.5rem;overflow:auto}
+#teamScr h2{font-size:2rem;margin:0 0 .4rem;text-align:center;color:#38bdf8}
+#teamScr p{color:#b8b3d0;max-width:48ch;text-align:center;margin-bottom:1rem}
+#teamScr .tsBox{max-width:440px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:1.2rem}
+#teamScr label{font-weight:800;display:block;margin-bottom:.35rem;color:#e6e1ff}
+#teamScr input[type=range]{width:100%;margin-bottom:.8rem}
+#teamScr .big{font-size:1.15rem;color:#ffd23f;font-weight:900;text-align:center;margin:.6rem 0}
+#teamScr .btns{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+#teamScr button{padding:.65rem 1.1rem;border:0;border-radius:10px;font:900 .9rem system-ui;cursor:pointer}
+#teamScr .go{background:#38bdf8;color:#04121e}
+#teamScr .back{background:rgba(255,255,255,.1);color:#fff}
+#teamScr .shp{background:#8b5cf6;color:#fff}
+#teamScr .htp{background:#3ddc84;color:#04120a}
+#teamScr .perkRow{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+#teamScr .perkRow button{flex:1 1 120px;padding:.5rem;font-size:.78rem;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+#teamScr .perkRow button.on{background:rgba(255,176,32,.25);border-color:#ffb020;color:#ffd98a}
+#teamShopScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;background:rgba(12,15,26,.97);z-index:25;overflow:auto}
+#teamShopScr>div{max-width:680px;width:100%;text-align:left}
+#teamShopScr h2{font-size:1.6rem;text-align:center;margin:0 0 .4rem;color:#8b5cf6}
+#teamShopScr .backT{display:block;margin:1rem auto 0;padding:.7rem 1.8rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer}
+#teamHelpScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;background:rgba(12,15,26,.97);z-index:25;overflow:auto}
+#teamHelpScr>div{max-width:680px;width:100%}
+#teamHelpScr h2{font-size:1.6rem;text-align:center;margin:0 0 .4rem;color:#3ddc84}
+#teamHelpScr .backT{display:block;margin:1rem auto 0;padding:.7rem 1.8rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="loadScr">
+<h1>LERISTRIKE</h1>
+<p>Loading</p>
+<div id="loadBar"><div id="loadFill"></div></div>
+</div>
+
+<div id="modeScr">
+<h1>CHOOSE MODE</h1>
+<p>Play alone against bots in a battle royale, or team up with allies to fight an equal enemy force.</p>
+<div class="mc">
+<div class="modeCard solo" id="modeSolo"><div class="icon">👤</div><b>SOLO (FFA)</b><small>Free-for-all battle royale. Every bot is an enemy. Last one standing wins.</small></div>
+<div class="modeCard team" id="modeTeam"><div class="icon">👥</div><b>TEAMS</b><small>You + allies vs equal enemies. Revive teammates. Team colors.</small></div>
+</div>
+</div>
+
+<div id="teamScr">
+<h2>TEAM SETUP</h2>
+<p>Choose your team size — you + allies. Enemy team will be the same size.</p>
+<div class="tsBox">
+<label>Your team size: <span id="tsCount" style="color:#ffd23f">3</span> (you + <span id="tsAllies">2</span> allies)</label>
+<input id="tsSlider" type="range" min="2" max="20" step="1" value="3" style="width:100%">
+<div class="big">Your team: <span id="tsMe">3</span> vs Enemy team: <span id="tsEn">3</span></div>
+<p class="keys" style="text-align:center;margin:.3rem 0">Max 20v20. Ally tags cyan, enemy tags red. Friendly fire ON.</p>
+<div id="tsPerks" style="margin-top:.6rem"></div>
+<div class="btns">
+<button class="shp" id="tsShop">🛒 SHOP</button>
+<button class="htp" id="tsHelp">❓ HOW TO PLAY</button>
+</div>
+<div class="btns">
+<button class="back" id="tsBack">← Back</button>
+<button class="go" id="tsGo">Continue →</button>
+</div>
+</div>
+</div>
+
+<div id="teamShopScr"><div>
+<h2>🛒 TEAM SHOP</h2>
+<p class="keys" style="text-align:center">Buy perks that apply to you AND all your allies in team matches. Toggle them on/off anytime.</p>
+<div id="tShopContent"></div>
+<button class="backT" id="tShopBack">← Back to Team Setup</button>
+</div></div>
+
+<div id="teamHelpScr"><div>
+<h2>❓ HOW TO PLAY — TEAM MODE</h2>
+<p class="keys" style="color:#e6e1ff;font-size:.95rem;line-height:1.6">
+<b>You + allies vs equal enemy team.</b> Pick team size 2v2 up to 20v20 in the setup.<br><br>
+
+<b>Identifying friend vs foe:</b><br>
+• <span style="color:#38bdf8">Cyan "ALLY" tag</span> = your teammate<br>
+• <span style="color:#ff5a5a">Red "ENEMY" tag</span> = enemy<br>
+• On the minimap: cyan dots = allies, red dots = enemies, white = you<br><br>
+
+<b>Friendly fire is ON.</b> Your bullets hurt allies the same as enemies. Be careful — but you can also finish off a bad ally if needed.<br><br>
+
+<b>Bots do NOT target their own team.</b> Enemy bots shoot at you and your allies. Your ally bots shoot at enemies only (they ignore you and each other).<br><br>
+
+<b>Revive system:</b><br>
+• When your HP hits 0 → you're <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
+• Any ally within 3u can hold <b>E</b> for 2s to revive you (+50 HP)<br>
+• If timer runs out → eliminated<br>
+• Ally bots auto-revive nearby downed teammates<br>
+• You can revive downed allies — see the REVIVE button on mobile<br><br>
+
+<b>Win condition:</b> Last team standing. Enemies = 0 → VICTORY. Allies = 0 → ELIMINATED. You dead but allies alive → spectate or wait for them to win.<br><br>
+
+<b>Team Shop perks:</b> Team Shield, Team Health, Team Ammo, Team Speed, Team Fast Revive — all apply to everyone on your team.<br><br>
+
+<b>Controls:</b> Same as solo. Press <b>E</b> near a downed ally to revive (hold 2s). Press <b>E</b> near a car to enter/exit it (revive takes priority if a downed ally is nearby).
+</p>
+<button class="backT" id="tHelpBack">← Back to Team Setup</button>
+</div></div>
+
 <div id="gl"></div>
 <div id="vignette"></div>
 <div id="dmgLayer"></div>
@@ -109,12 +232,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="pill" id="vehPill" style="display:none">🚗 <span id="vehName">—</span> · <span id="vehSpd">0</span></div>
 <div class="pill" id="invPill" style="display:none;background:rgba(160,120,255,.55)">👻 Invisible</div>
 <div class="pill" id="scopePill" style="display:none;background:rgba(56,189,248,.55)">🔭 Scoped</div>
+<div class="pill" id="teamPill" style="display:none"></div>
 </div>
 <button id="pauseB" title="Pause (P)">⏸</button>
 <button id="musicB" title="Music (M)">🔊</button>
 <div id="killfeed"></div>
 <div id="streakMsg"></div>
 <div id="reloadHint">RELOAD (Tab)</div>
+<div id="ammoWarn">⚠ LOW AMMO</div>
+<div id="downedHint"></div>
 <canvas id="mm" width="220" height="220"></canvas>
 <div id="bars">
 <div class="pill"><span id="wp"></span> &nbsp; <b id="fr"></b><br>Ammo <span id="ammo">0</span> &nbsp; Wood <span id="wood">0</span> &nbsp; Build: <span id="pc">Wall</span></div>
@@ -127,7 +253,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <button id="specBtn">👁 Spectate</button>
 <button id="endBtn">✖ End Match</button>
 </div>
-<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button>
+<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button>
 
 <div id="pauseMenu"><div>
 <h2>⏸ PAUSED</h2>
@@ -138,7 +264,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h3>👕 Skin / Outfit</h3>
 <div class="pgrid" id="pSkinGrid"></div>
 <button class="presume" id="resumeBtn">▶ RESUME</button>
-<p class="keys" style="text-align:center;margin-top:1rem">Changes apply immediately.</p>
+<button class="presume" id="forfeitBtn" style="background:#ff5a5a;color:#fff;margin-top:.6rem">🏳 FORFEIT MATCH</button>
 </div></div>
 
 <div id="statsScreen"><div class="statBox">
@@ -155,7 +281,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <div id="cfg" hidden>
 <h3>⚙️ Match Setup</h3>
-<div class="cfgrow">
+<div class="cfgrow" id="modeRow">
+<label>Game mode</label>
+<div class="opts" id="modeOpts">
+<button data-m="solo" class="on">Solo</button>
+<button data-m="teams">Teams</button>
+</div>
+</div>
+<div class="cfgrow" id="teamSizeRow" style="display:none">
+<label>Your team: <span id="allyCount">3</span> (<span id="allyN">2</span> allies + you) vs <span id="enemyN">3</span> enemies</label>
+<input id="allyIn" type="range" min="2" max="20" step="1" value="3" style="width:100%">
+</div>
+<div class="cfgrow" id="soloSizeRow">
 <label>Players (you + bots): <span id="pcount">10</span></label>
 <input id="pcountIn" type="range" min="4" max="20" step="1" value="10" style="width:100%">
 </div>
@@ -182,9 +319,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car. I toggles invisibility once unlocked. P pauses. M mutes music.</p>
-<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause. Drag the left half of the screen to move; drag the right half to look.</p>
-<p class="keys">Tips: Loot better-rarity guns for more damage. You have 9 weapon slots — walking over a gun puts it in the next empty slot or replaces your current one. Pistol has infinite ammo. Ammo types: Light (Pistol/SMG/Burst), Heavy (Rifle/LMG), Shells (Shotgun), Sniper, Special (Revolver/Crossbow/Minigun). Storm damage hits you outside the circle. Stay on the edge and get a power.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car OR revives a downed ally. I toggles invisibility once unlocked. P pauses. M mutes music.</p>
+<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles or revives ally, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause.</p>
 </div>
 
 <div id="lb">
@@ -204,11 +340,8 @@ function setText(sel,txt){const el=document.querySelector(sel);if(el)el.textCont
 function setStyle(sel,prop,val){const el=document.querySelector(sel);if(el&&el.style)el.style[prop]=val;}
 function setHTML(sel,html){const el=document.querySelector(sel);if(el)el.innerHTML=html;}
 
-// ---------- WEAPON DEFINITIONS ----------
-// ammo type: light / heavy / shell / sniper / special
-// slot: which gun shape to show
 const WP=[
-  {n:"Pistol",      rate:.30, dmg:18, pel:1, sp:.02, spd:95,  ammo:"light",  max:0,   shape:0, reload:0},   // 0: infinite ammo
+  {n:"Pistol",      rate:.30, dmg:18, pel:1, sp:.02, spd:95,  ammo:"light",  max:0,   shape:0, reload:0},
   {n:"Shotgun",     rate:.90, dmg:10, pel:6, sp:.13, spd:80,  ammo:"shell",  max:24,  shape:1, reload:2.2},
   {n:"Rifle",       rate:.12, dmg:13, pel:1, sp:.04, spd:110, ammo:"heavy",  max:120, shape:2, reload:1.8},
   {n:"Sniper",      rate:1.30,dmg:75, pel:1, sp:0,   spd:170, ammo:"sniper", max:20,  shape:3, reload:2.4},
@@ -268,8 +401,16 @@ const FR=[
 {n:"Mirror",c:0xff9ecb,cd:5},
 {n:"Nova",c:0xfff7c2,cd:10}
 ];
+// TEAM PERKS — apply to whole team
+const TEAM_PERKS=[
+{id:"shield",n:"Team Shield",icon:"🛡️",price:400,desc:"Everyone starts with 50 shield"},
+{id:"health",n:"Team Health",icon:"❤️",price:500,desc:"Everyone starts with 125 HP (max 125)"},
+{id:"ammo",n:"Team Ammo",icon:"🔫",price:300,desc:"Everyone starts with +50% reserve ammo"},
+{id:"speed",n:"Team Speed",icon:"⚡",price:600,desc:"Everyone sprints 15% faster"},
+{id:"revive",n:"Team Fast Revive",icon:"💉",price:800,desc:"Revives take 0.8s instead of 2s"}
+];
 
-let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[]};
+let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[]};
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
@@ -277,21 +418,17 @@ if(typeof SAVE.starter!=="number"||!SAVE.starters.includes(SAVE.starter))SAVE.st
 if(!Array.isArray(SAVE.vehs))SAVE.vehs=[0];
 if(typeof SAVE.veh!=="number"||!SAVE.vehs.includes(SAVE.veh))SAVE.veh=0;
 if(!Array.isArray(SAVE.leaderboard))SAVE.leaderboard=[];
+if(!Array.isArray(SAVE.teamPerks))SAVE.teamPerks=[];
 const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE))}catch(e){}};
 const earn=n=>{SAVE.coins+=n;if(S)S.earned=(S.earned||0)+n};
+function hasPerk(id){return SAVE.teamPerks.includes(id);}
 
-// random weapon pickup
 function randW(){
   const t=Math.floor(rnd(0,WP.length));
   const r=Math.min(4,Math.floor(Math.pow(Math.random(),2.2)*5));
   return {t,r};
 }
-function randAmmoType(){
-  const types=["light","heavy","shell","sniper","special"];
-  return types[Math.floor(rnd(0,types.length))];
-}
 
-// ---------- THREE scene ----------
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,1,.1,900);
 const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -319,7 +456,7 @@ const bl=new THREE.Mesh(new THREE.BoxGeometry(6.2,1,10),new THREE.MeshStandardMa
 bl.position.y=3;busM.add(bd,bl);busM.rotation.y=Math.PI/2;scene.add(busM);
 }
 let S=null,run=false,paused=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;const K={},T={mx:0,my:0};
-let CFG={players:10,map:"grass",wx:"clear",diff:"normal"};
+let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3};
 let ground=null,sea=null,rainMesh=null;
 let specMode=false;
 let lastPointerLockExit=0;
@@ -330,6 +467,10 @@ let deathPlacement=0;
 let myCar=null;
 let scoped=false;
 let streak=0;
+let reviveHold=0;
+let reviveTarget=null;
+let playerTeam=0;
+const TEAM_ALLY=0, TEAM_ENEMY=1;
 
 function makeGrassTexture(){
 const c=document.createElement('canvas');c.width=128;c.height=128;
@@ -392,11 +533,16 @@ rainMesh.geometry.attributes.position.needsUpdate=true;
 }
 let flashT=0;
 
-function person(hue,pl,bot){
+function person(hue,pl,bot,isEnemy){
 const g=new THREE.Group();
 const M=(c,rough=.75,metal=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
 const skinC=[0xf1c9a5,0xd9a273,0xa8734a,0x7a4e2e,0x4b2e1c][pl?1:Math.floor(rnd(0,5))];
-const shirtM=M(new THREE.Color().setHSL(hue/360,.6,.45),.8,.05);
+// In team mode, ally bots wear cyan, enemy bots wear red/pink
+let shirtHue=hue;
+if(CFG.mode==="teams"&&bot&&!pl){
+  shirtHue=isEnemy?350:195;
+}
+const shirtM=M(new THREE.Color().setHSL(shirtHue/360,.6,.45),.8,.05);
 const pantsM=M(new THREE.Color().setHSL(rnd(.55,.7),.3,.2),.9,.02);
 const skinM=M(skinC,.7,.0);
 const hairC=pl?0x1a1a1a:[0x1a1a1a,0x4a3020,0xc9a24a,0x7a2a1a][Math.floor(rnd(0,4))];
@@ -424,7 +570,6 @@ head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),-.1,.08,-.
 head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),.1,.08,-.22,false));
 }
 g.add(legL,legR,armL,armR,torso,head);
-// 10 gun shapes, one per weapon type
 const guns=[0,1,2,3,4,5,6,7,8,9].map(t=>{
 const q=new THREE.Group();
 if(t===0){q.add(bx(.12,.16,.5,darkM,0,0,-.2,false),bx(.13,.05,.5,accM,0,.1,-.2,false));}
@@ -447,6 +592,21 @@ g.add(fl);
 g.userData={guns,acc:accM,legL,legR,fl};
 if(!bot)g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
 scene.add(g);return g;
+}
+
+function makeTag(text,color){
+const c=document.createElement('canvas');c.width=256;c.height=64;
+const ctx=c.getContext('2d');
+ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(8,8,240,48);
+ctx.strokeStyle=color;ctx.lineWidth=4;ctx.strokeRect(8,8,240,48);
+ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillStyle=color;
+ctx.strokeStyle='#000';ctx.lineWidth=5;
+ctx.strokeText(text,128,34);ctx.fillText(text,128,34);
+const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+spr.scale.set(2.6,.65,1);spr.position.y=3.3;spr.renderOrder=999;
+return spr;
 }
 
 function buildVehicle(spec,color,isPlayerCar){
@@ -487,20 +647,43 @@ scene.add(v.m);
 return v;
 }
 
-function mk(pl,isBot,isRemote){
+function mk(pl,isBot,isRemote,team){
 const w=pl?{t:START[SAVE.starter].t,r:START[SAVE.starter].r}:randW();
-return{
-x:0,z:0,y:80,vy:0,m:person(pl?OUT[SAVE.out].h:rnd(0,360),pl,isBot&&!pl),
-hp:100,sh:0,ammo:pl?80:40,wood:pl?60:20,cd:0,pl,yaw:rnd(0,6),
+const isTeamMode=CFG.mode==="teams";
+const ally=isTeamMode&&team===TEAM_ALLY;
+const enemy=isTeamMode&&team===TEAM_ENEMY;
+let maxHp=100;
+if(isTeamMode&&hasPerk("health"))maxHp=125;
+let startSh=0;
+if(isTeamMode&&hasPerk("shield"))startSh=50;
+const ammoMul=isTeamMode&&hasPerk("ammo")?1.5:1;
+const p={
+x:0,z:0,y:80,vy:0,m:person(pl?OUT[SAVE.out].h:rnd(0,360),pl,isBot&&!pl,enemy),
+hp:maxHp,sh:startSh,ammo:pl?80:40,wood:pl?60:20,cd:0,pl,yaw:rnd(0,6),
 tx:0,tz:0,tt:0,alive:true,ph:"bus",gl:false,jt:rnd(1.5,11),
-w:pl?{t:START[SAVE.starter].t,r:START[SAVE.starter].r}:w,
+w:w,
 inventory:pl?[{t:w.t,r:w.r}]:[w],
 slot:0,
-reserve:{light:pl?120:30,heavy:pl?60:15,shell:pl?20:8,sniper:pl?10:4,special:pl?0:0},
+reserve:{
+light:Math.round((pl?120:30)*ammoMul),
+heavy:Math.round((pl?60:15)*ammoMul),
+shell:Math.round((pl?20:8)*ammoMul),
+sniper:Math.round((pl?10:4)*ammoMul),
+special:Math.round((pl?0:0)*ammoMul)
+},
 fr:-1,fcd:0,fz:0,bn:0,
 stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
-mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0
+mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0,
+team:team||0,isAlly:!!ally,isEnemy:!!enemy,
+downed:false,downTimer:0,maxHp:maxHp
 };
+if(isTeamMode&&!pl&&isBot){
+  // add team tag
+  const tag=makeTag(ally?"ALLY":"ENEMY",ally?"#38bdf8":"#ff5a5a");
+  p.m.add(tag);
+  p.tag=tag;
+}
+return p;
 }
 function disposeObj(obj){
 if(!obj)return;
@@ -519,19 +702,15 @@ S.bul.forEach(b=>{if(b.m)scene.remove(b.m);});
 S.fx.forEach(f=>{if(f.m){scene.remove(f.m);disposeObj(f.m);}});
 S.vehs.forEach(v=>{if(v.m){scene.remove(v.m);disposeObj(v.m);}});
 if(S.roads)S.roads.forEach(r=>{if(r.m)scene.remove(r.m);});
-S=null;myCar=null;specMode=false;scoped=false;streak=0;
+S=null;myCar=null;specMode=false;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 }
 function msg(t){const m=$("#msg");if(!m)return;m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>{const mm=$("#msg");if(mm)mm.style.opacity=0},2400)}
 
-function showStreak(text){
-const el=$("#streakMsg");if(!el)return;el.textContent=text;el.style.opacity=1;
-clearTimeout(showStreak.id);
-showStreak.id=setTimeout(()=>{el.style.opacity=0},2000);
-}
-function killFeed(killer,victim,weapon){
+function showStreak(text){const el=$("#streakMsg");if(!el)return;el.textContent=text;el.style.opacity=1;clearTimeout(showStreak.id);showStreak.id=setTimeout(()=>{el.style.opacity=0},2000);}
+function killFeed(killer,victim,weapon,killerCls,victimCls){
 const kf=$("#killfeed");if(!kf)return;
 const row=document.createElement("div");row.className="kf-row";
-row.innerHTML=`<b>${killer}</b> <i>${weapon}</i> <b>${victim}</b>`;
+row.innerHTML=`<b class="${killerCls||''}">${killer}</b> <i>${weapon}</i> <b class="${victimCls||''}">${victim}</b>`;
 kf.appendChild(row);
 setTimeout(()=>{if(row.parentNode)row.parentNode.removeChild(row)},4500);
 }
@@ -549,8 +728,9 @@ el.textContent=Math.round(amount);
 $("#dmgLayer").appendChild(el);
 setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},700);
 }
-function hitMarker(){
+function hitMarker(crit){
 const hm=$("#hitmark");if(!hm)return;
+hm.className=crit?"crit":"";
 hm.style.opacity=1;
 clearTimeout(hitMarker.id);
 hitMarker.id=setTimeout(()=>{hm.style.opacity=0},120);
@@ -646,7 +826,6 @@ const m=new THREE.Mesh(t==="gun"?new THREE.BoxGeometry(1.2,.5,.5):new THREE.Octa
 const x=rnd(-R+6,R-6),z=rnd(-R+6,R-6);m.position.set(x,1,z);scene.add(m);
 S.loot.push({x,z,t,w,m});
 }
-// ammo loot — type-specific
 const ammoTypes=["light","heavy","shell","sniper","special"];
 for(let i=0;i<30;i++){
 const at=ammoTypes[i%ammoTypes.length];
@@ -693,33 +872,100 @@ const v=makeVehicle(spec,cx,cz,yaw,true);
 v.isPlayerVeh=true;
 S.vehs.push(v);
 myCar=v;
-msg("🚗 "+spec.name+" spawned in front of you — press E to enter");
+msg("🚗 "+spec.n+" spawned in front of you — press E to enter");
+}
+
+function isSameTeam(a,b){
+if(CFG.mode!=="teams")return false;
+if(!a||!b)return false;
+if(a.pl)return b.isAlly;
+if(b.pl)return a.isAlly;
+return a.team===b.team;
+}
+
+function startDowned(e){
+if(e.downed)return;
+e.downed=true;
+e.downTimer=15;
+e.hp=1;
+if(e.pl){
+msg("⬇ You're DOWNED! Wait for revive or hold on...");
+const vp=$("#vehPill");if(vp)vp.style.display="none";
+}
+if(e.veh)exitVehInternal(e);
+}
+function reviveEntity(e,reviver){
+if(!e.downed)return;
+e.downed=false;
+e.hp=50;
+if(e.pl)msg("✅ Revived!");
+if(reviver&&reviver.pl)msg("✅ You revived "+e.name);
+else if(!e.pl)msg("✅ "+e.name+" revived");
+}
+function checkDeathAfterDown(e){
+e.alive=false;
+if(e.m)e.m.visible=false;
+if(e.veh)exitVehInternal(e);
+if(e===S.p){
+deathPlacement=countEnemiesAlive()+1;
+showDeathUI();
+}
 }
 
 function dmg(e,d,by){
 if(!e||!e.alive)return;
-if(e.invis&&e.pl)return;
+if(e.invis&&e.pl&&!e.downed)return;
+if(e.downed){
+// downed takes extra damage faster? No, just ticks down
+e.downTimer=Math.max(0,e.downTimer-d*.1);
+return;
+}
 if(e.sh>0){const a=Math.min(e.sh,d);e.sh-=a;d-=a}
 e.hp-=d;
-if(by&&by.pl&&e!==S.p){
+// team revive perk
+let reviveTime=2;
+if(CFG.mode==="teams"&&hasPerk("revive"))reviveTime=0.8;
+if(by&&by.pl&&e!==S.p&&!isSameTeam(e,by)){
 damageNumber(e.x,e.y,e.z,d,d>=40);
-hitMarker();
+hitMarker(d>=40);
 S.stats.damage+=d;
+}
+if(by&&by.pl&&e!==S.p&&isSameTeam(e,by)){
+damageNumber(e.x,e.y,e.z,d,d>=40);
+hitMarker(d>=40);
 }
 if(e.hp<=0){
 if(!by && e.pl && Math.max(Math.abs(e.x),Math.abs(e.z)) >= R-20){
-e.hp=100;e.sh=Math.min(100,(e.sh||0)+75);e.hasInvis=true;
+e.hp=e.maxHp;e.sh=Math.min(100,(e.sh||0)+75);e.hasInvis=true;
 msg("👻 The edge gives you a power! Press I to toggle invisibility");
 return;
 }
-const victimName=e===S.p?"YOU":(e.isBot?`Bot ${S.bots.indexOf(e)+1}`:"?");
-const killerName=by?(by.pl?"YOU":`Bot ${S.bots.indexOf(by)+1}`):"STORM";
+// in team mode, down instead of die if any ally alive
+if(CFG.mode==="teams"&&!e.downed&&(e.pl||e.isAlly)){
+const anyAllyAlive=(e.pl?1:0)+S.bots.filter(b=>b.isAlly&&b.alive&&!b.downed).length+(e.isAlly?1:0)>0;
+if(anyAllyAlive&&!e.pl){
+// ally bot goes down
+startDowned(e);
+msg("⚠ "+e.name+" is downed!");
+return;
+}
+if(anyAllyAlive&&e.pl){
+startDowned(e);
+return;
+}
+}
+// regular death
+const victimTeam=e.pl?'me':(e.isAlly?'ally':(e.isEnemy?'enemy':'neutral'));
+const killerTeam=by?(by.pl?'me':(by.isAlly?'ally':(by.isEnemy?'enemy':'neutral'))):'storm';
+const victimName=e.pl?"YOU":(e.isAlly?"ALLY":(e.isEnemy?"ENEMY":("Bot "+S.bots.indexOf(e)+1)));
+const killerName=by?(by.pl?"YOU":(by.isAlly?"ALLY":(by.isEnemy?"ENEMY":("Bot "+S.bots.indexOf(by)+1)))):"STORM";
 const weaponUsed=by&&by.w?WP[by.w.t].n:"Storm";
-killFeed(killerName,victimName,weaponUsed);
+const kCls=killerTeam==='me'?'me':(killerTeam==='ally'?'ally':(killerTeam==='enemy'?'enemy':''));
+const vCls=victimTeam==='me'?'me':(victimTeam==='ally'?'ally':(victimTeam==='enemy'?'enemy':''));
+killFeed(killerName,victimName,weaponUsed,kCls,vCls);
 if(e===S.p){
-deathPlacement=S.bots.filter(b=>b.alive&&b.isBot).length+1;
+deathPlacement=countEnemiesAlive()+1;
 e.alive=false;
-if(e.veh)exitVehInternal(e);
 if(e.m)e.m.visible=false;
 showDeathUI();
 return;
@@ -727,11 +973,11 @@ return;
 e.alive=false;
 if(e.m)e.m.visible=false;
 if(e.veh)exitVehInternal(e);
-if(by&&by.pl){
+if(by&&by.pl&&!isSameTeam(e,by)){
 const dist=Math.hypot(e.x-S.p.x,e.z-S.p.z);
 if(dist>S.stats.longestKill)S.stats.longestKill=dist;
 const bonus=Math.round((20+CFG.players)*WX.find(w=>w.id===CFG.wx).mult*MAPS.find(m=>m.id===CFG.map).mult);
-S.kills++;earn(bonus);msg("Eliminated a player! +"+bonus+" Lerocoins");
+S.kills++;earn(bonus);msg("Eliminated an enemy! +"+bonus+" Lerocoins");
 streak++;
 if(streak===2)showStreak("DOUBLE KILL!");
 else if(streak===3)showStreak("TRIPLE KILL!");
@@ -784,7 +1030,6 @@ const spin=v.speed*dt/0.45;
 for(const w of v.m.userData.wheels)w.rotation.x-=spin;
 }
 
-// Weapon inventory helpers
 function currentWeapon(e){return e.inventory[e.slot]||e.inventory[0];}
 function switchSlot(e,idx){
 if(idx<0||idx>=9||!e.inventory[idx])return;
@@ -792,29 +1037,24 @@ e.slot=idx;
 if(e.pl)msg("Slot "+(idx+1)+": "+WP[currentWeapon(e).t].n);
 }
 function pickupWeapon(e,w){
-// put in next empty slot or current slot
-let emptyIdx=e.inventory.findIndex(x=>!x);
-if(emptyIdx===-1){ // all full, replace current
+const old=e.inventory[e.slot];
 e.inventory[e.slot]={t:w.t,r:w.r};
-if(e.pl)msg("Replaced slot "+(e.slot+1)+" with "+RA[w.r][0]+" "+WP[w.t].n);
-return;
-}
-if(emptyIdx<0||emptyIdx>8)emptyIdx=0;
-e.inventory[emptyIdx]={t:w.t,r:w.r};
-if(e.pl)msg("Picked up "+RA[w.r][0]+" "+WP[w.t].n+" in slot "+(emptyIdx+1));
-if(!e.inventory[e.slot])e.slot=emptyIdx;
+if(old){if(e.pl)msg("Slot "+(e.slot+1)+": "+RA[w.r][0]+" "+WP[w.t].n+" (replaced "+WP[old.t].n+")");}
+else{if(e.pl)msg("Slot "+(e.slot+1)+": "+RA[w.r][0]+" "+WP[w.t].n);}
 }
 
 function pick(e){
 if(specMode&&e.pl)return;
+if(e.downed)return;
 let checked=0;
 S.loot=S.loot.filter(l=>{
+if(l.droppedAt && performance.now()-l.droppedAt<800) return true;
 if(checked>=3)return true;
 const rad=(!e.pl&&l.t==="fruit")?2.6:2.2;
 const d2=Math.hypot(l.x-e.x,l.z-e.z);
 if(d2>rad)return true;
 checked++;
-if(l.t==="hp"){if(e.hp>=100)return true;e.hp=Math.min(100,e.hp+35);playPickup(700)}
+if(l.t==="hp"){if(e.hp>=e.maxHp)return true;e.hp=Math.min(e.maxHp,e.hp+35);playPickup(700)}
 else if(l.t==="shield"){if(e.sh>=100)return true;e.sh=Math.min(100,e.sh+50);playPickup(800)}
 else if(l.t==="gun"){pickupWeapon(e,l.w);playPickup(500)}
 else if(l.t==="coin"){if(!e.pl)return true;earn(5);playPickup(1200)}
@@ -827,7 +1067,6 @@ return false;
 });
 }
 function playPickup(freq){
-// short pickup blip — use a shared audio ctx
 try{
 if(typeof MUSIC!=="undefined" && MUSIC.ctx && MUSIC.ctx.state==="running" && !MUSIC.muted){
 const now=MUSIC.ctx.currentTime;
@@ -846,13 +1085,13 @@ function fxm(x,y,z,col,bolt,s0,s1,life){
 if(S.fx.length>25){const old=S.fx.shift();scene.remove(old.m);old.m.geometry?.dispose?.();old.m.material?.dispose?.();}
 const m=new THREE.Mesh(bolt?GC:GS,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6}));m.position.set(x,bolt?35:y,z);if(!bolt)m.scale.setScalar(s0);scene.add(m);S.fx.push({m,t:0,life,s0,s1,bolt})
 }
-function foes(e,r,cb){for(const o of [S.p,...S.bots])if(o!==e&&o.alive&&o.ph==="land"){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<r)cb(o,d)}}
+function foes(e,r,cb){for(const o of [S.p,...S.bots])if(o!==e&&o.alive&&o.ph==="land"&&!o.downed){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<r)cb(o,d)}}
 function boom(x,z,o){
 fxm(x,1,z,0xff6a1a,false,1,22,.6);
-for(const t of [S.p,...S.bots])if(t!==o&&t.alive&&t.ph==="land"&&Math.hypot(t.x-x,t.z-z)<18){dmg(t,35,o);t.bn=3;t.bo=o}
+for(const t of [S.p,...S.bots])if(t!==o&&t.alive&&t.ph==="land"&&!t.downed&&Math.hypot(t.x-x,t.z-z)<18){dmg(t,35,o);t.bn=3;t.bo=o}
 }
 function power(e){
-if(e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.veh)return;
+if(e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.veh||e.downed)return;
 if(e.pl&&specMode)return;
 const f=e.fr,[dx,dz]=fwd(e.yaw);e.fcd=FR[f].cd;
 if(f===0){const m=new THREE.Mesh(new THREE.SphereGeometry(.6,6,6),new THREE.MeshBasicMaterial({color:0xff6a1a}));m.position.set(e.x+dx*1.5,e.y+1.6,e.z+dz*1.5);scene.add(m);
@@ -861,7 +1100,7 @@ else if(f===1){fxm(e.x,1,e.z,0x7ee6ff,false,3,42,.7);foes(e,42,o=>{dmg(o,15,e);o
 else if(f===2){let tg=null,bd=150;foes(e,150,(o,d)=>{if((o.x-e.x)*dx+(o.z-e.z)*dz>0&&d<bd){bd=d;tg=o}});fxm(tg?tg.x:e.x+dx*50,0,tg?tg.z:e.z+dz*50,0xfff04a,true,0,0,.35);if(tg)dmg(tg,60,e)}
 else if(f===3){fxm(e.x,.5,e.z,0xb08060,false,3,36,.7);foes(e,36,(o,d)=>{dmg(o,30,e);const k=8/(d||1);o.x+=(o.x-e.x)*k;o.z+=(o.z-e.z)*k;resolve(o)});for(const w of S.walls)if(w.ty!==3&&Math.hypot(w.x-e.x,w.z-e.z)<36)w.hp-=200}
 else if(f===4){for(let i=0;i<14;i++){e.x+=dx*2.5;e.z+=dz*2.5;resolve(e)}fxm(e.x,1.2,e.z,0xbfffe0,false,1,4,.3)}
-else if(f===5){e.hp=Math.min(100,e.hp+50);fxm(e.x,1.5,e.z,0x3ddc84,false,1,5,.5)}
+else if(f===5){e.hp=Math.min(e.maxHp,e.hp+50);fxm(e.x,1.5,e.z,0x3ddc84,false,1,5,.5)}
 else if(f===6){fxm(e.x,1,e.z,0x9aa0a6,false,3,30,.9);foes(e,30,(o,d)=>{o.fz=Math.max(o.fz,2);o.fzFading=true})}
 else if(f===7){fxm(e.x,1,e.z,0x99aaff,false,3,55,.7);for(const l of S.loot){const dd=Math.hypot(l.x-e.x,l.z-e.z);if(dd<55){const pull=Math.min(dd-1,dd*.6);l.x+=(e.x-l.x)/dd*pull;l.z+=(e.z-l.z)/dd*pull;l.m.position.x=l.x;l.m.position.z=l.z;}}}
 else if(f===8){e.sh=Math.min(100,(e.sh||0)+75);fxm(e.x,1,e.z,0xffd23f,false,1,5,.4)}
@@ -874,12 +1113,18 @@ const wx=WX.find(w=>w.id===CFG.wx);
 const aimMul=wx?wx.aimMul:1;
 const maxDist=100*aimMul;
 const[fx,fz]=fwd(yaw);let best=null,bd=1e9;
-for(const b of S.bots){if(!b.alive||b.ph!=="land")continue;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d>maxDist||d<1)continue;if((dx*fx+dz*fz)/d>.98&&d<bd){bd=d;best=b}}
+for(const b of S.bots){
+if(!b.alive||b.ph!=="land"||b.downed)continue;
+if(CFG.mode==="teams"&&b.isAlly)continue; // don't auto-aim at allies
+const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);
+if(d>maxDist||d<1)continue;
+if((dx*fx+dz*fz)/d>.98&&d<bd){bd=d;best=b}
+}
 return best?Math.atan2(-(best.x-p.x),-(best.z-p.z)):yaw;
 }
 
 function jump(e){if(e.ph!=="bus")return;e.ph="fall";e.vy=0;if(e.pl)msg("Gliding opens automatically near the ground.")}
-function groundJump(e){if(!e||!e.alive||e.ph!=="land"||e.jcd>0||e.veh)return;const gh=getH(e.x,e.z,e.y);if(e.y>gh+.05)return;e.vy=16;e.jcd=.6;}
+function groundJump(e){if(!e||!e.alive||e.ph!=="land"||e.jcd>0||e.veh||e.downed)return;const gh=getH(e.x,e.z,e.y);if(e.y>gh+.05)return;e.vy=16;e.jcd=.6;}
 function getH(x,z,y){
 let h=0;
 for(const w of S.walls){
@@ -910,10 +1155,9 @@ const fwd=a=>[-Math.sin(a),-Math.cos(a)];
 function shoot(e,a){
 const cw=currentWeapon(e);
 const w=WP[cw.t];
-if(e.cd>0||e.ph!=="land"||e.reloading>0)return;
+if(e.cd>0||e.ph!=="land"||e.reloading>0||e.downed)return;
 if(e.pl&&specMode)return;
-// ammo check
-if(cw.t!==0){ // not pistol
+if(cw.t!==0){
   if(e.ammo<=0){
     if(e.pl){const rh=$("#reloadHint");if(rh)rh.style.opacity=1;setTimeout(()=>{const rh2=$("#reloadHint");if(rh2)rh2.style.opacity=0},800);}
     return;
@@ -929,9 +1173,10 @@ for(let i=0;i<w.pel;i++){const aa=a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.
 S.bul.push({x:e.x+dx,z:e.z+dz,y:e.y+1.62,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m})}
 }
 function reloadWeapon(e){
+if(e.downed)return;
 const cw=currentWeapon(e);
 const w=WP[cw.t];
-if(cw.t===0)return; // pistol infinite
+if(cw.t===0)return;
 if(e.reloading>0)return;
 const reserve=e.reserve[w.ammo]||0;
 if(reserve<=0||e.ammo>=w.max)return;
@@ -950,7 +1195,7 @@ e.reserve[w.ammo]=have-take;
 if(e.pl)msg("Reloaded — "+e.ammo+"/"+e.reserve[w.ammo]);
 }
 function build(e){
-if(e.wood<10||e.ph!=="land"||e.veh||specMode)return;
+if(e.wood<10||e.ph!=="land"||e.veh||specMode||e.downed)return;
 const[fx,fz]=fwd(e.yaw),ax=Math.abs(fx)>Math.abs(fz),sx=ax?Math.sign(fx):0,sz=ax?0:Math.sign(fz),
 gx=Math.round((e.x+fx*6)/5)*5,gz=Math.round((e.z+fz*6)/5)*5,ty=S.piece;
 if(S.walls.some(w=>Math.abs(w.x-gx)<2.6&&Math.abs(w.z-gz)<2.6))return;
@@ -958,27 +1203,57 @@ e.wood-=10;addPiece(ty,gx,gz,sx,sz);
 }
 function setPiece(i){S.piece=i;const pc=$("#pc");if(pc)pc.textContent=PN[i];const tp=$("#tp");if(tp)tp.textContent=PN[i].toUpperCase()}
 
+function countEnemiesAlive(){
+if(CFG.mode!=="teams")return S.bots.filter(b=>b.alive).length;
+return S.bots.filter(b=>b.alive&&b.isEnemy&&!b.downed).length;
+}
+function countEnemiesTotal(){
+if(CFG.mode!=="teams")return S.bots.length+1;
+return S.bots.filter(b=>b.isEnemy).length;
+}
+function countAlliesAlive(){
+if(CFG.mode!=="teams")return 0;
+return S.bots.filter(b=>b.alive&&b.isAlly&&!b.downed).length;
+}
+function countAlliesTotal(){
+if(CFG.mode!=="teams")return 0;
+return S.bots.filter(b=>b.isAlly).length;
+}
+
 function newGame(){
 clearAll();
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
 buildWorld();
 const mp=MAPS.find(m=>m.id===CFG.map);
-S={t:0,p:mk(true,false,false),bots:[],bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
+playerTeam=TEAM_ALLY;
+let bots=[];
+if(CFG.mode==="teams"){
+const alliesNeeded=CFG.teamSize-1;
+const enemiesNeeded=CFG.teamSize;
+for(let i=0;i<alliesNeeded;i++){const b=mk(false,true,false,TEAM_ALLY);b.name="Ally"+(i+1);bots.push(b)}
+for(let i=0;i<enemiesNeeded;i++){const b=mk(false,true,false,TEAM_ENEMY);b.name="Enemy"+(i+1);bots.push(b)}
+CFG.players=CFG.teamSize*2;
+}else{
+const botsN=CFG.players-1;
+for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name="Bot"+(i+1);bots.push(b)}
+}
+S={t:0,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
 stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0},
 earned:0};
-const bots=CFG.players-1;
-for(let i=0;i<bots;i++)S.bots.push(mk(false,true,false));
 placeObstacles(mp);
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
-msg("Press SPACE (or FIRE) to jump from the bus!");
+if(CFG.mode==="teams"){
+const tp=$("#teamPill");
+if(tp){tp.style.display='inline-block';tp.textContent="👥 "+CFG.teamSize+"v"+CFG.teamSize;}
+msg("TEAMS: "+CFG.teamSize+"v"+CFG.teamSize+" — ally tags cyan, enemy tags red. Revive downed allies!");
+}else msg("Press SPACE (or FIRE) to jump from the bus!");
 }
 
 function update(dt){
 const p=S.p,st=S.st,B=S.bus,all=[p,...S.bots];S.t+=dt;
 updateRain(dt);
-// weather storm lightning
 if(CFG.wx==="storm"){flashT-=dt;if(flashT<=0){flashT=rnd(2,6);sun.intensity=1.5;setTimeout(()=>{sun.intensity=WX.find(w=>w.id==="storm").sunI},80);}}
 if(!document.pointerLockElement&&!jT&&!lT&&mx){const nx=(mx-innerWidth/2)/(innerWidth/2),ny=(my-innerHeight/2)/(innerHeight/2);if(Math.abs(nx)>.2)yaw-=nx*2.4*dt;if(Math.abs(ny)>.3)pitch=Math.max(-.3,Math.min(.6,pitch+ny*.8*dt))}
 B.x+=30*dt;busM.position.set(B.x,80,B.z);busM.visible=B.x<R+110;if(p.ph==="bus"&&B.x>R+50)jump(p);
@@ -988,6 +1263,15 @@ stormM.scale.set(st.r,1,st.r);
 
 for(const e of all){
 if(!e.alive)continue;
+if(e.downed){
+e.downTimer-=dt;
+if(e.downTimer<=0){
+e.downed=false;
+if(e.pl){msg("⏱ You bled out!");deathPlacement=countEnemiesAlive()+1;e.alive=false;if(e.m)e.m.visible=false;showDeathUI();}
+else{e.alive=false;if(e.m)e.m.visible=false;killFeed("BLEED","ALLY","",'','ally');}
+}
+continue;
+}
 e.fcd-=dt;e.jcd-=dt;
 if(e.reloading>0){e.reloading-=dt;if(e.reloading<=0){e.reloading=0;finishReload(e);}}
 if(e.bn>0){e.bn-=dt;dmg(e,8*dt,e.bo)}
@@ -995,7 +1279,41 @@ if(e.fz>0){const wasFz=e.fz;e.fz-=dt;if(e.fz<=0&&wasFz>0&&e.fzFading){e.fzFading
 if(e.mirror>0){const wasM=e.mirror;e.mirror-=dt;if(e.mirror<=0&&wasM>0){if(e.pl)msg("Mirror faded")}}
 }
 
-if(p.alive){
+// Player revive interaction
+if(S&&CFG.mode==="teams"&&!specMode&&S.p.alive&&!S.p.downed){
+  if(S.p.veh) reviveTarget=null;
+  else{
+    let closest=null,cd=3;
+    for(const b of S.bots){
+      if(b.alive&&b.isAlly&&b.downed){
+        const d=Math.hypot(b.x-S.p.x,b.z-S.p.z);
+        if(d<cd){cd=d;closest=b;}
+      }
+    }
+    reviveTarget=closest;
+    const dh=$("#downedHint");
+    const rb=$("#reviveB");
+    if(reviveTarget){
+      if(dh){dh.style.opacity=1;dh.textContent="💉 Hold E to revive "+reviveTarget.name+" ("+Math.ceil(reviveTarget.downTimer)+"s)";}
+      if(rb)rb.style.display="block";
+      if(K.e){
+        reviveHold+=dt;
+        if(reviveHold>= (hasPerk("revive")?0.8:2)){
+          reviveEntity(reviveTarget,S.p);
+          reviveHold=0;reviveTarget=null;
+          if(dh)dh.style.opacity=0;
+          if(rb)rb.style.display="none";
+        }
+      } else {reviveHold=0;}
+    } else {
+      if(dh)dh.style.opacity=0;
+      if(rb)rb.style.display="none";
+      reviveHold=0;
+    }
+  }
+}
+
+if(p.alive&&!p.downed){
 const prevX=p.x,prevZ=p.z;
 if(p.ph==="bus"){p.x=B.x;p.z=B.z;p.y=80}
 else if(p.veh){
@@ -1024,7 +1342,9 @@ else if(p.stam>25||p.sprint)p.sprint=true;
 if(p.sprint)p.stam=Math.max(0,p.stam-28*dt);else p.stam=Math.min(100,p.stam+18*dt);
 if(p.stam<=0)p.sprint=false;
 const baseSp=(p.ph==="fall"?(p.gl?14:16):(specMode?6:9));
-const sp=(p.fz>0?0:1)*baseSp*(p.sprint?1.55*wxm:1);
+let teamSp=1;
+if(CFG.mode==="teams"&&hasPerk("speed"))teamSp=1.15;
+const sp=(p.fz>0?0:1)*baseSp*(p.sprint?1.55*wxm*teamSp:1);
 const[fx,fz]=fwd(yaw);
 p.x+=(fx*f+Math.cos(yaw)*s)*sp*dt;p.z+=(fz*f-Math.sin(yaw)*s)*sp*dt;
 if(p.ph==="land")resolve(p);
@@ -1035,15 +1355,20 @@ p.yaw=yaw;p.cd-=dt;
 if(fire&&p.ph==="land"&&p.fz<=0&&!specMode)shoot(p,aimAssist(p));
 if(p.ph==="land"&&!specMode)pick(p);
 const targetFov=70+(p.sprint?6:0)+(p.veh&&Math.abs(p.veh.speed)>20?-4:0)+(scoped?-12:0);
-if(Math.abs(cam.fov-targetFov)>.05){cam.fov+=(targetFov-cam.fov)*Math.min(1,10*dt);cam.updateProjectionMatrix();}
+if(Math.abs(targetFov-cam.fov)>.05){cam.fov+=(targetFov-cam.fov)*Math.min(1,10*dt);cam.updateProjectionMatrix();}
 }
 
-// bots
 const dconf=DIFF[CFG.diff]||DIFF.normal;
 frameCount++;
 for(let bi=0;bi<S.bots.length;bi++){
 const b=S.bots[bi];
 if(!b.alive||b.isRemote||!b.isBot)continue;
+if(b.downed){ // downed bots crawl slowly, can't shoot
+  const dx=b.tx-b.x,dz=b.tz-b.z,al=Math.hypot(dx,dz)||1;
+  if(al>1){b.x+=dx/al*1.5*dt;b.z+=dz/al*1.5*dt;resolve(b);}
+  phys(b,dt);
+  continue;
+}
 const dToP=Math.hypot(b.x-p.x,b.z-p.z);
 if(dToP>80&&(frameCount+bi)%5!==0)continue;
 if(b.ph==="bus"){b.x=B.x;b.z=B.z;b.y=80;if(S.t>=b.jt||B.x>R+50){jump(b);b.tx=rnd(-R*.6,R*.6);b.tz=rnd(-R*.6,R*.6)}continue}
@@ -1052,14 +1377,42 @@ b.cd-=dt;b.tt-=dt;if(b.fz>0){phys(b,dt);continue}
 if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fruit":"gun");
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
+// bot target selection — ignore teammates in team mode
 let tg=null,bd=70*(dconf.sightMul||1);
 for(const o of all){
-if(o===b||!o.alive||o.ph!=="land")continue;
+if(o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
+// team mode: don't target own team
+if(CFG.mode==="teams"){
+  if(b.isAlly&&(o.pl||o.isAlly))continue;
+  if(b.isEnemy&&o.isEnemy)continue;
+}
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
 }
+// if ally, and no enemy target but a downed ally nearby, go revive
+let reviveGoal=null;
+if(CFG.mode==="teams"&&b.isAlly&&!tg){
+  for(const o of all){
+    if(o.alive&&o.downed&&o.isAlly&&o!==b){
+      const d=Math.hypot(o.x-b.x,o.z-b.z);
+      if(d<40){reviveGoal=o;break;}
+    }
+  }
+}
+if(reviveGoal){
+  b.tx=reviveGoal.x;b.tz=reviveGoal.z;
+  const d=Math.hypot(reviveGoal.x-b.x,reviveGoal.z-b.z);
+  if(d<2.5){
+    reviveGoal.downTimer=Math.max(0,reviveGoal.downTimer-1); // bot revives fast
+    if(reviveGoal.downTimer<=0){
+      reviveEntity(reviveGoal,b);
+      b.botReviveCd=5;
+    }
+  }
+}else{
 const fleeing=b.hp<30&&tg;
 if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
+}
 const canSprint=b.ph==="land"&&b.fz<=0;
 if(fleeing&&canSprint&&b.stam>25)b.sprint=true;
 else if(b.stam<=0||!canSprint)b.sprint=false;
@@ -1067,7 +1420,9 @@ else if(!fleeing&&b.hp>=30)b.sprint=false;
 if(b.sprint)b.stam=Math.max(0,b.stam-28*dt);else b.stam=Math.min(100,b.stam+18*dt);
 if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
-const bsp=6*(b.sprint?1.55:1);
+let teamSp=1;
+if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
+const bsp=6*(b.sprint?1.55:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
 if(tg){b.yaw=Math.atan2(-(tg.x-b.x),-(tg.z-b.z));if(bd<55&&!fleeing)shoot(b,b.yaw+rnd(-dconf.aimJitter,dconf.aimJitter)*2);}
 else b.yaw=Math.atan2(-ax,-az);
@@ -1080,7 +1435,7 @@ pick(b);
 }
 
 for(const e of all){
-if(!e.alive||e.ph!=="land")continue;
+if(!e.alive||e.ph!=="land"||e.downed)continue;
 if(e.pl&&(e.invis||specMode))continue;
 if(Math.hypot(e.x,e.z)>st.r)dmg(e,7*dt,null);
 }
@@ -1101,13 +1456,19 @@ bl.dead=true;break;
 }
 if(bl.dead)continue;
 for(const e of all){
-if(!e.alive||e.ph!=="land"||e===bl.o)continue;
+if(!e.alive||e.ph!=="land"||e===bl.o||e.downed)continue;
 if(Math.hypot(e.x-bl.x,e.z-bl.z)>=.9)continue;
 if(e.pl&&(e.invis||specMode))continue;
 const bodyTop=e.y+2.4;
 if(bl.y>=e.y&&bl.y<=bodyTop){
 if(e.mirror>0&&bl.o){bl.vx=-bl.vx; bl.vz=-bl.vz; bl.o=e; bl.dodged=true; continue;}
-dmg(e,bl.d,bl.o);bl.dead=true;break;
+// headshot
+let finalDmg=bl.d;
+let isCrit=false;
+if(bl.y>=bodyTop-0.3){finalDmg*=2;isCrit=true;}
+dmg(e,finalDmg,bl.o);
+if(isCrit&&e!==S.p&&bl.o&&bl.o.pl){hitMarker(true);}
+bl.dead=true;break;
 }
 else if(e.pl&&!bl.dodged&&e.y>bl.y){
 bl.dodged=true;
@@ -1121,12 +1482,26 @@ S.fx=S.fx.filter(f=>{f.t+=dt;const k=f.t/f.life;if(k>=1){scene.remove(f.m);f.m.g
 for(const l of S.loot){l.m.rotation.y+=dt*2;l.m.position.y=1+Math.sin(S.t*3+l.x)*.2}
 
 if(!S.over){
-const aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
-if(specMode){
-if(aliveBots===0){end(false,deathPlacement||1);}
+if(CFG.mode==="teams"){
+  const enemiesAlive=countEnemiesAlive();
+  const alliesAlive=countAlliesAlive()+(p.alive&&!p.downed?1:0);
+  if(enemiesAlive===0){
+    end(true,1);
+  } else if(alliesAlive===0&&(!p.alive||p.downed&&p.downTimer<=0)){
+    if(!specMode){if(!p.alive)end(false,deathPlacement||1);}
+  } else if(!p.alive&&!specMode){
+    if(enemiesAlive===0)end(false,deathPlacement||1);
+  } else if(specMode){
+    if(enemiesAlive===0)end(false,deathPlacement||1);
+  }
 }else{
-if(!p.alive){if(aliveBots===0){end(false,deathPlacement||1);}}
-else if(aliveBots===0){end(true,1);}
+  const aliveBots=S.bots.filter(b=>b.alive&&b.isBot&&!b.downed).length;
+  if(specMode){
+    if(aliveBots===0){end(false,deathPlacement||1);}
+  }else{
+    if(!p.alive){if(aliveBots===0){end(false,deathPlacement||1);}}
+    else if(aliveBots===0){end(true,1);}
+  }
 }
 }
 }
@@ -1159,7 +1534,7 @@ const rows=$("#statsRows");
 if(!rows)return;
 const dist=Math.round(S.stats.distance);
 rows.innerHTML=`
-<div class="srow"><span>Result</span><b>${win?"🏆 VICTORY ROYALE":"#"+pl+" / "+CFG.players}</b></div>
+<div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
 <div class="srow"><span>Damage dealt</span><b>${Math.round(S.stats.damage)}</b></div>
 <div class="srow"><span>Longest kill</span><b>${Math.round(S.stats.longestKill)}u</b></div>
@@ -1185,9 +1560,9 @@ document.exitPointerLock&&document.exitPointerLock();
 lastPointerLockExit=performance.now();
 setTimeout(()=>{
 run=false;
-const ttl=$("#ttl");if(ttl)ttl.textContent=win?"VICTORY ROYALE!":"ELIMINATED";
+const ttl=$("#ttl");if(ttl)ttl.textContent=win?"VICTORY!":"ELIMINATED";
 const sub=$("#sub");if(sub)sub.textContent=win
-?`You are the last one standing on ${mp.n} (${wx.n}). Eliminations: ${S.kills}. Earned ${S.earned} Lerocoins.`
+?`You won on ${mp.n} (${wx.n}). Eliminations: ${S.kills}. Earned ${S.earned} Lerocoins.`
 :`You placed #${pl} on ${mp.n} (${wx.n}) with ${S.kills} elimination(s). Earned ${S.earned} Lerocoins.`;
 const go=$("#go");if(go)go.textContent="PLAY";
 renderShop();renderCfg();renderLeaderboard();
@@ -1222,6 +1597,11 @@ const shapeIdx=WP[cw.t].shape;
 u.guns.forEach((q,i)=>q.visible=i===shapeIdx);
 u.acc.color.setHex(RA[cw.r][1]);
 e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.3,-2.0,-1.1,-1.3,-2.2,-1.7][shapeIdx];
+if(e.downed){
+  if(e.m)e.m.rotation.z=Math.PI/2;
+}else{
+  if(e.m)e.m.rotation.z=0;
+}
 }
 if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;}
 const[fx,fz]=fwd(yaw);
@@ -1233,6 +1613,9 @@ cam.lookAt(v.x+vfx*15,v.y+3,v.z+vfz*15);
 }else if(scoped){
 cam.position.set(p.x-fx*1.5,p.y+2.5+pitch*2,p.z-fz*1.5);
 cam.lookAt(p.x+fx*30,p.y+2.6-pitch*4,p.z+fz*30);
+}else if(p.downed){
+cam.position.set(p.x-fx*4,p.y+1.5,p.z-fz*4);
+cam.lookAt(p.x+fx*10,p.y+1,p.z+fz*10);
 }else{
 cam.position.set(p.x-fx*8,p.y+4+pitch*8,p.z-fz*8);
 cam.lookAt(p.x+fx*14,p.y+2.6-pitch*6,p.z+fz*14);
@@ -1251,10 +1634,20 @@ mmc.beginPath();mmc.moveTo(0,yOff1);mmc.lineTo(220,yOff1);mmc.stroke();
 mmc.beginPath();mmc.moveTo(0,yOff2);mmc.lineTo(220,yOff2);mmc.stroke();
 mmc.beginPath();mmc.rect(0,0,220,220);mmc.arc(110,110,st.r*k,0,7);mmc.fillStyle="rgba(124,45,210,.6)";mmc.fill("evenodd");
 if(S.vehs){mmc.fillStyle="#ffd23f";for(const v of S.vehs){mmc.fillRect(110+v.x*k-2,110+v.z*k-2,4,4);}}
-mmc.fillStyle="#ff5a5a";
-for(const b of S.bots){if(b.alive){mmc.beginPath();mmc.arc(110+b.x*k,110+b.z*k,3,0,7);mmc.fill();}}
+for(const b of S.bots){
+if(!b.alive)continue;
+if(CFG.mode==="teams"){mmc.fillStyle=b.isAlly?"#38bdf8":"#ff5a5a";}
+else mmc.fillStyle="#ff5a5a";
+if(b.downed)mmc.fillStyle="#ffffff";
+mmc.beginPath();mmc.arc(110+b.x*k,110+b.z*k,3,0,7);mmc.fill();
+}
 mmc.fillStyle="#fff";mmc.beginPath();mmc.arc(110+p.x*k,110+p.z*k,5,0,7);mmc.fill();
-const aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
+let aliveBots=0;
+if(CFG.mode==="teams"){
+aliveBots=countEnemiesAlive()+countAlliesAlive();
+}else{
+aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
+}
 const aliveHumans=(p.alive?1:0);
 setText("#left",String(aliveBots+aliveHumans));
 setText("#kills",String(S.kills));
@@ -1279,12 +1672,12 @@ setStyle("#shb","width",p.sh+"%");
 const stbEl=$("#stb");if(stbEl){stbEl.style.width=Math.max(0,Math.min(100,p.stam))+"%";stbEl.style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";}
 const invEl=$("#invPill");if(invEl)invEl.style.display=(p.invis||specMode)?"inline-block":"none";
 const spEl=$("#scopePill");if(spEl)spEl.style.display=scoped?"inline-block":"none";
-// vignette at low HP
 const vg=$("#vignette");
 if(vg){if(p.alive&&p.hp<30){const a=.3+(Math.sin(S.t*4)*.1+.1);vg.style.boxShadow="inset 0 0 120px 40px rgba(255,0,0,"+a.toFixed(2)+")";}else vg.style.boxShadow="inset 0 0 120px 40px rgba(255,0,0,0)";}
-// reload hint
 const rh=$("#reloadHint");
 if(rh){const cw2=currentWeapon(p);if(cw2.t!==0&&p.ammo===0&&p.reserve[WP[cw2.t].ammo]>0)rh.style.opacity=1;else if(p.reloading>0){rh.style.opacity=1;rh.textContent="RELOADING...";}else{rh.style.opacity=0;rh.textContent="RELOAD (Tab)";}}
+const aw=$("#ammoWarn");
+if(aw){const cw3=currentWeapon(p);if(cw3.t!==0&&p.ammo<=2&&p.ammo>0)aw.classList.add("on");else aw.classList.remove("on");}
 }
 function frame(ts){
 try{
@@ -1294,7 +1687,7 @@ if(S&&!paused){if(run)update(dt);draw();}
 requestAnimationFrame(frame);
 }
 
-function toggleInvis(){const p=S.p;if(!p||!p.alive||!p.hasInvis||specMode)return;p.invis=!p.invis;msg(p.invis?"👻 Invisible — bullets pass through you":"Visible again");}
+function toggleInvis(){const p=S.p;if(!p||!p.alive||!p.hasInvis||specMode||p.downed)return;p.invis=!p.invis;msg(p.invis?"👻 Invisible — bullets pass through you":"Visible again");}
 function toggleScope(){const p=S.p;if(!p||!p.alive)return;const cw=currentWeapon(p);if(WP[cw.t].n==="Sniper"){scoped=!scoped;msg(scoped?"🔭 Scope on (T to close)":"Scope off");}else msg("Scope only works with Sniper");}
 
 function togglePause(){
@@ -1340,8 +1733,15 @@ sg.appendChild(card);
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();K[k]=true;if(k==="shift")sprintHeld=true;if(!S||!run)return;
 if(k==="p"){togglePause();return;}
 if(paused){if(k==="escape")togglePause();return;}
-if(k===" "){if(S.p.ph==="bus")jump(S.p);else if(!S.p.veh)groundJump(S.p);}
-if(k==="e"){if(S.p.veh)exitVehAction(S.p);else enterVeh(S.p);}
+if(k===" "){if(S.p.ph==="bus")jump(S.p);else if(!S.p.veh&&!S.p.downed)groundJump(S.p);}
+if(k==="e"){
+if(S.p.veh){exitVehAction(S.p);}
+else if(!S.p.downed){
+  // if near a downed ally in team mode, E for revive
+  if(reviveTarget){/* hold E handled in update */}
+  else{enterVeh(S.p);}
+}
+}
 if(k==="c")spawnMyCar();
 if(k==="g"&&S.p.veh){const v=S.p.veh;exitVehAction(S.p);scene.remove(v.m);S.vehs=S.vehs.filter(x=>x!==v);msg("Vehicle despawned");}
 if(k==="f")power(S.p);
@@ -1349,21 +1749,19 @@ if(k==="i")toggleInvis();
 if(k==="t")toggleScope();
 if(k==="tab"){e.preventDefault();reloadWeapon(S.p);}
 if(k==="m"){toggleMute();return;}
-// weapon slots 1-9
 if(k>="1"&&k<="9"){const idx=+k-1;if(S.p.inventory[idx]){switchSlot(S.p,idx);}return;}
-// build keys moved to z/x/r/q
 if(k==="z"){setPiece(0);build(S.p);}
 if(k==="x"){setPiece(1);build(S.p);}
 if(k==="r"){setPiece(2);build(S.p);}
 if(k==="q"){setPiece((S.piece+1)%3);}
 if(k==="b"&&S.p.alive&&!S.p.veh)build(S.p);});
-addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;if(k==="e")reviveHold=0;});
 let mx=0,my=0;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(document.pointerLockElement){yaw-=e.movementX*.003;pitch=Math.max(-.3,Math.min(.6,pitch+e.movementY*.002))}});
 ren.domElement.addEventListener("mousedown",e=>{if(!run||paused)return;
 if(!document.pointerLockElement&&e.button===0&&ren.domElement.requestPointerLock&&(performance.now()-lastPointerLockExit)>500)try{ren.domElement.requestPointerLock()}catch(_){}
 if(S.p.ph==="bus"){jump(S.p);return}
 if(e.button===2){if(S.p.veh)exitVehAction(S.p);else build(S.p);}
-else if(!specMode)fire=true});
+else if(!specMode&&!S.p.downed)fire=true});
 addEventListener("mouseup",()=>fire=false);
 addEventListener("contextmenu",e=>e.preventDefault());
 let jT=null,lT=null;
@@ -1374,7 +1772,7 @@ else if(lT&&t.identifier===lT.id){yaw-=(t.clientX-lT.x)*.006;pitch=Math.max(-.3,
 const te=e=>{for(const t of e.changedTouches){if(jT&&t.identifier===jT.id){jT=null;T.mx=T.my=0}if(lT&&t.identifier===lT.id)lT=null}};
 ren.domElement.addEventListener("touchend",te);ren.domElement.addEventListener("touchcancel",te);
 const fb=$("#fb");let fbTouchId=null;
-fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;if(S&&run&&S.p.ph==="bus")jump(S.p);else if(!specMode)fire=true;},{passive:false});
+fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;if(S&&run&&S.p.ph==="bus")jump(S.p);else if(!specMode&&!S.p.downed)fire=true;},{passive:false});
 const releaseFire=e=>{for(const t of e.changedTouches)if(t.identifier===fbTouchId){fire=false;fbTouchId=null;}};
 document.addEventListener("touchend",releaseFire);document.addEventListener("touchcancel",releaseFire);
 const sb=$("#sb");let sbTouchId=null;
@@ -1388,12 +1786,25 @@ document.addEventListener("touchend",releaseJump);document.addEventListener("tou
 $("#bb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive&&!S.p.veh)build(S.p)},{passive:false});
 $("#tp").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)setPiece((S.piece+1)%3)},{passive:false});
 $("#pw").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)power(S.p)},{passive:false});
-$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else enterVeh(S.p);}},{passive:false});
+$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed)enterVeh(S.p);}},{passive:false});
 $("#ib").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleInvis();},{passive:false});
 $("#cb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)spawnMyCar();},{passive:false});
 $("#scopeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleScope();},{passive:false});
+const revB=$("#reviveB");
+let revBTouch=null;
+revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();revBTouch=e.changedTouches[0].identifier;K.e=true;},{passive:false});
+document.addEventListener("touchend",e=>{for(const t of e.changedTouches)if(t.identifier===revBTouch){K.e=false;reviveHold=0;revBTouch=null;}});
+document.addEventListener("touchcancel",()=>{K.e=false;reviveHold=0;revBTouch=null;});
 $("#pauseB").onclick=togglePause;
 $("#resumeBtn").onclick=togglePause;
+$("#forfeitBtn").onclick=()=>{
+  if(!S||S.over)return;
+  paused=false;
+  const pm=$("#pauseMenu");if(pm)pm.style.display="none";
+  let place=CFG.mode==="teams"?countEnemiesAlive()+1:S.bots.filter(b=>b.alive&&b.isBot).length+1;
+  stopMusic();
+  end(false,place);
+};
 $("#statsClose").onclick=()=>{const st=$("#statsScreen");if(st)st.style.display='none';};
 
 function renderShop(){
@@ -1408,14 +1819,25 @@ OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div cla
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
 VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
 o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
+// Team perks section (only shown if team mode OR always shown)
+o+='</div><h3>🎁 Team Perks (apply to whole team in Teams mode)</h3><div class="sg">';
+TEAM_PERKS.forEach(p=>{
+const own=hasPerk(p.id);
+const cls=own?"on":"";
+o+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class="${cls}" data-t="tp" data-i="${p.id}" ${d(false)}>${own?"✅ Active":"Buy 🪙"+p.price}</button></div>`;
+});
 setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), and winning.</p>');
 }
-$("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const i=+b.dataset.i;
-if(b.dataset.t==="f"){if(!SAVE.fruits.includes(i)){if(SAVE.coins<PR[i])return;SAVE.coins-=PR[i];SAVE.fruits.push(i)}SAVE.eq=i}
-else if(b.dataset.t==="s"){if(!SAVE.starters.includes(i)){if(SAVE.coins<START[i].p)return;SAVE.coins-=START[i].p;SAVE.starters.push(i)}SAVE.starter=i}
-else if(b.dataset.t==="v"){if(!SAVE.vehs.includes(i)){if(SAVE.coins<VEH[i].price)return;SAVE.coins-=VEH[i].price;SAVE.vehs.push(i)}SAVE.veh=i}
-else{if(!SAVE.outs.includes(i)){if(SAVE.coins<OUT[i].p)return;SAVE.coins-=OUT[i].p;SAVE.outs.push(i)}SAVE.out=i}
-store();renderShop()});
+$("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
+if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
+else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
+else if(t==="v"){const idx=+i;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx}
+else if(t==="o"){const idx=+i;if(!SAVE.outs.includes(idx)){if(SAVE.coins<OUT[idx].p)return;SAVE.coins-=OUT[idx].p;SAVE.outs.push(idx)}SAVE.out=idx}
+else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)return;
+  if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
+  else{if(SAVE.coins<perk.price)return;SAVE.coins-=perk.price;SAVE.teamPerks.push(id);}
+}
+store();renderShop();});
 
 function renderLeaderboard(){
 const lb=$("#lbRows");if(!lb)return;
@@ -1434,11 +1856,43 @@ const pci=$("#pcountIn");if(pci)pci.value=CFG.players;
 const mo=$("#mapOpts");if(mo){mo.innerHTML="";MAPS.forEach(m=>{const b=document.createElement("button");b.textContent=m.n;b.className=CFG.map===m.id?"on":"";b.onclick=()=>{CFG.map=m.id;renderCfg();};mo.appendChild(b);});}
 const wo=$("#wxOpts");if(wo){wo.innerHTML="";WX.forEach(w=>{const b=document.createElement("button");b.textContent=w.n;b.className=CFG.wx===w.id?"on":"";b.onclick=()=>{CFG.wx=w.id;renderCfg();};wo.appendChild(b);});}
 const doEl=$("#diffOpts");if(doEl){doEl.querySelectorAll("button").forEach(b=>{b.className=CFG.diff===b.dataset.d?"on":"";b.onclick=()=>{CFG.diff=b.dataset.d;renderCfg();};});}
+const modeEl=$("#modeOpts");if(modeEl){modeEl.querySelectorAll("button").forEach(b=>{b.className=CFG.mode===b.dataset.m?"on":"";b.onclick=()=>{CFG.mode=b.dataset.m;
+if(CFG.mode==="teams"){CFG.teamSize=Math.max(2,CFG.teamSize);CFG.players=CFG.teamSize*2;}
+updateCfgRows();renderCfg();};});}
+updateCfgRows();
 const r=rewardFor(CFG.players,CFG.wx,CFG.map);
 const wx=WX.find(w=>w.id===CFG.wx);
-setHTML("#rewardPrev",`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory Royale: <b style="color:#ffd23f">+${r.roy}</b> 🪙<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`);
+setHTML("#rewardPrev",`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory bonus: <b style="color:#ffd23f">+${r.roy}</b> 🪙<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`);
+}
+function updateCfgRows(){
+const soloRow=$("#soloSizeRow");
+const teamRow=$("#teamSizeRow");
+const modeEl=$("#modeOpts");
+if(modeEl){modeEl.querySelectorAll("button").forEach(b=>{b.className=CFG.mode===b.dataset.m?"on":"";});}
+if(soloRow)soloRow.style.display=CFG.mode==="solo"?"block":"none";
+if(teamRow)teamRow.style.display=CFG.mode==="teams"?"block":"none";
+setText("#allyCount",String(CFG.teamSize));
+setText("#allyN",String(CFG.teamSize-1));
+setText("#enemyN",String(CFG.teamSize));
 }
 const pci=$("#pcountIn");if(pci)pci.addEventListener("input",e=>{CFG.players=+e.target.value;renderCfg();});
+const allyI=$("#allyIn");if(allyI)allyI.addEventListener("input",e=>{CFG.teamSize=+e.target.value;CFG.players=CFG.teamSize*2;updateCfgRows();renderCfg();});
+const tsS=$("#tsSlider");
+if(tsS){
+  tsS.addEventListener("input",e=>{
+    const v=+e.target.value;CFG.teamSize=v;CFG.players=v*2;
+    setText("#tsCount",String(v));setText("#tsAllies",String(v-1));setText("#tsMe",String(v));setText("#tsEn",String(v));
+    renderTsPerks();
+  });
+}
+function renderTsPerks(){
+  const el=$("#tsPerks");if(!el)return;
+  const owned=TEAM_PERKS.filter(p=>SAVE.teamPerks.includes(p.id));
+  if(owned.length===0){el.innerHTML='<p class="keys" style="text-align:center">No team perks active. Open SHOP to buy perks for your whole team.</p>';return;}
+  el.innerHTML='<p class="keys" style="text-align:center;margin:.3rem 0">Active perks:</p><div class="perkRow">'+
+    owned.map(p=>`<button class="on">${p.icon} ${p.n}</button>`).join('')+'</div>';
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.textContent.split(' ').slice(1).join(' ');});
+}
 $("#go").onclick=()=>{const c=$("#cfg"),s=$("#shop"),h=$("#htp");if(c)c.hidden=false;if(s)s.hidden=true;if(h)h.hidden=true;renderCfg();};
 $("#shopb").onclick=()=>{const s=$("#shop"),c=$("#cfg"),h=$("#htp");if(!s)return;s.hidden=!s.hidden;if(!s.hidden){if(c)c.hidden=true;if(h)h.hidden=true;renderShop();}};
 $("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;h.hidden=!h.hidden;if(!h.hidden){if(c)c.hidden=true;if(s)s.hidden=true;}};
@@ -1446,16 +1900,101 @@ $("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;
 $("#startBtn").onclick=()=>{
 const ov=$("#ov");if(ov)ov.style.display="none";
 yaw=0;pitch=.15;T.mx=T.my=0;jT=null;lT=null;mx=0;my=0;fire=false;fbTouchId=null;sprintHeld=false;sbTouchId=null;jbTouchId=null;
-lowPerfMode=false;slowFrames=0;paused=false;specMode=false;deathPlacement=0;scoped=false;streak=0;
+lowPerfMode=false;slowFrames=0;paused=false;specMode=false;deathPlacement=0;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 ren.shadowMap.enabled=true;sun.castShadow=true;
 newGame();setPiece(0);run=true;
 cam.fov=70;cam.updateProjectionMatrix();
 if(!matchMedia("(pointer:coarse)").matches&&ren.domElement.requestPointerLock)try{ren.domElement.requestPointerLock()}catch(_){}
 };
 
+// ============ LOADING SCREEN ============
+const loadFill=document.getElementById("loadFill");
+const loadScr=document.getElementById("loadScr");
+let loadPct=0;
+const loadInterval=setInterval(()=>{
+loadPct+=rnd(3,8);
+if(loadPct>100)loadPct=100;
+if(loadFill)loadFill.style.width=loadPct+"%";
+if(loadPct>=100){
+clearInterval(loadInterval);
+setTimeout(()=>{
+if(loadScr){loadScr.style.opacity=0;setTimeout(()=>loadScr.style.display="none",600);}
+const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
+},350);
+}
+},80);
+
+// ============ MODE SELECT ============
+document.getElementById("modeSolo").onclick=()=>{
+  const ms=document.getElementById("modeScr");if(ms)ms.style.display="none";
+  CFG.mode="solo";
+  const ov=document.getElementById("ov");if(ov)ov.style.display="flex";
+  renderCfg();
+  // start music on first click
+  startMusic();
+};
+document.getElementById("modeTeam").onclick=()=>{
+  const ms=document.getElementById("modeScr");if(ms)ms.style.display="none";
+  CFG.mode="teams";
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="flex";
+  renderTsPerks();
+  startMusic();
+};
+document.getElementById("tsBack").onclick=()=>{
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="none";
+  const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
+};
+document.getElementById("tsShop").onclick=()=>{
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="none";
+  const shp=document.getElementById("teamShopScr");if(shp)shp.style.display="flex";
+  renderTeamShop();
+};
+document.getElementById("tShopBack").onclick=()=>{
+  const shp=document.getElementById("teamShopScr");if(shp)shp.style.display="none";
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="flex";
+  renderTsPerks();
+};
+document.getElementById("tsHelp").onclick=()=>{
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="none";
+  const hlp=document.getElementById("teamHelpScr");if(hlp)hlp.style.display="flex";
+};
+document.getElementById("tHelpBack").onclick=()=>{
+  const hlp=document.getElementById("teamHelpScr");if(hlp)hlp.style.display="none";
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="flex";
+};
+document.getElementById("tsGo").onclick=()=>{
+  const ts=document.getElementById("teamScr");if(ts)ts.style.display="none";
+  CFG.mode="teams";
+  const ov=document.getElementById("ov");if(ov)ov.style.display="flex";
+  renderCfg();
+};
+
+function renderTeamShop(){
+  const el=document.getElementById("tShopContent");if(!el)return;
+  let html='<div class="sg">';
+  TEAM_PERKS.forEach(p=>{
+    const own=SAVE.teamPerks.includes(p.id);
+    const btnText=own?"✅ Active":"Buy 🪙"+p.price;
+    const cls=own?"on":"";
+    html+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class="${cls}" data-tp="${p.id}">${btnText}</button></div>`;
+  });
+  html+='</div><p class="keys" style="text-align:center;margin-top:1rem">🪙 '+SAVE.coins+' Lerocoins</p>';
+  el.innerHTML=html;
+  el.querySelectorAll("button").forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.tp;
+      const perk=TEAM_PERKS.find(p=>p.id===id);
+      if(!perk)return;
+      if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
+      else{if(SAVE.coins<perk.price)return;SAVE.coins-=perk.price;SAVE.teamPerks.push(id);}
+      store();renderTeamShop();
+    };
+  });
+}
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S)run=false;}else{last=performance.now();if(S&&!S.over)run=true;}});
 
-// ============ MUSIC v3 ============
+// ============ MUSIC ============
 const MUSIC={
 ctx:null,musicGain:null,compressor:null,playing:false,
 muted:localStorage.getItem('leristrike_mute')==='1',
