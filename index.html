@@ -180,9 +180,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <b>Revive system:</b><br>
 • HP 0 → <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
-• Any ally within 3u can hold <b>E</b> for 2s to revive (+50 HP)<br>
+• Any ally within 3u can tap <b>E</b> once to revive (+50 HP)<br>
 • If timer runs out → eliminated<br>
-• Ally bots auto-revive nearby downed teammates<br><br>
+• Ally bots actively move to and revive nearby downed teammates<br><br>
 
 <b>Win condition:</b> Enemies = 0 → VICTORY. Allies = 0 + enemies alive → ELIMINATED. You dead but allies alive → spectate or wait. Last ally alive kills last enemy → VICTORY!<br><br>
 
@@ -295,8 +295,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="htp" hidden>
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
-<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles or revives ally, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause.</p>
-<p class="keys">Team mode: allies have cyan ALLY tags, enemies have red ENEMY tags. Friendly fire IS ON. When HP hits 0 → DOWNED for 15s — ally can revive by holding E nearby.</p>
+<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles, REVIVE taps once to revive a nearby ally, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause.</p>
+<p class="keys">Team mode: allies have cyan ALLY tags, enemies have red ENEMY tags. Friendly fire IS ON. When HP hits 0 → DOWNED for 15s — an ally can revive you with one tap nearby.</p>
 </div>
 
 <div id="quests"></div>
@@ -343,10 +343,10 @@ const START=[
 {n:"Legendary Rifle",t:2,r:4,p:1500}
 ];
 const MAPS=[
-{id:"grass",n:"Grasslands",ground:0x4aa35a,sky:[0x5aa7e8,0xb8e0ff],fog:420,obs:"trees",dens:90,mult:1.0},
-{id:"city",n:"Citiville",ground:0x8a8d8f,sky:[0x7a9fc0,0xc4dcf0],fog:400,obs:"buildings",dens:75,mult:1.1},
-{id:"frost",n:"Frostpeak",ground:0xdbe6f0,sky:[0x9fc4e8,0xdfeefa],fog:340,obs:"rocks",dens:85,mult:1.2},
-{id:"desert",n:"Desert Dunes",ground:0xd9b06a,sky:[0xffb56b,0xffe4b8],fog:460,obs:"cactus",dens:65,mult:1.15}
+{id:"grass",n:"Grasslands",ground:0x568b43,sky:[0x83b5c8,0xd1dfd0],fog:420,obs:"trees",dens:90,mult:1.0},
+{id:"city",n:"Citiville",ground:0x77766f,sky:[0x9babb0,0xd4d0c3],fog:400,obs:"buildings",dens:75,mult:1.1},
+{id:"frost",n:"Frostpeak",ground:0xcbd5d1,sky:[0x9eb6bd,0xe0e5dc],fog:340,obs:"rocks",dens:85,mult:1.2},
+{id:"desert",n:"Desert Dunes",ground:0xc59a5c,sky:[0xd99a68,0xf0d2a2],fog:460,obs:"cactus",dens:65,mult:1.15}
 ];
 const WX=[
 {id:"clear",n:"Clear",mult:1.0,skyMul:1.0,fogMul:1.0,sunI:1.0,hemiI:1.0,rain:0,sprintMul:1.0,aimMul:1.0},
@@ -492,14 +492,14 @@ hemi.intensity=wx.hemiI;sun.intensity=wx.sunI;
 ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:mp.ground,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 if(CFG.map!=="desert"){
-sea=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:0x2b7fd1,roughness:.2,metalness:.5}));
+sea=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:CFG.wx==="storm"?0x263b49:CFG.wx==="fog"?0x607d82:0x477f83,roughness:.32,metalness:.18}));
 sea.rotation.x=-Math.PI/2;sea.position.y=-.15;scene.add(sea);
 }
 if(wx.rain>0){
 const pos=new Float32Array(wx.rain*3);
 for(let i=0;i<wx.rain;i++){pos[i*3]=rnd(-R,R);pos[i*3+1]=rnd(0,120);pos[i*3+2]=rnd(-R,R);}
 const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-rainMesh=new THREE.Points(g,new THREE.PointsMaterial({color:0xaaccff,size:.35,transparent:true,opacity:.65}));
+rainMesh=new THREE.Points(g,new THREE.PointsMaterial({color:CFG.wx==="storm"?0x8296a8:0xb7c9d8,size:CFG.wx==="storm"?.48:.35,transparent:true,opacity:CFG.wx==="storm"?.78:.65}));
 scene.add(rainMesh);
 }
 busM.visible=true;
@@ -524,7 +524,8 @@ if(CFG.mode==="teams"&&bot&&!pl){
   shirtHue=isEnemy?350:195;
 }
 const shirtM=M(new THREE.Color().setHSL(shirtHue/360,.6,.45),.8,.05);
-const pantsM=M(new THREE.Color().setHSL(rnd(.55,.7),.3,.2),.9,.02);
+const pantsHue=[.07,.10,.12,.58,.02][Math.floor(rnd(0,5))];
+const pantsM=M(new THREE.Color().setHSL(pantsHue,.12+Math.random()*.12,.20+Math.random()*.10),.9,.02);
 const skinM=M(skinC,.7,.0);
 const hairC=pl?0x1a1a1a:[0x1a1a1a,0x4a3020,0xc9a24a,0x7a2a1a][Math.floor(rnd(0,4))];
 const hairM=M(hairC,.9,.0);
@@ -758,12 +759,13 @@ makeRoad(0,0,roadW/2,R);
 makeRoad(0,-R*.55,R,roadW/2);
 makeRoad(0,R*.55,R,roadW/2);
 const treeTrunkMat=new THREE.MeshStandardMaterial({color:0x7a5230,roughness:1});
-const treeLeafMat=new THREE.MeshStandardMaterial({color:0x1f7a3a,roughness:.9});
-const rockMat=new THREE.MeshStandardMaterial({color:0xcfd6e0,roughness:1});
-const rock2Mat=new THREE.MeshStandardMaterial({color:0x8a8f99,roughness:1});
-const cactusMat=new THREE.MeshStandardMaterial({color:0x3a8a4a,roughness:.85});
+const treeLeafMats=[0x286b35,0x477d32,0x6b8438,0x3e7048].map(color=>new THREE.MeshStandardMaterial({color,roughness:.9}));
+const rockMat=new THREE.MeshStandardMaterial({color:mp.id==="frost"?0xe7edf0:mp.id==="desert"?0xb69a78:0x817d73,roughness:1});
+const rock2Mat=new THREE.MeshStandardMaterial({color:mp.id==="frost"?0xaebbc5:mp.id==="desert"?0x8e795f:0x77766e,roughness:1});
+const cactusMat=new THREE.MeshStandardMaterial({color:0x477b3d,roughness:.85});
 const bldgMats=[];
-for(let i=0;i<4;i++)bldgMats.push(new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.6,.15,.4+i*.1),roughness:.7,metalness:.05}));
+const cityPalette=[0x9a8068,0xb6a48b,0x77766e,0x9b6f5b,0x6f7775,0xc1b7a4];
+for(let i=0;i<cityPalette.length;i++)bldgMats.push(new THREE.MeshStandardMaterial({color:cityPalette[i],roughness:.78,metalness:.02}));
 for(let i=0;i<total;i++){
 const x=rnd(-R+12,R-12),z=rnd(-R+12,R-12),g=new THREE.Group();
 if(S.roads.some(r=>Math.abs(x-r.x)<r.hx&&Math.abs(z-r.z)<r.hz+8))continue;
@@ -774,7 +776,7 @@ r.position.y=s*.6;g.add(r);
 S.obs.push({x,z,r:s,m:g,kind:'rock',destructible:false});
 }else{
 const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,4,6),treeTrunkMat);t.position.y=2;
-const l1=new THREE.Mesh(new THREE.ConeGeometry(2.2,3.5,6),treeLeafMat);l1.position.y=5;
+const l1=new THREE.Mesh(new THREE.ConeGeometry(2.2,3.5,6),treeLeafMats[i%treeLeafMats.length]);l1.position.y=5;
 g.add(t,l1);S.obs.push({x,z,r:1.0,m:g,kind:'tree',destructible:true,hp:75});
 }
 }else if(mp.obs==="rocks"){
@@ -1271,17 +1273,10 @@ if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!specMode&&S.p.alive&&!S.p.downed){
     const dh=$("#downedHint");
     const rb=$("#reviveB");
     if(reviveTarget){
-      if(dh){dh.style.opacity=1;dh.textContent="💉 Hold E to revive "+reviveTarget.name+" ("+Math.ceil(reviveTarget.downTimer)+"s)";}
+      if(dh){dh.style.opacity=1;dh.textContent="💉 Tap E once to revive "+reviveTarget.name+" ("+Math.ceil(reviveTarget.downTimer)+"s)";}
       if(rb)rb.style.display="block";
-      if(K.e){
-        reviveHold+=dt;
-        if(reviveHold>= (hasPerk("revive")?0.8:2)){
-          reviveEntity(reviveTarget,S.p);
-          reviveHold=0;reviveTarget=null;
-          if(dh)dh.style.opacity=0;
-          if(rb)rb.style.display="none";
-        }
-      } else {reviveHold=0;}
+      // Reviving is an instant single action, never a hold interaction.
+      if(!reviveTarget.downed){reviveTarget=null;reviveHold=0;}
     } else {
       if(dh)dh.style.opacity=0;
       if(rb)rb.style.display="none";
@@ -1367,24 +1362,23 @@ if(CFG.mode==="teams"){
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
 }
 let reviveGoal=null;
-if(CFG.mode==="teams"&&b.isAlly&&!tg){
+if(CFG.mode==="teams"&&b.isAlly){
+  let nearestDowned=Infinity;
   for(const o of all){
-    if(o&&o.alive&&o.downed&&o.isAlly&&o!==b){
-      const d=Math.hypot(o.x-b.x,o.z-b.z);
-      if(d<40){reviveGoal=o;break;}
-    }
+    if(!o||o===b||!o.alive||!o.downed||!o.isAlly)continue;
+    const d=Math.hypot(o.x-b.x,o.z-b.z);
+    if(d<75&&d<nearestDowned){nearestDowned=d;reviveGoal=o;}
   }
 }
-// FIX: 'fleeing' is declared outside the if/else so it is in scope below
+// Ally bots put teammate rescue ahead of wandering or chasing an enemy.
 let fleeing=false;
 if(reviveGoal){
   b.tx=reviveGoal.x;b.tz=reviveGoal.z;
   const d=Math.hypot(reviveGoal.x-b.x,reviveGoal.z-b.z);
-  if(d<2.5){
-    reviveGoal.downTimer=Math.max(0,reviveGoal.downTimer-1);
-    if(reviveGoal.downTimer<=0){
-      reviveEntity(reviveGoal,b);
-    }
+  if(d<3.2){
+    reviveEntity(reviveGoal,b);
+    if(reviveGoal.pl)msg("💙 An ally revived you!");
+    b.tt=0;
   }
 }else{
   fleeing=!!(b.hp<30&&tg);
@@ -1401,7 +1395,7 @@ let teamSp=1;
 if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
 const bsp=(CFG.diff==="hard"?9.5:CFG.diff==="normal"?8.5:7.2)*(b.sprint?1.45:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
-if(tg){
+if(tg&&!reviveGoal){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
   b.yaw=Math.atan2(-tx,-tz);
   // Aggressive combat movement: close distance, then strafe instead of wandering away.
@@ -1418,7 +1412,7 @@ if(tg){
   }
 }
 else b.yaw=Math.atan2(-ax,-az);
-if(tg&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
+if(tg&&!reviveGoal&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
 if(dToP<50){
 const l=S.loot.find(l=>l.t===(b.want||"gun")&&Math.hypot(l.x-b.x,l.z-b.z)<40);
 if(l&&!tg){b.tx=l.x;b.tz=l.z}
@@ -1780,7 +1774,7 @@ if(k===" "){if(S.p.ph==="bus")jump(S.p);else if(!S.p.veh&&!S.p.downed)groundJump
 if(k==="e"){
 if(S.p.veh){exitVehAction(S.p);}
 else if(!S.p.downed){
-  if(reviveTarget){}
+  if(reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint"),rb=$("#reviveB");if(dh)dh.style.opacity=0;if(rb)rb.style.display="none";}
   else{enterVeh(S.p);}
 }
 }
@@ -1797,7 +1791,7 @@ if(k==="x"){setPiece(1);build(S.p);}
 if(k==="r"){setPiece(2);build(S.p);}
 if(k==="q"){setPiece((S.piece+1)%3);}
 if(k==="b"&&S.p.alive&&!S.p.veh)build(S.p);});
-addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;if(k==="e")reviveHold=0;});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;});
 let mx=0,my=0;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(document.pointerLockElement){yaw-=e.movementX*.003;pitch=Math.max(-.3,Math.min(.6,pitch+e.movementY*.002))}});
 ren.domElement.addEventListener("mousedown",e=>{if(!run||paused)return;
 if(!document.pointerLockElement&&e.button===0&&ren.domElement.requestPointerLock&&(performance.now()-lastPointerLockExit)>500)try{ren.domElement.requestPointerLock()}catch(_){}
@@ -1842,9 +1836,8 @@ $("#cb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation(
 $("#scopeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleScope();},{passive:false});
 const revB=$("#reviveB");
 let revBTouch=null;
-revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();revBTouch=e.changedTouches[0].identifier;K.e=true;},{passive:false});
-document.addEventListener("touchend",e=>{for(const t of e.changedTouches)if(t.identifier===revBTouch){K.e=false;reviveHold=0;revBTouch=null;}});
-document.addEventListener("touchcancel",()=>{K.e=false;reviveHold=0;revBTouch=null;});
+revB.addEventListener("click",e=>{e.preventDefault();if(run&&S&&reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint");if(dh)dh.style.opacity=0;revB.style.display="none";}});
+revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S&&reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint");if(dh)dh.style.opacity=0;revB.style.display="none";}},{passive:false});
 // arrow wrappers so these always call the CURRENT togglePause (including the music hook added below)
 $("#pauseB").onclick=()=>togglePause();
 $("#resumeBtn").onclick=()=>togglePause();
