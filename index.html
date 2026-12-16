@@ -363,7 +363,9 @@ hard:{aimJitter:.025,reactMul:.48,sightMul:1.8,accMul:1.55}
 const VEH=[
 {id:"sedan",n:"Sedan",price:0,color:0x3b82f6,maxSpd:26,accel:18,turn:1.8,hp:160},
 {id:"suv",n:"SUV",price:400,color:0x16a34a,maxSpd:22,accel:14,turn:1.5,hp:220},
-{id:"truck",n:"Truck",price:700,color:0xb45309,maxSpd:18,accel:12,turn:1.3,hp:300},
+{id:"truck",n:"Truck",price:700,color:0xb45309,maxSpd:18,accel:12,turn:1.3,hp:300,multiplayerOnly:true},
+{id:"jeep",n:"Squad Jeep",price:900,color:0x667744,maxSpd:23,accel:15,turn:1.55,hp:260,multiplayerOnly:true},
+{id:"heli",n:"Transport Helicopter",price:1800,color:0x68747c,maxSpd:30,accel:12,turn:1.2,hp:340,multiplayerOnly:true},
 {id:"sport",n:"Sport Car",price:1200,color:0xdc2626,maxSpd:36,accel:26,turn:2.2,hp:120}
 ];
 const FR=[
@@ -393,7 +395,7 @@ try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&ty
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
 if(typeof SAVE.starter!=="number"||!SAVE.starters.includes(SAVE.starter))SAVE.starter=0;
 if(!Array.isArray(SAVE.vehs))SAVE.vehs=[0];
-if(typeof SAVE.veh!=="number"||!SAVE.vehs.includes(SAVE.veh))SAVE.veh=0;
+if(typeof SAVE.veh!=="number"||!SAVE.vehs.includes(SAVE.veh)||VEH[SAVE.veh]?.multiplayerOnly)SAVE.veh=0;
 if(!Array.isArray(SAVE.leaderboard))SAVE.leaderboard=[];
 if(!Array.isArray(SAVE.teamPerks))SAVE.teamPerks=[];
 const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE))}catch(e){}};
@@ -433,7 +435,7 @@ const bl=new THREE.Mesh(new THREE.BoxGeometry(6.2,1,10),new THREE.MeshStandardMa
 bl.position.y=3;busM.add(bd,bl);busM.rotation.y=Math.PI/2;scene.add(busM);
 }
 let S=null,run=false,paused=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;const K={},T={mx:0,my:0};
-let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3};
+let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3,multiplayer:false};
 let ground=null,sea=null,rainMesh=null;
 let specMode=false;
 let lastPointerLockExit=0;
@@ -857,7 +859,8 @@ if(which===2)return {x:rnd(-R+30,R-30),z:-R*.55+off,yaw:rnd(0,Math.PI*2)};
 return {x:rnd(-R+30,R-30),z:R*.55+off,yaw:rnd(0,Math.PI*2)};
 }
 for(let i=0;i<6;i++){
-const sp=VEH[Math.floor(rnd(0,VEH.length))];
+const availableVehicles=VEH.filter(v=>!v.multiplayerOnly||CFG.multiplayer);
+const sp=availableVehicles[Math.floor(rnd(0,availableVehicles.length))]||VEH[0];
 const p=onRoadPos();
 const v=makeVehicle(sp,p.x,p.z,p.yaw,false);
 S.vehs.push(v);
@@ -867,7 +870,8 @@ S.vehs.push(v);
 function spawnMyCar(){
 if(!S||!S.p||!S.p.alive)return;
 if(myCar){scene.remove(myCar.m);disposeObj(myCar.m);S.vehs=S.vehs.filter(v=>v!==myCar);myCar=null;}
-const spec=VEH[SAVE.veh]||VEH[0];
+let spec=VEH[SAVE.veh]||VEH[0];
+if(spec.multiplayerOnly&&!CFG.multiplayer){spec=VEH[0];SAVE.veh=0;msg("Squad vehicles are reserved for multiplayer. Your single-player car was selected.");}
 const p=S.p;
 const[fx,fz]=fwd(yaw);
 const cx=p.x+fx*6,cz=p.z+fz*6;
@@ -1878,7 +1882,7 @@ o+=`<div class="sc"><b style="color:${col}">${s.n}</b><small>${rar} ${WP[s.t].n}
 o+='</div><h3>Outfits</h3><div class="sg">';
 OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div class="sc"><b style="color:hsl(${f.h} 70% 60%)">${f.n}</b><button data-t="o" data-i="${i}" ${d(eq||(!own&&SAVE.coins<f.p))}>${eq?"Wearing":own?"Wear":"Buy 🪙"+f.p}</button></div>`});
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
-VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
+VEH.forEach((v,i)=>{if(v.multiplayerOnly&&!CFG.multiplayer)return;const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
 o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
 o+='</div><h3>🎁 Team Perks (apply to whole team in Teams mode)</h3><div class="sg">';
 TEAM_PERKS.forEach(p=>{
@@ -1891,7 +1895,7 @@ setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
-else if(t==="v"){const idx=+i;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx}
+else if(t==="v"){const idx=+i;if(VEH[idx]?.multiplayerOnly&&!CFG.multiplayer)return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx}
 else if(t==="o"){const idx=+i;if(!SAVE.outs.includes(idx)){if(SAVE.coins<OUT[idx].p)return;SAVE.coins-=OUT[idx].p;SAVE.outs.push(idx)}SAVE.out=idx}
 else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)return;
   if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
