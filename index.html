@@ -556,18 +556,21 @@ e.hp=100;e.sh=Math.min(100,(e.sh||0)+75);e.hasInvis=true;
 msg("👻 The edge gives you a power! Press I to toggle invisibility");
 return;
 }
+if(e===S.p){
+deathPlacement=S.bots.filter(b=>b.alive&&b.isBot).length+1;
 e.alive=false;
 if(e.veh)exitVehInternal(e);
-const aliveBotsBefore=S.bots.filter(b=>b.alive&&b.isBot).length;
-const aliveHumansBefore=(S.p.alive?1:0);
-deathPlacement=aliveBotsBefore+(e===S.p?0:1)+1;
-if(e===S.p){if(e.m)e.m.visible=false;}
-else{if(e.m)e.m.visible=false;}
+if(e.m)e.m.visible=false;
+showDeathUI();
+return;
+}
+e.alive=false;
+if(e.m)e.m.visible=false;
+if(e.veh)exitVehInternal(e);
 if(by&&by.pl){
 const bonus=Math.round((20+CFG.players)*WX.find(w=>w.id===CFG.wx).mult*MAPS.find(m=>m.id===CFG.map).mult);
 S.kills++;earn(bonus);msg("Eliminated a player! +"+bonus+" Lerocoins");
 }
-if(e===S.p)showDeathUI();
 }
 }
 function exitVehInternal(e){
@@ -614,6 +617,7 @@ for(const w of v.m.userData.wheels)w.rotation.x-=spin;
 }
 
 function pick(e){
+if(specMode&&e.pl)return;
 let checked=0;
 S.loot=S.loot.filter(l=>{
 if(checked>=3)return true;
@@ -655,7 +659,8 @@ fxm(x,1,z,0xff6a1a,false,1,22,.6);
 for(const t of [S.p,...S.bots])if(t!==o&&t.alive&&t.ph==="land"&&Math.hypot(t.x-x,t.z-z)<18){dmg(t,35,o);t.bn=3;t.bo=o}
 }
 function power(e){
-if(e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.veh||specMode)return;
+if(e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.veh)return;
+if(e.pl&&specMode)return;
 const f=e.fr,[dx,dz]=fwd(e.yaw);e.fcd=FR[f].cd;
 if(f===0){const m=new THREE.Mesh(new THREE.SphereGeometry(.6,6,6),new THREE.MeshBasicMaterial({color:0xff6a1a}));m.position.set(e.x+dx*1.5,e.y+1.6,e.z+dz*1.5);scene.add(m);
 S.bul.push({x:e.x+dx*1.5,z:e.z+dz*1.5,y:e.y+1.6,vx:dx*55,vz:dz*55,l:0,life:1.6,d:10,o:e,m,fx:0})}
@@ -869,15 +874,14 @@ for(const l of S.loot){l.m.rotation.y+=dt*2;l.m.position.y=1+Math.sin(S.t*3+l.x)
 
 if(!S.over){
 const aliveBots=S.bots.filter(b=>b.alive&&b.isBot).length;
-if(!p.alive){
-const onlyBotsLeft=aliveBots>=1;
-if(onlyBotsLeft){
-if(!S.waitingWin){S.waitingWin=true;S.botsDiedAt=S.botsDiedAt||S.bots.filter(b=>b.alive&&b.isBot);}
+if(specMode){
+if(aliveBots===0){end(false,deathPlacement||1);}
 }else{
-if(!S.deathEnded){S.deathEnded=true;if(!S.pShown)end(false,deathPlacement||1);}
-}
+if(!p.alive){
+if(aliveBots===0){end(false,deathPlacement||1);}
 }else if(aliveBots===0){
 end(true,1);
+}
 }
 }
 }
@@ -891,11 +895,14 @@ const sb=$("#specBtn"), eb=$("#endBtn");
 if(sb)sb.onclick=()=>{
 specMode=true;
 ui.style.display='none';
+S.p.alive=true;
+S.p.ph='land';
 S.p.invis=true;
 if(S.p.m){
 S.p.m.visible=true;
 S.p.m.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=0.2;}});
 }
+const ip=$("#invPill");if(ip)ip.style.display='inline-block';
 msg("Spectating — WASD to move, can't shoot");
 };
 if(eb)eb.onclick=()=>{
@@ -1011,7 +1018,7 @@ setStyle("#hpb","width",Math.max(0,p.hp)+"%");
 setStyle("#shb","width",p.sh+"%");
 const stbEl=$("#stb");
 if(stbEl){stbEl.style.width=Math.max(0,Math.min(100,p.stam))+"%";stbEl.style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";}
-const invEl=$("#invPill");if(invEl)invEl.style.display=p.invis?"inline-block":"none";
+const invEl=$("#invPill");if(invEl)invEl.style.display=(p.invis||specMode)?"inline-block":"none";
 }
 function frame(ts){
 try{
