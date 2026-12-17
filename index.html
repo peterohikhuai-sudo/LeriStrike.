@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Leristrike v2</title>
+<title>Leristrike v3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
@@ -131,6 +131,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .modeCard small{color:#a49bbd;font-size:.8rem;display:block;line-height:1.4}
 .modeCard.solo b{color:#ffd23f}
 .modeCard.team b{color:#38bdf8}
+.modeCard.ctf b{color:#ff9ecb}
 #teamShopScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;background:rgba(12,15,26,.97);z-index:25;overflow:auto}
 #teamShopScr>div{max-width:680px;width:100%;text-align:left}
 #teamShopScr h2{font-size:1.6rem;text-align:center;margin:0 0 .4rem;color:#8b5cf6}
@@ -150,10 +151,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <div id="modeScr">
 <h1>CHOOSE MODE</h1>
-<p>Play alone against bots in a battle royale, or team up with allies to fight an equal enemy force.</p>
+<p>Play alone against bots, team up with allies, or fight over the flag.</p>
 <div class="mc">
 <div class="modeCard solo" id="modeSolo"><div class="icon">👤</div><b>SOLO (FFA)</b><small>Free-for-all battle royale. Every bot is an enemy. Last one standing wins.</small></div>
 <div class="modeCard team" id="modeTeam"><div class="icon">👥</div><b>TEAMS</b><small>You + allies vs equal enemies. Revive teammates. Team colors.</small></div>
+<div class="modeCard ctf" id="modeCtf"><div class="icon">🚩</div><b>CAPTURE THE FLAG</b><small>Steal the enemy flag and bring it to your base. AI teammates. Respawns. First to 3.</small></div>
 </div>
 </div>
 
@@ -165,7 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 </div></div>
 
 <div id="teamHelpScr"><div>
-<h2>❓ HOW TO PLAY — TEAM MODE</h2>
+<h2>❓ HOW TO PLAY — TEAM MODES</h2>
 <p class="keys" style="color:#e6e1ff;font-size:.95rem;line-height:1.6">
 <b>You + allies vs equal enemy team.</b> Pick team size 2v2 up to 20v20 in the setup.<br><br>
 
@@ -176,15 +178,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <b>Friendly fire is ON.</b> Your bullets hurt allies the same as enemies.<br><br>
 
-<b>Bots do NOT target their own team.</b> Enemy bots hunt you and your allies. Ally bots actively hunt enemies, move into firing range, strafe in fights, and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
+<b>Bots do NOT target their own team.</b> Ally bots hunt enemies, move into firing range, strafe in fights, and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
 
-<b>Revive system:</b><br>
+<b>Revive system (Teams):</b><br>
 • HP 0 → <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
 • Any ally within 3u can tap <b>E</b> once to revive (+50 HP)<br>
-• If timer runs out → eliminated<br>
-• Ally bots actively move to and revive nearby downed teammates<br><br>
+• If timer runs out → eliminated<br><br>
 
-<b>Win condition:</b> Enemies = 0 → VICTORY. Allies = 0 + enemies alive → ELIMINATED. You dead but allies alive → spectate or wait. Last ally alive kills last enemy → VICTORY!<br><br>
+<b>Win condition (Teams):</b> Enemies = 0 → VICTORY. Allies = 0 + enemies alive → ELIMINATED.<br><br>
+
+<b>🚩 Capture the Flag:</b> Your base (blue) is on the left, the enemy base (red) on the right. Touch the enemy flag to grab it and carry it back to your own base — your flag must be at home to score. Touch your own dropped flag to return it. If the carrier dies, the flag drops. Dead players respawn after 5 seconds. First team to <b>3 captures</b> wins. Allies split into attackers and defenders.<br><br>
 
 <b>Team Shop perks:</b> Team Shield, Team Health, Team Ammo, Team Speed, Team Fast Revive — apply to everyone on your team.<br>
 </p>
@@ -206,6 +209,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="pill" id="invPill" style="display:none;background:rgba(160,120,255,.55)">👻 Invisible</div>
 <div class="pill" id="scopePill" style="display:none;background:rgba(56,189,248,.55)">🔭 Scoped</div>
 <div class="pill" id="teamPill" style="display:none"></div>
+<div class="pill" id="ctfPill" style="display:none;background:rgba(139,92,246,.6)"></div>
 <div class="pill tbar" id="allyPill" style="display:none"><i id="allyFill" style="background:#38bdf8"></i>🔵 Allies <b id="allyLeft">0</b>/<span id="allyTotal">0</span></div>
 <div class="pill tbar" id="enemyPill" style="display:none"><i id="enemyFill" style="background:#ff5a5a"></i>🔴 Enemies <b id="enemyLeft">0</b>/<span id="enemyTotal">0</span></div>
 </div>
@@ -250,7 +254,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <div id="ov"><div>
 <h1 id="ttl">LERISTRIKE</h1>
-<p id="sub">Pick your map, weather, and lobby size. Earn Lerocoins, buy starter weapons, fruits, and outfits, and be the last one standing.</p>
+<p id="sub">Pick your map, weather, and lobby size. Earn Lerocoins, buy starter weapons, fruits, outfits and vehicles, and win.</p>
 <div class="cn">🪙 <b id="cn">0</b> Lerocoins</div>
 <button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button>
 
@@ -294,9 +298,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your car. E enters/exits a car OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
-<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles, REVIVE taps once to revive a nearby ally, CAR spawns your car, SCOPE toggles zoom, INV toggles invisibility. Tap ⏸ to pause.</p>
-<p class="keys">Team mode: allies have cyan ALLY tags, enemies have red ENEMY tags. Friendly fire IS ON. When HP hits 0 → DOWNED for 15s — an ally can revive you with one tap nearby.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your vehicle. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
+<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. Helicopters, jeeps and trucks appear in team modes (Teams and Capture the Flag).</p>
+<p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health and ammo.</p>
+<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles, REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
+<p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
 </div>
 
 <div id="quests"></div>
@@ -306,7 +312,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="lbRows"></div>
 </div>
 
-<p class="keys" style="margin-top:1rem">Earn Lerocoins by eliminating players, picking up gold coins, completing daily quests, and winning. Bigger lobbies and harsher weather pay more.</p>
+<p class="keys" style="margin-top:1rem">Earn Lerocoins by eliminating players, picking up gold coins, completing daily quests, capturing flags and winning. Bigger lobbies and harsher weather pay more.</p>
 <p id="hintBack">.rewop a teg dna egde eht no yatS</p>
 </div></div>
 
@@ -335,6 +341,9 @@ const AMMO_COLORS={light:0xffd23f,heavy:0x38bdf8,shell:0xff5a5a,sniper:0xa855f7,
 const RA=[["Common",0x9aa0a6,1],["Uncommon",0x3ddc84,1.1],["Rare",0x38bdf8,1.25],["Epic",0xa855f7,1.45],["Legendary",0xffb020,1.7]];
 const PN=["Wall","Floor","Ramp"],hx6=n=>"#"+n.toString(16).padStart(6,"0");
 const OUT=[{n:"Classic",h:195,p:0},{n:"Crimson",h:350,p:60},{n:"Gold",h:45,p:100},{n:"Neon",h:130,p:150},{n:"Violet",h:275,p:150}],PR=[200,250,300,400,100, 450, 300, 350, 500, 600, 800];
+const HELMETS=[{n:"None",p:0},{n:"Cap",p:80},{n:"Combat Helmet",p:200},{n:"Visor Helmet",p:300},{n:"Crown",p:800}];
+const PACKS=[{n:"None",p:0},{n:"Small Pack",p:80},{n:"Tactical Pack",p:200},{n:"Cape",p:400},{n:"Jetpack",p:700}];
+const GCOLS=[{n:"Steel",c:0x9aa0a6,p:0},{n:"Red",c:0xdc2626,p:60},{n:"Blue",c:0x3b82f6,p:60},{n:"Green",c:0x16a34a,p:60},{n:"Gold",c:0xffb020,p:150},{n:"Purple",c:0xa855f7,p:150},{n:"Black",c:0x15171c,p:100}];
 const START=[
 {n:"Common Pistol",t:0,r:0,p:0},
 {n:"Uncommon Shotgun",t:1,r:1,p:250},
@@ -346,7 +355,12 @@ const MAPS=[
 {id:"grass",n:"Grasslands",ground:0x568b43,sky:[0x83b5c8,0xd1dfd0],fog:420,obs:"trees",dens:90,mult:1.0},
 {id:"city",n:"Citiville",ground:0x77766f,sky:[0x9babb0,0xd4d0c3],fog:400,obs:"buildings",dens:75,mult:1.1},
 {id:"frost",n:"Frostpeak",ground:0xcbd5d1,sky:[0x9eb6bd,0xe0e5dc],fog:340,obs:"rocks",dens:85,mult:1.2},
-{id:"desert",n:"Desert Dunes",ground:0xc59a5c,sky:[0xd99a68,0xf0d2a2],fog:460,obs:"cactus",dens:65,mult:1.15}
+{id:"desert",n:"Desert Dunes",ground:0xc59a5c,sky:[0xd99a68,0xf0d2a2],fog:460,obs:"cactus",dens:65,mult:1.15},
+{id:"forest",n:"Dense Forest",ground:0x2f6a35,sky:[0x6f9a8a,0xc4d6c0],fog:300,obs:"trees",dens:170,mult:1.1},
+{id:"snow",n:"Snowy Mountains",ground:0xe4ecf2,sky:[0x9fb8d0,0xe6eef4],fog:330,obs:"rocks",dens:110,mult:1.25},
+{id:"town",n:"Desert Town",ground:0xc9a56b,sky:[0xe0a56c,0xf3d9ad],fog:440,obs:"buildings",dens:60,mult:1.2,bh:[5,11],pal:[0xd9bf94,0xc7a574,0xe6d3ab,0xb98f62],grid:true,noSea:true},
+{id:"ruins",n:"Abandoned City",ground:0x5d5c58,sky:[0x7c8288,0xb3b3ab],fog:300,obs:"buildings",dens:85,mult:1.3,bh:[8,30],pal:[0x5e5f5c,0x77736b,0x4b4c4a,0x6a625a],grid:true},
+{id:"base",n:"Military Base",ground:0x6b7350,sky:[0x8fa4b0,0xd3d8cc],fog:400,obs:"buildings",dens:55,mult:1.3,bh:[4,8],pal:[0x59623f,0x4a5238,0x6a6f58,0x3f4635],crates:30}
 ];
 const WX=[
 {id:"clear",n:"Clear",mult:1.0,skyMul:1.0,fogMul:1.0,sunI:1.0,hemiI:1.0,rain:0,sprintMul:1.0,aimMul:1.0},
@@ -366,7 +380,8 @@ const VEH=[
 {id:"truck",n:"Truck",price:700,color:0xb45309,maxSpd:18,accel:12,turn:1.3,hp:300,multiplayerOnly:true},
 {id:"jeep",n:"Squad Jeep",price:900,color:0x667744,maxSpd:23,accel:15,turn:1.55,hp:260,multiplayerOnly:true},
 {id:"heli",n:"Transport Helicopter",price:1800,color:0x68747c,maxSpd:30,accel:12,turn:1.2,hp:340,multiplayerOnly:true},
-{id:"sport",n:"Sport Car",price:1200,color:0xdc2626,maxSpd:36,accel:26,turn:2.2,hp:120}
+{id:"sport",n:"Sport Car",price:1200,color:0xdc2626,maxSpd:36,accel:26,turn:2.2,hp:120},
+{id:"bike",n:"Motorbike",price:600,color:0xf59e0b,maxSpd:40,accel:30,turn:2.8,hp:90}
 ];
 const FR=[
 {n:"Ember",c:0xff6a1a,cd:4},
@@ -388,16 +403,23 @@ const TEAM_PERKS=[
 {id:"speed",n:"Team Speed",icon:"⚡",price:600,desc:"15% faster sprint for all"},
 {id:"revive",n:"Team Fast Revive",icon:"💉",price:800,desc:"Revive takes 0.8s instead of 2s"}
 ];
+const CTF_WIN=3;
 
-let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null};
+let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
 if(typeof SAVE.starter!=="number"||!SAVE.starters.includes(SAVE.starter))SAVE.starter=0;
 if(!Array.isArray(SAVE.vehs))SAVE.vehs=[0];
-if(typeof SAVE.veh!=="number"||!SAVE.vehs.includes(SAVE.veh))SAVE.veh=0;
+if(typeof SAVE.veh!=="number"||!SAVE.vehs.includes(SAVE.veh)||!VEH[SAVE.veh])SAVE.veh=0;
 if(!Array.isArray(SAVE.leaderboard))SAVE.leaderboard=[];
 if(!Array.isArray(SAVE.teamPerks))SAVE.teamPerks=[];
+if(!Array.isArray(SAVE.helms))SAVE.helms=[0];
+if(!Array.isArray(SAVE.packs))SAVE.packs=[0];
+if(!Array.isArray(SAVE.gcols))SAVE.gcols=[0];
+if(typeof SAVE.helm!=="number"||!SAVE.helms.includes(SAVE.helm))SAVE.helm=0;
+if(typeof SAVE.pack!=="number"||!SAVE.packs.includes(SAVE.pack))SAVE.pack=0;
+if(typeof SAVE.gcol!=="number"||!SAVE.gcols.includes(SAVE.gcol))SAVE.gcol=0;
 const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE))}catch(e){}};
 const earn=n=>{SAVE.coins+=n;if(S)S.earned=(S.earned||0)+n};
 function hasPerk(id){return SAVE.teamPerks.includes(id);}
@@ -435,7 +457,7 @@ const bl=new THREE.Mesh(new THREE.BoxGeometry(6.2,1,10),new THREE.MeshStandardMa
 bl.position.y=3;busM.add(bd,bl);busM.rotation.y=Math.PI/2;scene.add(busM);
 }
 let S=null,run=false,paused=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;const K={},T={mx:0,my:0};
-let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3,multiplayer:false};
+let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3,multiplayer:false,ctf:false};
 let ground=null,sea=null,rainMesh=null;
 let specMode=false;
 let lastPointerLockExit=0;
@@ -489,7 +511,6 @@ if(sea){scene.remove(sea);sea.geometry.dispose();sea.material.dispose();sea=null
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 buildSky(mp,wx);
-// Keep fog near/far in the correct order; each weather type now has a distinct visibility range.
 const fogRanges={clear:[R*1.15,mp.fog*1.45],rain:[R*.28,mp.fog*.88],fog:[R*.035,mp.fog*.48],night:[R*.22,mp.fog*.82],storm:[R*.12,mp.fog*.58]};
 const fr=fogRanges[CFG.wx]||fogRanges.clear;
 scene.fog=new THREE.Fog(new THREE.Color(mp.sky[0]).multiplyScalar(wx.skyMul).getHex(),fr[0],Math.max(fr[0]+35,fr[1]));
@@ -498,12 +519,11 @@ const wet=CFG.wx==="rain"||CFG.wx==="storm";
 const groundTint=wet?new THREE.Color(mp.ground).multiplyScalar(CFG.wx==="storm"?.58:.78):new THREE.Color(mp.ground);
 ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:groundTint,roughness:wet?.42:1,metalness:wet?.12:0}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-if(CFG.map!=="desert"){
+if(!mp.noSea&&CFG.map!=="desert"){
 sea=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:CFG.wx==="storm"?0x263b49:CFG.wx==="fog"?0x607d82:0x477f83,roughness:.32,metalness:.18}));
 sea.rotation.x=-Math.PI/2;sea.position.y=-.15;scene.add(sea);
 }
 if(wx.rain>0){
-// Line-segment raindrops read as rain streaks rather than floating blue dots.
 const pos=new Float32Array(wx.rain*6);
 for(let i=0;i<wx.rain;i++){
  const x=rnd(-R,R),y=rnd(0,125),z=rnd(-R,R),len=CFG.wx==="storm"?5.5:3.2;
@@ -568,6 +588,29 @@ head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),-.1,.08,-.
 head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),.1,.08,-.22,false));
 }
 g.add(legL,legR,armL,armR,torso,head);
+/* ---- player cosmetics: helmet, backpack, gear colour ---- */
+if(pl){
+const gc=new THREE.MeshStandardMaterial({color:GCOLS[SAVE.gcol]?GCOLS[SAVE.gcol].c:0x9aa0a6,roughness:.5,metalness:.3});
+const hm=SAVE.helm|0,pk=SAVE.pack|0;
+if(hm===1){head.add(bx(.5,.1,.5,gc,0,.3,0,false),bx(.5,.05,.3,gc,0,.27,-.36,false));}
+else if(hm===2||hm===3){
+head.add(bx(.56,.32,.56,gc,0,.2,0,false));
+if(hm===3)head.add(bx(.5,.12,.04,new THREE.MeshStandardMaterial({color:0x66ccff,roughness:.1,metalness:.6}),0,.08,-.29,false));
+}else if(hm===4){
+const gold=new THREE.MeshStandardMaterial({color:0xffc933,roughness:.3,metalness:.8});
+head.add(bx(.5,.1,.5,gold,0,.33,0,false));
+for(const [x,z] of [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])head.add(bx(.08,.16,.08,gold,x,.44,z,false));
+}
+if(pk===1)torso.add(bx(.6,.7,.25,gc,0,1.4,.35,false));
+else if(pk===2){torso.add(bx(.72,.9,.32,gc,0,1.4,.38,false));torso.add(bx(.5,.2,.1,darkM,0,1.2,.56,false));}
+else if(pk===3)torso.add(bx(.85,1.35,.06,gc,0,1.25,.3,false));
+else if(pk===4){
+for(const x of [-.2,.2]){
+const c=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.9,8),gc);c.position.set(x,1.4,.36);torso.add(c);
+const f=new THREE.Mesh(new THREE.ConeGeometry(.1,.25,6),new THREE.MeshBasicMaterial({color:0xff9a3d}));f.position.set(x,.8,.36);f.rotation.x=Math.PI;torso.add(f);
+}
+}
+}
 const guns=[0,1,2,3,4,5,6,7,8,9].map(t=>{
 const q=new THREE.Group();
 if(t===0){q.add(bx(.12,.16,.5,darkM,0,0,-.2,false),bx(.13,.05,.5,accM,0,.1,-.2,false));}
@@ -608,12 +651,14 @@ return spr;
 }
 
 function buildVehicle(spec,color,isPlayerCar){
+if(spec.id==="bike")return buildBike(spec,color,isPlayerCar);
+if(spec.id==="heli")return buildHeli(spec,color,isPlayerCar);
 const g=new THREE.Group();
 const bodyM=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.6});
 const glassM=new THREE.MeshStandardMaterial({color:0x88ccff,roughness:.1,metalness:.1,transparent:true,opacity:.65});
 const tireM=new THREE.MeshStandardMaterial({color:0x111111,roughness:.9});
 const trimM=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6});
-const isTruck=spec.id==='truck',isSport=spec.id==='sport',isSUV=spec.id==='suv';
+const isTruck=spec.id==='truck',isSport=spec.id==='sport',isSUV=spec.id==='suv'||spec.id==='jeep';
 const w=isTruck?2.4:2.0,dep=isTruck?5.4:isSport?4.6:4.2,h=isTruck?1.1:isSUV?1.0:isSport?.8:.9;
 const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,dep),bodyM);body.position.y=h/2+.35;if(isPlayerCar)body.castShadow=true;g.add(body);
 const cabW=w*.85,cabH=isTruck?.95:isSport?.55:.7,cabD=isTruck?1.8:isSport?1.5:1.7;
@@ -637,6 +682,58 @@ wg.position.set(x,y,z);g.add(wg);wheels.push(wg);
 }
 g.userData={wheels,spec,bodyM};
 return g;
+}
+function buildBike(spec,color,pc){
+const g=new THREE.Group();
+const bodyM=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.6});
+const darkM=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.8});
+const wheels=[];
+for(const z of [-.95,.95]){
+const wg=new THREE.Group();
+const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.22,10),darkM);t.rotation.z=Math.PI/2;wg.add(t);
+wg.position.set(0,.45,z);g.add(wg);wheels.push(wg);
+}
+const frame=new THREE.Mesh(new THREE.BoxGeometry(.35,.4,1.5),bodyM);frame.position.set(0,.85,0);
+const tank=new THREE.Mesh(new THREE.BoxGeometry(.45,.35,.6),bodyM);tank.position.set(0,1.15,-.2);
+const seat=new THREE.Mesh(new THREE.BoxGeometry(.4,.15,.7),darkM);seat.position.set(0,1.05,.4);
+const bar=new THREE.Mesh(new THREE.BoxGeometry(1,.1,.1),darkM);bar.position.set(0,1.45,-.8);
+g.add(frame,tank,seat,bar);
+if(pc)g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+g.userData={wheels,spec,bodyM};return g;
+}
+function buildHeli(spec,color,pc){
+const g=new THREE.Group();
+const bodyM=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.5});
+const glassM=new THREE.MeshStandardMaterial({color:0x88ccff,roughness:.1,transparent:true,opacity:.65});
+const darkM=new THREE.MeshStandardMaterial({color:0x222222,roughness:.8});
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.8,4),bodyM);body.position.y=1.6;
+const nose=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.2,1.2),glassM);nose.position.set(0,1.5,-2.4);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,4.5),bodyM);tail.position.set(0,1.8,3.8);
+const fin=new THREE.Mesh(new THREE.BoxGeometry(.15,1.4,.8),bodyM);fin.position.set(0,2.4,5.8);
+const rotor=new THREE.Group();
+const bl1=new THREE.Mesh(new THREE.BoxGeometry(9,.08,.5),darkM),bl2=bl1.clone();bl2.rotation.y=Math.PI/2;
+rotor.add(bl1,bl2);rotor.position.y=2.8;
+const mast=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.6,6),darkM);mast.position.y=2.6;
+const skidL=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,3.4),darkM);skidL.position.set(-.9,.35,0);
+const skidR=skidL.clone();skidR.position.x=.9;
+g.add(body,nose,tail,fin,rotor,mast,skidL,skidR);
+if(pc)g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+g.userData={wheels:[],spec,bodyM,rotor};return g;
+}
+function heliPhysics(v,dt,inp){
+const spec=v.spec;
+if(inp.accel>0)v.speed=Math.min(spec.maxSpd,v.speed+spec.accel*dt);
+else if(inp.accel<0)v.speed=Math.max(-spec.maxSpd*.4,v.speed-spec.accel*dt);
+else v.speed*=Math.pow(.97,dt*60);
+v.alt=Math.max(0,Math.min(70,(v.alt||0)+(inp.climb||0)*16*dt));
+if(v.alt<1.5)v.speed*=Math.pow(.9,dt*60);
+v.yaw-=inp.steer*spec.turn*dt;
+const[fx,fz]=fwd(v.yaw);
+v.x=Math.max(-R,Math.min(R,v.x+fx*v.speed*dt));
+v.z=Math.max(-R,Math.min(R,v.z+fz*v.speed*dt));
+v.y=v.alt;
+if(v.driver){v.driver.x=v.x;v.driver.z=v.z;v.driver.y=v.y;v.driver.yaw=v.yaw;}
+v.m.position.set(v.x,v.y,v.z);v.m.rotation.y=v.yaw;
 }
 function makeVehicle(spec,x,z,yaw,isPlayerCar){
 const v={x,z,y:0,yaw:yaw||0,speed:0,spec,hp:spec.hp,driver:null,m:buildVehicle(spec,spec.color,isPlayerCar),id:Math.random().toString(36).slice(2,8),isRemote:false,isPlayerCar:!!isPlayerCar};
@@ -679,6 +776,7 @@ stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
 mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0,
 team:team||0,isAlly:!!ally,isEnemy:!!enemy,
 downed:false,downTimer:0,maxHp:maxHp,
+carrying:null,respawnT:0,role:0,
 name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):""))
 };
 loadMag(p);
@@ -706,6 +804,9 @@ S.bul.forEach(b=>{if(b.m)scene.remove(b.m);});
 S.fx.forEach(f=>{if(f.m){scene.remove(f.m);disposeObj(f.m);}});
 S.vehs.forEach(v=>{if(v.m){scene.remove(v.m);disposeObj(v.m);}});
 if(S.roads)S.roads.forEach(r=>{if(r.m){scene.remove(r.m);try{r.m.geometry.dispose()}catch(_){}}});
+(S.drops||[]).forEach(d=>{scene.remove(d.m);scene.remove(d.beam);disposeObj(d.m);disposeObj(d.beam)});
+(S.flags||[]).forEach(f=>{scene.remove(f.m);disposeObj(f.m)});
+(S.baseMs||[]).forEach(m=>{scene.remove(m);disposeObj(m)});
 S=null;myCar=null;specMode=false;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 }
 function msg(t){const m=$("#msg");if(!m)return;m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>{const mm=$("#msg");if(mm)mm.style.opacity=0},2400)}
@@ -774,13 +875,14 @@ makeRoad(0,0,R,roadW/2);
 makeRoad(0,0,roadW/2,R);
 makeRoad(0,-R*.55,R,roadW/2);
 makeRoad(0,R*.55,R,roadW/2);
+const snowy=(mp.id==="frost"||mp.id==="snow");
 const treeTrunkMat=new THREE.MeshStandardMaterial({color:0x7a5230,roughness:1});
 const treeLeafMats=[0x286b35,0x477d32,0x6b8438,0x3e7048].map(color=>new THREE.MeshStandardMaterial({color,roughness:.9}));
-const rockMat=new THREE.MeshStandardMaterial({color:mp.id==="frost"?0xe7edf0:mp.id==="desert"?0xb69a78:0x817d73,roughness:1});
-const rock2Mat=new THREE.MeshStandardMaterial({color:mp.id==="frost"?0xaebbc5:mp.id==="desert"?0x8e795f:0x77766e,roughness:1});
+const rockMat=new THREE.MeshStandardMaterial({color:snowy?0xe7edf0:mp.id==="desert"?0xb69a78:0x817d73,roughness:1});
+const rock2Mat=new THREE.MeshStandardMaterial({color:snowy?0xaebbc5:mp.id==="desert"?0x8e795f:0x77766e,roughness:1});
 const cactusMat=new THREE.MeshStandardMaterial({color:0x477b3d,roughness:.85});
 const bldgMats=[];
-const cityPalette=[0x9a8068,0xb6a48b,0x77766e,0x9b6f5b,0x6f7775,0xc1b7a4];
+const cityPalette=mp.pal||[0x9a8068,0xb6a48b,0x77766e,0x9b6f5b,0x6f7775,0xc1b7a4];
 for(let i=0;i<cityPalette.length;i++)bldgMats.push(new THREE.MeshStandardMaterial({color:cityPalette[i],roughness:.78,metalness:.02}));
 for(let i=0;i<total;i++){
 const x=rnd(-R+12,R-12),z=rnd(-R+12,R-12),g=new THREE.Group();
@@ -804,26 +906,27 @@ const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.55,4.5,6),cactusMat);t.po
 g.add(t);
 S.obs.push({x,z,r:.9,m:g,destructible:false});
 }else{
-const bh=rnd(8,26),bw=rnd(4,7),bd2=rnd(4,7);
+const bhr=mp.bh||[8,26];
+const bh=rnd(bhr[0],bhr[1]),bw=rnd(4,7),bd2=rnd(4,7);
 const b=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd2*2),bldgMats[i%4]);
 b.position.y=bh/2;g.add(b);
 S.obs.push({x,z,r:Math.max(bw,bd2),m:g,destructible:false});
 }
 g.position.set(x,0,z);scene.add(g);
 }
-if(CFG.map==="city"){
+if(mp.grid||CFG.map==="city"){
 for(let gx=-R+40;gx<R-30;gx+=60){
 for(let gz=-R+40;gz<R-30;gz+=60){
 if(Math.random()<.7){
 if(S.roads.some(r=>Math.abs(gx-r.x)<r.hx+8&&Math.abs(gz-r.z)<r.hz+8))continue;
-const bh=rnd(14,32),b=new THREE.Mesh(new THREE.BoxGeometry(12,bh,12),bldgMats[Math.floor(rnd(0,4))]);
+const bh=mp.bh?rnd(mp.bh[0],mp.bh[1]):rnd(14,32),b=new THREE.Mesh(new THREE.BoxGeometry(12,bh,12),bldgMats[Math.floor(rnd(0,4))]);
 b.position.set(gx+rnd(-6,6),bh/2,gz+rnd(-6,6));scene.add(b);
 S.obs.push({x:b.position.x,z:b.position.z,r:6,m:b,destructible:false});
 }
 }
 }
 }
-for(let i=0;i<14;i++){const x=rnd(-R+20,R-20),z=rnd(-R+20,R-20);if(S.roads.some(r=>Math.abs(x-r.x)<r.hx&&Math.abs(z-r.z)<r.hz+8))continue;addBox(x,z,4,4,6,3,0xd9b27c,3,Infinity);}
+for(let i=0;i<(mp.crates||14);i++){const x=rnd(-R+20,R-20),z=rnd(-R+20,R-20);if(S.roads.some(r=>Math.abs(x-r.x)<r.hx&&Math.abs(z-r.z)<r.hz+8))continue;addBox(x,z,4,4,6,3,0xd9b27c,3,Infinity);}
 const lc={hp:0x3ddc84,ammo:0xffd23f,wood:0xc98a4b,shield:0x38bdf8};
 for(let i=0;i<45;i++){
 const t=["hp","ammo","wood","shield","gun","gun"][i%6],w=t==="gun"?randW():null;
@@ -858,7 +961,7 @@ if(which===1)return {x:off,z:rnd(-R+30,R-30),yaw:rnd(0,Math.PI*2)};
 if(which===2)return {x:rnd(-R+30,R-30),z:-R*.55+off,yaw:rnd(0,Math.PI*2)};
 return {x:rnd(-R+30,R-30),z:R*.55+off,yaw:rnd(0,Math.PI*2)};
 }
-for(let i=0;i<6;i++){
+for(let i=0;i<8;i++){
 const availableVehicles=VEH.filter(v=>!v.multiplayerOnly||CFG.multiplayer);
 const sp=availableVehicles[Math.floor(rnd(0,availableVehicles.length))]||VEH[0];
 const p=onRoadPos();
@@ -871,7 +974,7 @@ function spawnMyCar(){
 if(!S||!S.p||!S.p.alive)return;
 if(myCar){scene.remove(myCar.m);disposeObj(myCar.m);S.vehs=S.vehs.filter(v=>v!==myCar);myCar=null;}
 let spec=VEH[SAVE.veh]||VEH[0];
-if(spec.multiplayerOnly&&!CFG.multiplayer){spec=VEH[0];msg("This vehicle is saved as your selection, but can only be driven in multiplayer.");}
+if(spec.multiplayerOnly&&!CFG.multiplayer){spec=VEH[0];msg("That vehicle only works in team modes — spawning the Sedan.");}
 const p=S.p;
 const[fx,fz]=fwd(yaw);
 const cx=p.x+fx*6,cz=p.z+fz*6;
@@ -909,6 +1012,19 @@ if(e.pl)msg("✅ Revived!");
 if(reviver&&reviver.pl){msg("✅ You revived "+e.name);if(S&&S.stats)S.stats.revives=(S.stats.revives||0)+1;}
 }
 
+function awardKill(e,by){
+const dist=Math.hypot(e.x-S.p.x,e.z-S.p.z);
+if(dist>S.stats.longestKill)S.stats.longestKill=dist;
+const bonus=Math.round((20+CFG.players)*WX.find(w=>w.id===CFG.wx).mult*MAPS.find(m=>m.id===CFG.map).mult);
+S.kills++;earn(bonus);msg("Eliminated an enemy! +"+bonus+" Lerocoins");
+streak++;
+if(streak===2)showStreak("DOUBLE KILL!");
+else if(streak===3)showStreak("TRIPLE KILL!");
+else if(streak===5)showStreak("RAMPAGE!");
+else if(streak===10)showStreak("UNSTOPPABLE!");
+S.stats.kills++;
+}
+
 function dmg(e,d,by){
 if(!e||!e.alive)return;
 if(!S||!S.p)return;
@@ -931,8 +1047,7 @@ e.hp=e.maxHp;e.sh=Math.min(100,(e.sh||0)+75);e.hasInvis=true;
 msg("👻 The edge gives you a power! Press I to toggle invisibility");
 return;
 }
-if(CFG.mode==="teams"&&!e.downed&&(e.pl||e.isAlly)){
-  // count only OTHER living teammates (not the dying entity itself)
+if(CFG.mode==="teams"&&!CFG.ctf&&!e.downed&&(e.pl||e.isAlly)){
   const others=(e.pl?0:(S.p.alive&&!S.p.downed&&!specMode?1:0))+S.bots.filter(b=>b!==e&&b.alive&&b.isAlly&&!b.downed).length;
   if(others>0){
     startDowned(e);
@@ -948,6 +1063,15 @@ const weaponUsed=by&&by.w?WP[currentWeapon(by).t].n:"Storm";
 const kCls=killerTeam==='me'?'me':(killerTeam==='ally'?'ally':(killerTeam==='enemy'?'enemy':''));
 const vCls=victimTeam==='me'?'me':(victimTeam==='ally'?'ally':(victimTeam==='enemy'?'enemy':''));
 killFeed(killerName,victimName,weaponUsed,kCls,vCls);
+if(CFG.ctf){
+  dropFlag(e);
+  e.alive=false;if(e.m)e.m.visible=false;
+  if(e.veh)exitVehInternal(e);
+  e.respawnT=5;
+  if(e.pl){streak=0;msg("💀 Respawning in 5 seconds...");}
+  if(by&&by.pl&&!isSameTeam(e,by))awardKill(e,by);
+  return;
+}
 if(e===S.p){
 deathPlacement=countEnemiesAlive()+1;
 e.alive=false;
@@ -958,24 +1082,14 @@ return;
 e.alive=false;
 if(e.m)e.m.visible=false;
 if(e.veh)exitVehInternal(e);
-if(by&&by.pl&&!isSameTeam(e,by)){
-const dist=Math.hypot(e.x-S.p.x,e.z-S.p.z);
-if(dist>S.stats.longestKill)S.stats.longestKill=dist;
-const bonus=Math.round((20+CFG.players)*WX.find(w=>w.id===CFG.wx).mult*MAPS.find(m=>m.id===CFG.map).mult);
-S.kills++;earn(bonus);msg("Eliminated an enemy! +"+bonus+" Lerocoins");
-streak++;
-if(streak===2)showStreak("DOUBLE KILL!");
-else if(streak===3)showStreak("TRIPLE KILL!");
-else if(streak===5)showStreak("RAMPAGE!");
-else if(streak===10)showStreak("UNSTOPPABLE!");
-S.stats.kills++;
-}
+if(by&&by.pl&&!isSameTeam(e,by))awardKill(e,by);
 }
 }
 function exitVehInternal(e){
 if(!e.veh)return;
 const v=e.veh;
 v.driver=null;e.veh=null;
+if(v.spec.id==="heli"){v.alt=0;v.y=0;v.speed=0;}
 e.x=v.x-Math.cos(v.yaw)*3.5;e.z=v.z-Math.sin(v.yaw)*3.5;e.y=getH(e.x,e.z,e.y);
 const vp=$("#vehPill");if(vp)vp.style.display="none";
 }
@@ -988,7 +1102,7 @@ v.driver=e;e.veh=v;
 e.x=v.x;e.z=v.z;e.y=getH(e.x,e.z,e.y);
 const vp=$("#vehPill");if(vp)vp.style.display='inline-block';
 const vn=$("#vehName");if(vn)vn.textContent=v.spec.n;
-if(e.pl)msg("Entered "+v.spec.n+" — W/S drive, A/D steer, SPACE handbrake, E exit, G despawn");
+if(e.pl)msg(v.spec.id==="heli"?"Helicopter — W/S fly, A/D turn, SPACE climb, SHIFT descend, E exit":"Entered "+v.spec.n+" — W/S drive, A/D steer, SPACE handbrake, E exit, G despawn");
 }
 function nearestVeh(e){
 let best=null,bd=4.5;
@@ -997,6 +1111,7 @@ return best;
 }
 function vehPhysics(v,dt,driverInput){
 if(!v.driver)return;
+if(v.spec.id==="heli"){heliPhysics(v,dt,driverInput);return;}
 const spec=v.spec;
 const accel=driverInput.accel,steer=driverInput.steer,brake=driverInput.brake;
 if(accel>0)v.speed=Math.min(spec.maxSpd,v.speed+spec.accel*dt*accel);
@@ -1165,7 +1280,7 @@ if(cw.t!==0){
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
 const baseBotRate=CFG.diff==="hard"?.88:(CFG.diff==="normal"?1.12:1.38);
-const botRate=baseBotRate; // equal firing cadence for both teams
+const botRate=baseBotRate;
 e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
@@ -1215,6 +1330,149 @@ if(CFG.mode!=="teams")return 0;
 return S.bots.filter(b=>b&&b.alive&&b.isAlly&&!b.downed).length;
 }
 
+/* ---------- Supply drops ---------- */
+function spawnDrop(){
+const a=rnd(0,6.28),r=rnd(0,Math.max(20,S.st.r*.7));
+const x=Math.max(-R+10,Math.min(R-10,Math.cos(a)*r)),z=Math.max(-R+10,Math.min(R-10,Math.sin(a)*r));
+const g=new THREE.Group();
+const box=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0xffb020,roughness:.5}));
+const band=new THREE.Mesh(new THREE.BoxGeometry(2.1,.4,2.1),new THREE.MeshStandardMaterial({color:0xdc2626}));
+box.position.y=1;band.position.y=1;g.add(box,band);g.position.set(x,90,z);scene.add(g);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,120,6),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.5}));
+beam.position.set(x,60,z);scene.add(beam);
+S.drops.push({x,z,y:90,m:g,beam,landed:false,taken:false});
+msg("📦 Supply drop incoming! Follow the yellow beam");
+}
+function openDrop(d,e){
+d.taken=true;
+const w={t:[2,3,5,8,9][Math.floor(Math.random()*5)],r:3+(Math.random()<.35?1:0)};
+pickupWeapon(e,w);
+e.sh=Math.min(100,(e.sh||0)+50);e.hp=Math.min(e.maxHp,e.hp+40);
+for(const k of ["light","heavy","shell","sniper","special"])e.reserve[k]=(e.reserve[k]||0)+30;
+e.wood+=50;
+if(e.pl){msg("📦 "+RA[w.r][0]+" "+WP[w.t].n+" + shield, health and ammo!");playPickup(1000);}
+}
+function updateDrops(dt){
+for(const d of S.drops){
+if(!d.landed){d.y-=18*dt;if(d.y<=0){d.y=0;d.landed=true}d.m.position.y=d.y;}
+else if(!d.taken){
+for(const e of [S.p,...S.bots]){
+if(!e||!e.alive||e.downed||e.ph!=="land"||(e.pl&&specMode))continue;
+if(Math.hypot(e.x-d.x,e.z-d.z)<3.2){openDrop(d,e);break;}
+}
+}
+}
+S.drops=S.drops.filter(d=>{if(d.taken){scene.remove(d.m);scene.remove(d.beam);}return !d.taken;});
+}
+
+/* ---------- Capture the Flag ---------- */
+function makeFlag(team,x,z){
+const col=team===0?0x38bdf8:0xff5a5a;
+const g=new THREE.Group();
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,7,6),new THREE.MeshStandardMaterial({color:0xdddddd}));pole.position.y=3.5;
+const cloth=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.4,.08),new THREE.MeshBasicMaterial({color:col}));cloth.position.set(1.2,6.2,0);
+g.add(pole,cloth);g.position.set(x,0,z);scene.add(g);return g;
+}
+function makeBase(team,x,z){
+const col=team===0?0x38bdf8:0xff5a5a;
+const g=new THREE.Group();
+const pad=new THREE.Mesh(new THREE.CylinderGeometry(9,9,.15,24),new THREE.MeshStandardMaterial({color:col,roughness:.6,transparent:true,opacity:.55}));pad.position.y=.1;
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,45,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28}));beacon.position.y=22;
+g.add(pad,beacon);g.position.set(x,0,z);scene.add(g);return g;
+}
+function setupCTF(){
+const hx=R-40;
+const homes=[{x:-hx,z:0},{x:hx,z:0}];
+S.flags=[];S.baseMs=[];S.score=[0,0];
+for(let t=0;t<2;t++){
+const h=homes[t];
+S.obs=S.obs.filter(o=>{if(Math.hypot(o.x-h.x,o.z-h.z)<22){scene.remove(o.m);return false}return true});
+S.walls=S.walls.filter(w=>{if(Math.hypot(w.x-h.x,w.z-h.z)<22){scene.remove(w.m);return false}return true});
+S.baseMs.push(makeBase(t,h.x,h.z));
+S.flags.push({team:t,home:h,x:h.x,z:h.z,y:0,carrier:null,atHome:true,dropT:0,m:makeFlag(t,h.x,h.z)});
+for(let i=0;i<4;i++){
+const w=randW();
+const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,.5),new THREE.MeshBasicMaterial({color:RA[w.r][1]}));
+const x=h.x+rnd(-14,14),z=h.z+rnd(-14,14);m.position.set(x,1,z);scene.add(m);S.loot.push({x,z,t:"gun",w,m});
+}
+}
+for(const e of [S.p,...S.bots]){
+const h=homes[e.team]||homes[0];
+e.x=h.x+rnd(-9,9);e.z=h.z+rnd(-9,9);e.y=0;e.vy=0;e.ph="land";
+}
+yaw=-Math.PI/2;
+S.bus.x=R+300;
+}
+function dropFlag(e){
+if(!e||!e.carrying)return;
+const f=e.carrying;
+f.carrier=null;f.dropT=0;f.x=e.x;f.z=e.z;f.y=0;
+e.carrying=null;
+msg(e.team===0?"🚩 Your team dropped the flag!":"🚩 Enemy flag carrier is down — grab the flag!");
+}
+function returnFlag(f){
+if(f.carrier)f.carrier.carrying=null;
+f.carrier=null;f.atHome=true;f.dropT=0;f.x=f.home.x;f.z=f.home.z;f.y=0;
+}
+function ctfRespawn(e){
+const f=S.flags[e.team]||S.flags[0];const h=f.home;
+e.x=h.x+rnd(-9,9);e.z=h.z+rnd(-9,9);e.y=0;e.vy=0;e.ph="land";
+e.alive=true;e.downed=false;e.hp=e.maxHp;
+e.sh=(CFG.mode==="teams"&&hasPerk("shield"))?50:0;
+e.fz=0;e.bn=0;e.reloading=0;e.respawnT=0;
+const s=e.inventory[e.slot];if(s){s.mag=WP[s.t].max;e.ammo=s.mag;}
+for(const k of ["light","heavy","shell","sniper","special"])e.reserve[k]=(e.reserve[k]||0)+20;
+if(e.m)e.m.visible=true;
+if(e.pl){yaw=e.team===0?-Math.PI/2:Math.PI/2;msg("✅ Respawned!");}
+}
+function updateCTF(dt,all){
+for(const f of S.flags){
+if(f.carrier){
+if(!f.carrier.alive||f.carrier.downed){dropFlag(f.carrier);}
+else{f.x=f.carrier.x;f.z=f.carrier.z;f.y=f.carrier.y||0;}
+}
+if(!f.carrier&&!f.atHome){f.dropT+=dt;if(f.dropT>25){returnFlag(f);msg("🚩 A dropped flag returned to its base");}}
+f.m.position.set(f.x,(f.y||0)+(f.carrier?1.4:0),f.z);
+f.m.rotation.y=f.carrier?S.t*3:0;
+}
+for(const e of all){
+if(!e||!e.alive||e.ph!=="land"||e.downed||(e.pl&&specMode))continue;
+for(const f of S.flags){
+if(f.carrier)continue;
+if(Math.hypot(e.x-f.x,e.z-f.z)>2.8)continue;
+if(e.team===f.team){
+if(!f.atHome){returnFlag(f);msg(e.pl?"🚩 You returned your flag!":"🚩 A flag was returned");}
+}else if(!e.carrying){
+f.carrier=e;e.carrying=f;f.atHome=false;
+msg(e.pl?"🚩 YOU HAVE THE FLAG! Run to your base!":(e.team===0?"🚩 Your ally grabbed the enemy flag!":"⚠ Enemy took YOUR flag!"));
+}
+}
+if(e.carrying){
+const own=S.flags[e.team];
+if(own.atHome&&Math.hypot(e.x-own.home.x,e.z-own.home.z)<4){
+S.score[e.team]++;
+returnFlag(e.carrying);e.carrying=null;
+msg(e.team===0?"🎉 Your team captured the flag!":"⚠ Enemy captured your flag!");
+if(e.pl){earn(100);}
+}
+}
+}
+}
+function ctfBotGoal(b){
+const own=S.flags[b.team],en=S.flags[1-b.team];
+if(b.carrying){b.tx=own.home.x;b.tz=own.home.z;return true;}
+if(own.carrier&&(b.role===1||Math.hypot(own.x-b.x,own.z-b.z)<60)){b.tx=own.x;b.tz=own.z;return true;}
+if(!own.atHome&&!own.carrier&&Math.hypot(own.x-b.x,own.z-b.z)<110){b.tx=own.x;b.tz=own.z;return true;}
+if(b.role===0){
+if(en.carrier&&en.carrier.team===b.team){b.tx=own.home.x+rnd(-6,6);b.tz=own.home.z+rnd(-6,6);}
+else{b.tx=en.x;b.tz=en.z;}
+return true;
+}
+const a=S.t*.3+b.x*.01;
+b.tx=own.home.x+Math.cos(a)*18;b.tz=own.home.z+Math.sin(a)*18;
+return true;
+}
+
 function newGame(){
 clearAll();
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
@@ -1225,22 +1483,26 @@ let bots=[];
 if(CFG.mode==="teams"){
 const alliesNeeded=CFG.teamSize-1;
 const enemiesNeeded=CFG.teamSize;
-for(let i=0;i<alliesNeeded;i++){const b=mk(false,true,false,TEAM_ALLY);b.name="Ally"+(i+1);bots.push(b)}
-for(let i=0;i<enemiesNeeded;i++){const b=mk(false,true,false,TEAM_ENEMY);b.name="Enemy"+(i+1);bots.push(b)}
+for(let i=0;i<alliesNeeded;i++){const b=mk(false,true,false,TEAM_ALLY);b.name="Ally"+(i+1);b.role=i%2;bots.push(b)}
+for(let i=0;i<enemiesNeeded;i++){const b=mk(false,true,false,TEAM_ENEMY);b.name="Enemy"+(i+1);b.role=i%2;bots.push(b)}
 CFG.players=CFG.teamSize*2;
 }else{
 const botsN=CFG.players-1;
 for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name="Bot"+(i+1);bots.push(b)}
 }
-S={t:0,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
+S={t:0,drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
 stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0,coins:0,revives:0},
-earned:0};
+earned:0,flags:null,baseMs:null,score:[0,0]};
 placeObstacles(mp);
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
+if(CFG.ctf)setupCTF();
 const tp=$("#teamPill");
-if(CFG.mode==="teams"){
+if(CFG.ctf){
+if(tp){tp.style.display='inline-block';tp.textContent="🚩 CTF "+CFG.teamSize+"v"+CFG.teamSize;}
+msg("🚩 CAPTURE THE FLAG — grab the RED flag and bring it to your base. First to "+CTF_WIN+"!");
+}else if(CFG.mode==="teams"){
 if(tp){tp.style.display='inline-block';tp.textContent="👥 "+CFG.teamSize+"v"+CFG.teamSize;}
 msg("TEAMS: "+CFG.teamSize+"v"+CFG.teamSize+" — ally tags cyan, enemy tags red. Revive downed allies!");
 }else{
@@ -1256,11 +1518,15 @@ updateRain(dt);
 if(CFG.wx==="storm"){flashT-=dt;if(flashT<=0){flashT=rnd(2,6);sun.intensity=1.5;setTimeout(()=>{sun.intensity=WX.find(w=>w.id==="storm").sunI},80);}}
 if(!document.pointerLockElement&&!jT&&!lT&&mx){const nx=(mx-innerWidth/2)/(innerWidth/2),ny=(my-innerHeight/2)/(innerHeight/2);if(Math.abs(nx)>.2)yaw-=nx*2.4*dt;if(Math.abs(ny)>.3)pitch=Math.max(-.3,Math.min(.6,pitch+ny*.8*dt))}
 B.x+=30*dt;busM.position.set(B.x,80,B.z);busM.visible=B.x<R+110;if(p.ph==="bus"&&B.x>R+50)jump(p);
-if(S.t>=st.next){st.tr=Math.max(25,st.r*.62);st.next+=40;msg("The storm is shrinking!")}
+if(!CFG.ctf&&S.t>=st.next){st.tr=Math.max(25,st.r*.62);st.next+=40;msg("The storm is shrinking!")}
 st.r+=Math.sign(st.tr-st.r)*Math.min(Math.abs(st.tr-st.r),4*dt);
 stormM.scale.set(st.r,1,st.r);
+if(S.t>=S.nextDrop){S.nextDrop+=rnd(40,60);spawnDrop();}
+updateDrops(dt);
+if(CFG.ctf&&S.flags)updateCTF(dt,all);
 
 for(const e of all){
+if(CFG.ctf&&e&&!e.alive&&e.respawnT>0){e.respawnT-=dt;if(e.respawnT<=0)ctfRespawn(e);continue;}
 if(!e||!e.alive)continue;
 if(e.downed){
 e.downTimer-=dt;
@@ -1278,7 +1544,7 @@ if(e.fz>0){const wasFz=e.fz;e.fz-=dt;if(e.fz<=0&&wasFz>0&&e.fzFading){e.fzFading
 if(e.mirror>0){const wasM=e.mirror;e.mirror-=dt;if(e.mirror<=0&&wasM>0){if(e.pl)msg("Mirror faded")}}
 }
 
-if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!specMode&&S.p.alive&&!S.p.downed){
+if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!CFG.ctf&&!specMode&&S.p.alive&&!S.p.downed){
   if(S.p.veh) reviveTarget=null;
   else{
     let closest=null,cd=3;
@@ -1294,7 +1560,6 @@ if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!specMode&&S.p.alive&&!S.p.downed){
     if(reviveTarget){
       if(dh){dh.style.opacity=1;dh.textContent="💉 Tap E once to revive "+reviveTarget.name+" ("+Math.ceil(reviveTarget.downTimer)+"s)";}
       if(rb)rb.style.display="block";
-      // Reviving is an instant single action, never a hold interaction.
       if(!reviveTarget.downed){reviveTarget=null;reviveHold=0;}
     } else {
       if(dh)dh.style.opacity=0;
@@ -1317,7 +1582,8 @@ if(K.d||K.arrowright)steer=-1;
 if(K[" "]||K.shift)brake=1;
 if(T.my!==0)accel=T.my;
 if(T.mx!==0)steer=-T.mx;
-vehPhysics(v,dt,{accel,steer,brake});
+const climb=((K[" "]||jbTouchId!==null)?1:0)-((K.shift||sbTouchId!==null)?1:0);
+vehPhysics(v,dt,{accel,steer,brake,climb});
 p.yaw=v.yaw;
 if(fire&&!specMode)shoot(p,aimAssist(p));
 const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6);
@@ -1368,7 +1634,6 @@ b.cd-=dt;b.tt-=dt;if(b.fz>0){phys(b,dt);continue}
 if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fruit":"gun");
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
-// bots auto-reload when their magazine is empty
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
 let tg=null,bd=115*(dconf.sightMul||1)*(CFG.mode==="teams"?1.28:1);
 for(const o of all){
@@ -1381,7 +1646,7 @@ if(CFG.mode==="teams"){
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
 }
 let reviveGoal=null;
-if(CFG.mode==="teams"&&b.isAlly){
+if(CFG.mode==="teams"&&!CFG.ctf&&b.isAlly){
   let nearestDowned=Infinity;
   for(const o of all){
     if(!o||o===b||!o.alive||!o.downed||!o.isAlly)continue;
@@ -1389,7 +1654,6 @@ if(CFG.mode==="teams"&&b.isAlly){
     if(d<75&&d<nearestDowned){nearestDowned=d;reviveGoal=o;}
   }
 }
-// Ally bots put teammate rescue ahead of wandering or chasing an enemy.
 let fleeing=false;
 if(reviveGoal){
   b.tx=reviveGoal.x;b.tz=reviveGoal.z;
@@ -1403,10 +1667,12 @@ if(reviveGoal){
   fleeing=!!(b.hp<12&&tg);
   if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
 }
+let ctfBusy=false;
+if(CFG.ctf&&S.flags&&!reviveGoal){ctfBusy=ctfBotGoal(b);if(b.carrying)fleeing=false;}
 const canSprint=b.ph==="land"&&b.fz<=0;
-if(fleeing&&canSprint&&b.stam>25)b.sprint=true;
+if((fleeing||b.carrying)&&canSprint&&b.stam>25)b.sprint=true;
 else if(b.stam<=0||!canSprint)b.sprint=false;
-else if(!fleeing&&b.hp>=30)b.sprint=false;
+else if(!fleeing&&!b.carrying&&b.hp>=30)b.sprint=false;
 if(b.sprint)b.stam=Math.max(0,b.stam-28*dt);else b.stam=Math.min(100,b.stam+18*dt);
 if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
@@ -1419,15 +1685,14 @@ b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
 if(tg&&!reviveGoal){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
   b.yaw=Math.atan2(-tx,-tz);
-  // Aggressive combat movement: close distance, then strafe instead of wandering away.
-  if(!fleeing){
+  if(!fleeing&&!(ctfBusy&&(b.carrying||td>38))){
     const ideal=CFG.diff==="hard"?22:30;
     const side=(Math.sin(S.t*2.1+bi*2.7)>=0?1:-1);
     if(td>ideal+7){b.tx=tg.x-tx/td*ideal;b.tz=tg.z-tz/td*ideal;}
     else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
-  if(bd<(CFG.mode==="teams"?105:88)&&!fleeing){
+  if(bd<80&&!fleeing){
     const baseAim=dconf.aimJitter||.08;
     const aimScale=CFG.mode==="teams"?baseAim*.48:baseAim;
     shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>55?1.5:1));
@@ -1435,14 +1700,15 @@ if(tg&&!reviveGoal){
 }
 else b.yaw=Math.atan2(-ax,-az);
 if(tg&&!reviveGoal&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
+if(!tg&&!reviveGoal&&!b.carrying){const dr=S.drops.find(d=>d.landed&&!d.taken&&Math.hypot(d.x-b.x,d.z-b.z)<90);if(dr){b.tx=dr.x;b.tz=dr.z;}}
 if(dToP<50){
 const l=S.loot.find(l=>l.t===(b.want||"gun")&&Math.hypot(l.x-b.x,l.z-b.z)<40);
-if(l&&!tg){b.tx=l.x;b.tz=l.z}
+if(l&&!tg&&!ctfBusy){b.tx=l.x;b.tz=l.z}
 }
 pick(b);
 }
 
-for(const e of all){
+if(!CFG.ctf)for(const e of all){
 if(!e||!e.alive||e.ph!=="land"||e.downed)continue;
 if(e.pl&&(e.invis||specMode))continue;
 if(Math.hypot(e.x,e.z)>st.r)dmg(e,7*dt,null);
@@ -1489,7 +1755,10 @@ S.fx=S.fx.filter(f=>{f.t+=dt;const k=f.t/f.life;if(k>=1){scene.remove(f.m);f.m.g
 for(const l of S.loot){l.m.rotation.y+=dt*2;l.m.position.y=1+Math.sin(S.t*3+l.x)*.2}
 
 if(!S.over&&S&&S.p){
-if(CFG.mode==="teams"){
+if(CFG.ctf){
+  if(S.score[0]>=CTF_WIN){end(true,1);return;}
+  if(S.score[1]>=CTF_WIN){end(false,2);return;}
+}else if(CFG.mode==="teams"){
   const enemiesAlive=countEnemiesAlive();
   const pLive=(p.alive&&!p.downed&&!specMode)?1:0;
   const alliesAlive=countAlliesAlive()+pLive;
@@ -1505,8 +1774,7 @@ if(CFG.mode==="teams"){
 }else{
   const aliveBots=S.bots.filter(b=>b&&b.alive&&b.isBot&&!b.downed).length;
   if(specMode){
-    // In solo spectate, finish the match once only one bot remains.
-    if(aliveBots<=1){end(false,2);}
+    if(aliveBots<=1){end(false,deathPlacement||2);}
   }else{
     if(!p.alive){if(aliveBots===0){end(false,deathPlacement||1);}}
     else if(aliveBots===0){end(true,1);}
@@ -1558,6 +1826,7 @@ if(!rows)return;
 const dist=Math.round(S.stats.distance);
 rows.innerHTML=`
 <div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
+${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.score[1]}</b></div>`:""}
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
 <div class="srow"><span>Damage dealt</span><b>${Math.round(S.stats.damage)}</b></div>
 <div class="srow"><span>Longest kill</span><b>${Math.round(S.stats.longestKill)}u</b></div>
@@ -1571,7 +1840,7 @@ const st=$("#statsScreen");if(st)st.style.display='flex';
 function end(win,pl){
 if(!S||S.over)return;
 S.over=true;
-if(CFG.mode==="teams"){
+if(CFG.mode==="teams"&&!CFG.ctf){
   const enemiesAlive=countEnemiesAlive();
   const pLive=(S.p.alive&&!S.p.downed&&!specMode)?1:0;
   const alliesAlive=countAlliesAlive()+pLive;
@@ -1582,7 +1851,6 @@ const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 let royBonus=0;
 if(win){royBonus=Math.round((100+CFG.players*10)*wx.mult*mp.mult);earn(royBonus);}
 
-/* daily quests: check progress and pay out */
 ensureQuests();
 {
 const el2=(performance.now()-S.stats.startTime)/1000,tm=CFG.mode==="teams";
@@ -1596,12 +1864,11 @@ if(q.prog>=q.goal){q.prog=q.goal;q.done=true;qBonus+=q.reward;}
 if(qBonus>0)earn(qBonus);
 }
 
-/* separate Solo / Teams leaderboards */
-const entry={mode:CFG.mode,players:CFG.players,teamSize:CFG.teamSize,map:mp.n,wx:wx.n,kills:S.kills,win:!!win,coins:S.earned,ts:Date.now()};
+const entry={mode:CFG.ctf?"ctf":CFG.mode,players:CFG.players,teamSize:CFG.teamSize,map:mp.n,wx:wx.n,kills:S.kills,win:!!win,coins:S.earned,ts:Date.now()};
 SAVE.leaderboard.push(entry);
 const rank=(a,b)=>(b.win-a.win)||(b.kills-a.kills)||(b.coins-a.coins);
 const modeOf=r=>r.mode||"solo";
-SAVE.leaderboard=["solo","teams"].flatMap(m=>SAVE.leaderboard.filter(r=>modeOf(r)===m).sort(rank).slice(0,20));
+SAVE.leaderboard=["solo","teams","ctf"].flatMap(m=>SAVE.leaderboard.filter(r=>modeOf(r)===m).sort(rank).slice(0,20));
 store();
 document.exitPointerLock&&document.exitPointerLock();
 lastPointerLockExit=performance.now();
@@ -1646,11 +1913,11 @@ u.acc.color.setHex(RA[cw.r][1]);
 e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.3,-2.0,-1.1,-1.3,-2.2,-1.7][shapeIdx];
 if(e.downed){if(e.m)e.m.rotation.z=Math.PI/2;}else{if(e.m)e.m.rotation.z=0;}
 }
-if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;}
+if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;if(v.m.userData.rotor)v.m.userData.rotor.rotation.y+=v.driver?.6:.04;}
 const[fx,fz]=fwd(yaw);
 if(p.veh){
 const v=p.veh;const[vfx,vfz]=fwd(v.yaw);
-const backDist=12+Math.abs(v.speed)*.3;
+const backDist=(v.spec.id==="heli"?16:12)+Math.abs(v.speed)*.3;
 cam.position.set(v.x-vfx*backDist,v.y+6+Math.max(0,pitch*5),v.z-vfz*backDist);
 cam.lookAt(v.x+vfx*15,v.y+3,v.z+vfz*15);
 }else if(scoped){
@@ -1675,8 +1942,10 @@ const yOff1=110+(-R*.55)*k;
 const yOff2=110+(R*.55)*k;
 mmc.beginPath();mmc.moveTo(0,yOff1);mmc.lineTo(220,yOff1);mmc.stroke();
 mmc.beginPath();mmc.moveTo(0,yOff2);mmc.lineTo(220,yOff2);mmc.stroke();
-mmc.beginPath();mmc.rect(0,0,220,220);mmc.arc(110,110,st.r*k,0,7);mmc.fillStyle="rgba(124,45,210,.6)";mmc.fill("evenodd");
+if(!CFG.ctf){mmc.beginPath();mmc.rect(0,0,220,220);mmc.arc(110,110,st.r*k,0,7);mmc.fillStyle="rgba(124,45,210,.6)";mmc.fill("evenodd");}
 if(S.vehs){mmc.fillStyle="#ffd23f";for(const v of S.vehs){mmc.fillRect(110+v.x*k-2,110+v.z*k-2,4,4);}}
+if(S.drops){mmc.fillStyle="#ffb020";for(const dd of S.drops){if(!dd.taken)mmc.fillRect(110+dd.x*k-3,110+dd.z*k-3,6,6);}}
+if(S.flags){for(const f of S.flags){mmc.fillStyle=f.team===0?"#38bdf8":"#ff5a5a";mmc.fillRect(110+f.x*k-4,110+f.z*k-4,8,8);}}
 for(const b of S.bots){
 if(!b||!b.alive)continue;
 if(CFG.mode==="teams"){mmc.fillStyle=b.isAlly?"#38bdf8":"#ff5a5a";}
@@ -1693,14 +1962,14 @@ aliveBots=S.bots.filter(b=>b&&b.alive&&b.isBot).length;
 }
 const aliveHumans=(p.alive&&!specMode?1:0);
 setText("#left",String(aliveBots+aliveHumans));
-/* Teams mode: two bars (allies / enemies) instead of one counter */
 {
-const tm=CFG.mode==="teams";
-const pp=$("#playersPill"),ap=$("#allyPill"),ep=$("#enemyPill");
-if(pp)pp.style.display=tm?"none":"";
-if(ap)ap.style.display=tm?"":"none";
-if(ep)ep.style.display=tm?"":"none";
-if(tm){
+const tmb=CFG.mode==="teams"&&!CFG.ctf;
+const pp=$("#playersPill"),ap=$("#allyPill"),ep=$("#enemyPill"),cp=$("#ctfPill");
+if(pp)pp.style.display=CFG.mode==="teams"?"none":"";
+if(ap)ap.style.display=tmb?"":"none";
+if(ep)ep.style.display=tmb?"":"none";
+if(cp){cp.style.display=CFG.ctf?"":"none";if(CFG.ctf)cp.textContent="🚩 Blue "+S.score[0]+" – "+S.score[1]+" Red · first to "+CTF_WIN+(p.carrying?" · YOU HAVE THE FLAG!":"");}
+if(tmb){
 const aNow=countAlliesAlive()+((p.alive&&!p.downed&&!specMode)?1:0);
 const eNow=countEnemiesAlive();
 const tot=CFG.teamSize;
@@ -1711,7 +1980,7 @@ setStyle("#enemyFill","width",(eNow/tot*100)+"%");
 }
 }
 setText("#kills",String(S.kills));
-setText("#storm",String(Math.max(0,Math.ceil(st.next-S.t))));
+setText("#storm",CFG.ctf?"∞":String(Math.max(0,Math.ceil(st.next-S.t))));
 setText("#hpn",String(Math.max(0,Math.round(p.hp))));
 const cw=currentWeapon(p);
 const w=WP[cw.t],r=RA[cw.r];
@@ -1823,7 +2092,6 @@ if(e.button===2){if(S.p.veh)exitVehAction(S.p);else build(S.p);}
 else if(!specMode&&!S.p.downed)fire=true});
 addEventListener("mouseup",()=>fire=false);
 addEventListener("contextmenu",e=>e.preventDefault());
-// Esc releases pointer lock without firing keydown: use that to open the pause menu
 document.addEventListener("pointerlockchange",()=>{
 if(document.pointerLockElement)return;
 if(!run||!S||S.over||paused)return;
@@ -1858,10 +2126,8 @@ $("#ib").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation(
 $("#cb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)spawnMyCar();},{passive:false});
 $("#scopeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleScope();},{passive:false});
 const revB=$("#reviveB");
-let revBTouch=null;
 revB.addEventListener("click",e=>{e.preventDefault();if(run&&S&&reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint");if(dh)dh.style.opacity=0;revB.style.display="none";}});
 revB.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S&&reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint");if(dh)dh.style.opacity=0;revB.style.display="none";}},{passive:false});
-// arrow wrappers so these always call the CURRENT togglePause (including the music hook added below)
 $("#pauseB").onclick=()=>togglePause();
 $("#resumeBtn").onclick=()=>togglePause();
 $("#forfeitBtn").onclick=()=>{
@@ -1882,23 +2148,36 @@ START.forEach((s,i)=>{const own=SAVE.starters.includes(i),eq=SAVE.starter===i;co
 o+=`<div class="sc"><b style="color:${col}">${s.n}</b><small>${rar} ${WP[s.t].n}</small><button data-t="s" data-i="${i}" ${d(eq||(!own&&SAVE.coins<s.p))}>${eq?"Equipped":own?"Equip":"Buy 🪙"+s.p}</button></div>`;});
 o+='</div><h3>Outfits</h3><div class="sg">';
 OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div class="sc"><b style="color:hsl(${f.h} 70% 60%)">${f.n}</b><button data-t="o" data-i="${i}" ${d(eq||(!own&&SAVE.coins<f.p))}>${eq?"Wearing":own?"Wear":"Buy 🪙"+f.p}</button></div>`});
+const sec=(title,list,own,cur,t,isCol)=>{
+o+='</div><h3>'+title+'</h3><div class="sg">';
+list.forEach((x,i)=>{
+const ow=own.includes(i),eq=cur===i;
+o+=`<div class="sc"><b${isCol?' style="color:'+hx6(x.c)+'"':''}>${x.n}</b><button data-t="${t}" data-i="${i}" ${d(eq||(!ow&&SAVE.coins<x.p))}>${eq?"Equipped":ow?"Equip":"Buy 🪙"+x.p}</button></div>`;
+});
+};
+sec("🪖 Helmets",HELMETS,SAVE.helms,SAVE.helm,"h");
+sec("🎒 Backpacks",PACKS,SAVE.packs,SAVE.pack,"k");
+sec("🎨 Gear Colours (helmet & pack)",GCOLS,SAVE.gcols,SAVE.gcol,"c",true);
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
 VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
-const availability=v.multiplayerOnly?"Multiplayer vehicle · ":"Single-player vehicle · ";
+const availability=v.multiplayerOnly?"Team modes only · ":"All modes · ";
 o+=`<div class="sc"><b style="color:${hx6(v.color)}">${v.n}</b><small>${availability}Top speed ${v.maxSpd*3.6|0} km/h · HP ${v.hp}</small><button data-t="v" data-i="${i}" ${d(eq||(!own&&SAVE.coins<v.price))}>${eq?"Default":own?"Select":"Buy 🪙"+v.price}</button></div>`;});
-o+='</div><h3>🎁 Team Perks (apply to whole team in Teams mode)</h3><div class="sg">';
+o+='</div><h3>🎁 Team Perks (apply to whole team in team modes)</h3><div class="sg">';
 TEAM_PERKS.forEach(p=>{
 const own=hasPerk(p.id);
 const cls=own?"on":"";
 o+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class="${cls}" data-t="tp" data-i="${p.id}" ${d(false)}>${own?"✅ Active":"Buy 🪙"+p.price}</button></div>`;
 });
-setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), completing daily quests, and winning.</p>');
+setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), capturing flags, completing daily quests, and winning. Cosmetics apply from your next match.</p>');
 }
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
-else if(t==="v"){const idx=+i;if(!VEH[idx])return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx;if(VEH[idx].multiplayerOnly&&!CFG.multiplayer)msg("Vehicle selected! It is saved for multiplayer and will not spawn in single-player.");}
+else if(t==="v"){const idx=+i;if(!VEH[idx])return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx;if(VEH[idx].multiplayerOnly)msg("Selected! This vehicle spawns in team modes only.");}
 else if(t==="o"){const idx=+i;if(!SAVE.outs.includes(idx)){if(SAVE.coins<OUT[idx].p)return;SAVE.coins-=OUT[idx].p;SAVE.outs.push(idx)}SAVE.out=idx}
+else if(t==="h"){const idx=+i;if(!HELMETS[idx])return;if(!SAVE.helms.includes(idx)){if(SAVE.coins<HELMETS[idx].p)return;SAVE.coins-=HELMETS[idx].p;SAVE.helms.push(idx)}SAVE.helm=idx}
+else if(t==="k"){const idx=+i;if(!PACKS[idx])return;if(!SAVE.packs.includes(idx)){if(SAVE.coins<PACKS[idx].p)return;SAVE.coins-=PACKS[idx].p;SAVE.packs.push(idx)}SAVE.pack=idx}
+else if(t==="c"){const idx=+i;if(!GCOLS[idx])return;if(!SAVE.gcols.includes(idx)){if(SAVE.coins<GCOLS[idx].p)return;SAVE.coins-=GCOLS[idx].p;SAVE.gcols.push(idx)}SAVE.gcol=idx}
 else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)return;
   if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
   else{if(SAVE.coins<perk.price)return;SAVE.coins-=perk.price;SAVE.teamPerks.push(id);}
@@ -1915,7 +2194,7 @@ const QUEST_POOL=[
 {key:"coins",desc:"Pick up 10 gold coins",goal:10,reward:90},
 {key:"distance",desc:"Travel 1500 units on foot",goal:1500,reward:70},
 {key:"revives",desc:"Revive 2 teammates",goal:2,reward:150},
-{key:"teamplay",desc:"Play a Teams match (30s+)",goal:1,reward:90}
+{key:"teamplay",desc:"Play a team match (30s+)",goal:1,reward:90}
 ];
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function ensureQuests(){
@@ -1936,7 +2215,7 @@ return `<div class="qrow${q.done?" done":""}"><div class="qt"><span>${q.done?"�
 }).join("")+'<p class="keys">New quests every day at midnight (your local time).</p>';
 }
 
-/* ---------- Leaderboards (solo and teams separate) ---------- */
+/* ---------- Leaderboards (solo, teams, CTF separate) ---------- */
 function renderLeaderboard(){
 const lb=$("#lbRows");if(!lb)return;
 const modeOf=r=>r.mode||"solo";
@@ -1945,11 +2224,11 @@ const l=SAVE.leaderboard.filter(r=>modeOf(r)===m).slice(0,5);
 if(!l.length)return '<div class="keys">No runs yet.</div>';
 return l.map((r,i)=>{
 const ts=r.teamSize||Math.round(r.players/2);
-const size=m==="teams"?ts+"v"+ts:r.players+"p";
+const size=m==="solo"?r.players+"p":ts+"v"+ts;
 return `<div class="lbrow"><span class="p">#${i+1}</span><span class="m">${r.map} · ${r.wx} · ${size} — ${r.kills} elim${r.win?" · 🏆 VICTORY":""}</span><span class="c">+${r.coins} 🪙</span></div>`;
 }).join("");
 };
-lb.innerHTML='<h4>👤 Solo</h4>'+rows("solo")+'<h4>👥 Teams</h4>'+rows("teams");
+lb.innerHTML='<h4>👤 Solo</h4>'+rows("solo")+'<h4>👥 Teams</h4>'+rows("teams")+'<h4>🚩 Capture the Flag</h4>'+rows("ctf");
 renderQuests();
 }
 function rewardFor(players,wxId,mapId){
@@ -1965,7 +2244,7 @@ const doEl=$("#diffOpts");if(doEl){doEl.querySelectorAll("button").forEach(b=>{b
 updateCfgRows();
 const r=rewardFor(CFG.players,CFG.wx,CFG.map);
 const wx=WX.find(w=>w.id===CFG.wx);
-setHTML("#rewardPrev",`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory bonus: <b style="color:#ffd23f">+${r.roy}</b> 🪙<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`);
+setHTML("#rewardPrev",`Elimination bonus: <b style="color:#3ddc84">+${r.elim}</b> 🪙<br>Victory bonus: <b style="color:#ffd23f">+${r.roy}</b> 🪙${CFG.ctf?'<br>Flag capture: <b style="color:#ff9ecb">+100</b> 🪙':''}<br><small style="color:#a49bbd">Weather ×${wx.mult} · Map ×${MAPS.find(m=>m.id===CFG.map).mult}</small>`);
 }
 function updateCfgRows(){
 const soloRow=$("#soloSizeRow");
@@ -2030,10 +2309,14 @@ const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
 },80);
 
 function chooseGameMode(mode){
-  CFG.mode=mode;
-  if(mode==="teams"){
+  CFG.ctf=(mode==="ctf");
+  CFG.mode=(mode==="solo")?"solo":"teams";
+  CFG.multiplayer=(CFG.mode==="teams");
+  if(CFG.mode==="teams"){
     CFG.teamSize=Math.max(2,CFG.teamSize||3);
     CFG.players=CFG.teamSize*2;
+  }else{
+    CFG.players=Math.max(4,Math.min(20,CFG.players));
   }
   const ms=document.getElementById("modeScr");if(ms)ms.style.display="none";
   const ov=document.getElementById("ov");if(ov)ov.style.display="flex";
@@ -2046,6 +2329,7 @@ function chooseGameMode(mode){
 }
 document.getElementById("modeSolo").onclick=()=>chooseGameMode("solo");
 document.getElementById("modeTeam").onclick=()=>chooseGameMode("teams");
+document.getElementById("modeCtf").onclick=()=>chooseGameMode("ctf");
 
 document.getElementById("tsShop").onclick=()=>{
   const shp=document.getElementById("teamShopScr");if(shp)shp.style.display="flex";
@@ -2087,7 +2371,6 @@ function renderTeamShop(){
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S)run=false;}else{last=performance.now();if(S&&!S.over)run=true;}});
 
-/* localStorage reads wrapped in try/catch */
 let _muted=false;
 try{_muted=localStorage.getItem('leristrike_mute')==='1'}catch(_){}
 const MUSIC={
