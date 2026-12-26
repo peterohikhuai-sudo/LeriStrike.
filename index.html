@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Leristrike v3</title>
+<title>Leristrike v4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
@@ -31,6 +31,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #cb{right:10.6rem;bottom:10rem;background:rgba(255,140,60,.7);font-size:.75rem}
 #scopeB{right:1rem;bottom:26.4rem;background:rgba(56,189,248,.7);font-size:.75rem}
 #reviveB{right:10.6rem;bottom:14.4rem;background:rgba(56,189,248,.85);font-size:.75rem;display:none}
+#nadeB{right:5.8rem;bottom:14.4rem;background:rgba(80,140,60,.7);font-size:.75rem}
+#c4B{right:5.8rem;bottom:18.8rem;background:rgba(200,60,40,.7);font-size:.75rem}
+#detB{right:10.6rem;bottom:18.8rem;background:rgba(255,160,30,.8);font-size:.75rem}
 #pauseB{position:fixed;left:1rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
 #pauseB:hover{background:rgba(255,255,255,.15)}
 #musicB{position:fixed;left:4rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
@@ -176,9 +179,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 • <span style="color:#ff5a5a">Red "ENEMY" tag</span> = enemy<br>
 • Minimap: cyan = allies, red = enemies, white = downed, yellow = you<br><br>
 
-<b>Friendly fire is ON.</b> Your bullets hurt allies the same as enemies.<br><br>
+<b>Friendly fire is ON.</b> Your bullets and bombs hurt allies the same as enemies.<br><br>
 
-<b>Bots do NOT target their own team.</b> Ally bots hunt enemies, move into firing range, strafe in fights, and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
+<b>Bots do NOT target their own team.</b> Ally bots hunt enemies, move into firing range, strafe in fights, throw grenades, plant C4 and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
 
 <b>Revive system (Teams):</b><br>
 • HP 0 → <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
@@ -222,7 +225,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="downedHint"></div>
 <canvas id="mm" width="220" height="220"></canvas>
 <div id="bars">
-<div class="pill"><span id="wp"></span> &nbsp; <b id="fr"></b><br>Ammo <span id="ammo">0</span> &nbsp; Wood <span id="wood">0</span> &nbsp; Build: <span id="pc">Wall</span></div>
+<div class="pill"><span id="wp"></span> &nbsp; <b id="fr"></b><br>Ammo <span id="ammo">0</span> &nbsp; Wood <span id="wood">0</span> &nbsp; Build: <span id="pc">Wall</span><br>💣 <span id="nades">0</span> &nbsp; 🧨 <span id="c4n">0</span> <small>(V · N · J)</small></div>
 <div class="bar"><div id="shb" style="height:100%;width:0;background:#38bdf8"></div></div>
 <div class="bar"><div id="stb" style="height:100%;width:100%;background:#ffd23f"></div></div>
 <div class="bar"><div id="hpb"></div></div>
@@ -232,7 +235,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <button id="specBtn">👁 Spectate</button>
 <button id="endBtn">✖ End Match</button>
 </div>
-<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button>
+<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button><button class="tb" id="nadeB">NADE</button><button class="tb" id="c4B">C4</button><button class="tb" id="detB">BOOM</button>
 
 <div id="pauseMenu"><div>
 <h2>⏸ PAUSED</h2>
@@ -299,9 +302,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="htp" hidden>
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your vehicle. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
+<p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots use them too. More bombs come from green ball pickups and supply drops.</p>
 <p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. Helicopters, jeeps and trucks appear in team modes (Teams and Capture the Flag).</p>
-<p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health and ammo.</p>
-<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles, REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
+<p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
+<p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
 </div>
 
@@ -588,7 +592,6 @@ head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),-.1,.08,-.
 head.add(bx(.07,.07,.03,new THREE.MeshBasicMaterial({color:0x111111}),.1,.08,-.22,false));
 }
 g.add(legL,legR,armL,armR,torso,head);
-/* ---- player cosmetics: helmet, backpack, gear colour ---- */
 if(pl){
 const gc=new THREE.MeshStandardMaterial({color:GCOLS[SAVE.gcol]?GCOLS[SAVE.gcol].c:0x9aa0a6,roughness:.5,metalness:.3});
 const hm=SAVE.helm|0,pk=SAVE.pack|0;
@@ -776,7 +779,7 @@ stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
 mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0,
 team:team||0,isAlly:!!ally,isEnemy:!!enemy,
 downed:false,downTimer:0,maxHp:maxHp,
-carrying:null,respawnT:0,role:0,
+carrying:null,respawnT:0,role:0,nades:pl?3:(CFG.diff==="hard"?3:2),c4:pl?2:1,nadeCd:0,
 name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):""))
 };
 loadMag(p);
@@ -807,6 +810,7 @@ if(S.roads)S.roads.forEach(r=>{if(r.m){scene.remove(r.m);try{r.m.geometry.dispos
 (S.drops||[]).forEach(d=>{scene.remove(d.m);scene.remove(d.beam);disposeObj(d.m);disposeObj(d.beam)});
 (S.flags||[]).forEach(f=>{scene.remove(f.m);disposeObj(f.m)});
 (S.baseMs||[]).forEach(m=>{scene.remove(m);disposeObj(m)});
+(S.bombs||[]).forEach(b=>{scene.remove(b.m);disposeObj(b.m)});
 S=null;myCar=null;specMode=false;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 }
 function msg(t){const m=$("#msg");if(!m)return;m.textContent=t;m.style.opacity=1;clearTimeout(msg.id);msg.id=setTimeout(()=>{const mm=$("#msg");if(mm)mm.style.opacity=0},2400)}
@@ -953,6 +957,7 @@ m.rotation.x=Math.PI/2;
 const x=rnd(-R+6,R-6),z=rnd(-R+6,R-6);m.position.set(x,1.1,z);scene.add(m);
 S.loot.push({x,z,t:"coin",w:null,m});
 }
+for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),new THREE.MeshBasicMaterial({color:0x2d5a2d}));const x=rnd(-R+8,R-8),z=rnd(-R+8,R-8);m.position.set(x,1.1,z);scene.add(m);S.loot.push({x,z,t:"bombs",m});}
 function onRoadPos(){
 const which=Math.floor(rnd(0,4));
 const off=rnd(-4,4);
@@ -1170,6 +1175,7 @@ else if(l.t==="coin"){if(!e.pl)return true;earn(5);S.stats.coins=(S.stats.coins|
 else if(l.t==="fruit"){if(!e.pl&&e.fr>=0)return true;e.fr=l.f;if(e.pl)msg("You ate the "+FR[l.f].n+" fruit! Press F to use its power");playPickup(900)}
 else if(l.t==="ammo"){e.reserve.light=(e.reserve.light||0)+30;e.reserve.heavy=(e.reserve.heavy||0)+20;playPickup(600)}
 else if(l.t==="ammoType"){e.reserve[l.at]=(e.reserve[l.at]||0)+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30);if(e.pl)msg("+"+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30)+" "+AMMO_LABELS[l.at]+" ammo");playPickup(600)}
+else if(l.t==="bombs"){e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;if(e.pl)msg("+2 grenades, +1 C4");playPickup(650)}
 else if(l.t==="wood"){e.wood+=25}
 scene.remove(l.m);
 return false;
@@ -1349,8 +1355,9 @@ const w={t:[2,3,5,8,9][Math.floor(Math.random()*5)],r:3+(Math.random()<.35?1:0)}
 pickupWeapon(e,w);
 e.sh=Math.min(100,(e.sh||0)+50);e.hp=Math.min(e.maxHp,e.hp+40);
 for(const k of ["light","heavy","shell","sniper","special"])e.reserve[k]=(e.reserve[k]||0)+30;
+e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;
 e.wood+=50;
-if(e.pl){msg("📦 "+RA[w.r][0]+" "+WP[w.t].n+" + shield, health and ammo!");playPickup(1000);}
+if(e.pl){msg("📦 "+RA[w.r][0]+" "+WP[w.t].n+" + shield, health, ammo and bombs!");playPickup(1000);}
 }
 function updateDrops(dt){
 for(const d of S.drops){
@@ -1420,6 +1427,7 @@ e.x=h.x+rnd(-9,9);e.z=h.z+rnd(-9,9);e.y=0;e.vy=0;e.ph="land";
 e.alive=true;e.downed=false;e.hp=e.maxHp;
 e.sh=(CFG.mode==="teams"&&hasPerk("shield"))?50:0;
 e.fz=0;e.bn=0;e.reloading=0;e.respawnT=0;
+e.nades=Math.max(e.nades,2);e.c4=Math.max(e.c4,1);
 const s=e.inventory[e.slot];if(s){s.mag=WP[s.t].max;e.ammo=s.mag;}
 for(const k of ["light","heavy","shell","sniper","special"])e.reserve[k]=(e.reserve[k]||0)+20;
 if(e.m)e.m.visible=true;
@@ -1473,6 +1481,133 @@ b.tx=own.home.x+Math.cos(a)*18;b.tz=own.home.z+Math.sin(a)*18;
 return true;
 }
 
+/* ---------- Bombs: grenades + remote C4 ---------- */
+const NADE_R=20,C4_R=26;
+const bombMatN=new THREE.MeshStandardMaterial({color:0x2f4f2f,roughness:.6,metalness:.3});
+function enemyOf(o,e){return e!==o&&!(CFG.mode==="teams"&&o.team===e.team);}
+function makeBombMesh(type){
+ if(type==="nade")return new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),bombMatN);
+ const g=new THREE.Group();
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(.9,.3,.6),new THREE.MeshStandardMaterial({color:0x6b1f1f,roughness:.7})));
+ const led=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.14),new THREE.MeshBasicMaterial({color:0xff2020}));led.position.set(.25,.2,0);g.add(led);g.userData.led=led;
+ return g;
+}
+function throwNade(e,speed){
+ if(!e||!e.alive||e.downed||e.nades<=0||e.ph!=="land"||e.veh||(e.pl&&specMode)||e.nadeCd>0)return false;
+ e.nades--;e.nadeCd=1;
+ const[dx,dz]=fwd(e.yaw);
+ const m=makeBombMesh("nade");m.position.set(e.x+dx,e.y+1.8,e.z+dz);scene.add(m);
+ S.bombs.push({type:"nade",x:e.x+dx,z:e.z+dz,y:e.y+1.8,vx:dx*speed,vz:dz*speed,vy:9,fuse:2.6,owner:e,m,armed:true});
+ if(e.pl)msg("💣 Grenade out! "+e.nades+" left");
+ return true;
+}
+function placeC4(e){
+ if(!e||!e.alive||e.downed||e.c4<=0||e.ph!=="land"||e.veh||(e.pl&&specMode))return false;
+ e.c4--;
+ const[dx,dz]=fwd(e.yaw);
+ const x=e.x+dx*1.5,z=e.z+dz*1.5,y=getH(x,z,e.y)+.2;
+ const m=makeBombMesh("c4");m.position.set(x,y,z);scene.add(m);
+ S.bombs.push({type:"c4",x,z,y,vx:0,vz:0,vy:0,fuse:999,owner:e,m,armed:true,def:0});
+ if(e.pl)msg("🧨 C4 planted! J detonates. Hold E near it to defuse.");
+ return true;
+}
+function detonateAll(e){
+ let n=0;
+ for(const b of S.bombs)if(b.type==="c4"&&b.owner===e&&b.armed){b.fuse=0;n++;}
+ if(e.pl)msg(n?"💥 DETONATED "+n+" C4":"No C4 planted");
+ return n>0;
+}
+function explode(b){
+ const R2=b.type==="c4"?C4_R:NADE_R,maxD=b.type==="c4"?130:90;
+ fxm(b.x,1,b.z,0xff7a1a,false,1,R2,.55);
+ fxm(b.x,1.5,b.z,0xfff2b0,false,1,R2*.55,.35);
+ for(const t of [S.p,...S.bots]){
+  if(!t||!t.alive||t.ph!=="land"||(t.pl&&specMode))continue;
+  const d=Math.hypot(t.x-b.x,t.z-b.z);
+  if(d>=R2)continue;
+  const f=1-d/R2;
+  dmg(t,maxD*(f*f*.6+f*.4),b.owner);
+  const k=(10*f)/(d||1);t.x+=(t.x-b.x)*k;t.z+=(t.z-b.z)*k;resolve(t);
+ }
+ for(const w of S.walls){if(w.ty===3)continue;const d=Math.hypot(w.x-b.x,w.z-b.z);if(d<R2)w.hp-=300*(1-d/R2);}
+ for(const o of S.obs){if(!o.destructible||!o.hp)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<R2){o.hp-=200*(1-d/R2);if(o.hp<=0){scene.remove(o.m);S.obs=S.obs.filter(x=>x!==o);}}}
+ for(const o of S.bombs){if(o!==b&&o.type==="c4"&&o.armed&&Math.hypot(o.x-b.x,o.z-b.z)<R2*.5)o.fuse=Math.min(o.fuse,.15);}
+}
+function nearBomb(e,r){
+ let best=null,bd=r;
+ for(const b of S.bombs){if(b.type!=="c4"||!b.armed)continue;const d=Math.hypot(b.x-e.x,b.z-e.z);if(d<bd){bd=d;best=b;}}
+ return best;
+}
+function defuseBomb(b,by){
+ b.armed=false;b.dead=true;
+ if(by){by.c4=(by.c4||0)+1;if(by.pl){msg("✅ C4 defused! +1 C4");playPickup(900);}}
+}
+function updateBombs(dt){
+ const p=S.p;
+ if(p)p.nadeCd-=dt;
+ for(const b of S.bombs){
+  if(b.dead)continue;
+  if(b.type==="nade"){
+   b.vy-=25*dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;
+   const gh=getH(b.x,b.z,b.y);
+   if(b.y<=gh+.35){b.y=gh+.35;if(Math.abs(b.vy)>2)b.vy=-b.vy*.35;else b.vy=0;b.vx*=Math.pow(.25,dt);b.vz*=Math.pow(.25,dt);}
+   for(const o of S.obs){if(Math.hypot(b.x-o.x,b.z-o.z)<o.r+.3){b.vx*=-.4;b.vz*=-.4;b.x+=b.vx*dt*2;b.z+=b.vz*dt*2;}}
+   for(const w of S.walls){if(w.block&&b.y<w.h&&Math.abs(b.x-w.x)<w.hx+.3&&Math.abs(b.z-w.z)<w.hz+.3){b.vx*=-.4;b.vz*=-.4;b.x+=b.vx*dt*2;b.z+=b.vz*dt*2;}}
+   b.x=Math.max(-R,Math.min(R,b.x));b.z=Math.max(-R,Math.min(R,b.z));
+   b.m.position.set(b.x,b.y,b.z);
+   b.fuse-=dt;
+  }else{
+   b.fuse-=dt;
+   if(b.m.userData.led)b.m.userData.led.visible=((S.t*3)%1)<.5;
+   if(b.defBot){b.def=(b.def||0)+b.defBot;b.defBot=0;if(b.def>=1.6){defuseBomb(b,b.defBy);continue;}}
+  }
+  if(b.fuse<=0&&b.armed){b.dead=true;explode(b);}
+ }
+ S.bombs=S.bombs.filter(b=>{if(b.dead){scene.remove(b.m);disposeObj(b.m);}return !b.dead;});
+ if(p&&p.alive&&!p.downed&&!p.veh&&!specMode){
+  const nb=nearBomb(p,3.2);
+  const dh=$("#downedHint");
+  if(nb&&!reviveTarget){
+   if(K.e){
+    nb.def=(nb.def||0)+dt;
+    if(dh){dh.style.opacity=1;dh.textContent="🔧 Defusing... "+Math.min(100,Math.round(nb.def/1.6*100))+"%";}
+    if(nb.def>=1.6)defuseBomb(nb,p);
+   }else{
+    nb.def=Math.max(0,(nb.def||0)-dt);
+    if(dh){dh.style.opacity=1;dh.textContent="🧨 Hold E to defuse the C4";}
+   }
+  }else if(!reviveTarget&&dh){dh.style.opacity=0;}
+ }
+}
+function botBombs(b,tg,bd,dt){
+ b.nadeCd-=dt;
+ if(tg){
+  if(b.nades>0&&b.nadeCd<=0&&bd>16&&bd<44&&Math.random()<.018){
+   b.yaw=Math.atan2(-(tg.x-b.x),-(tg.z-b.z));
+   throwNade(b,Math.min(28,Math.max(12,bd*1.1)));b.nadeCd=Math.max(b.nadeCd,4);
+  }
+  if(b.c4>0&&bd<40&&bd>12&&Math.random()<.01)placeC4(b);
+ }
+ for(const bomb of S.bombs){
+  if(bomb.type!=="c4"||!bomb.armed||bomb.owner!==b)continue;
+  if(Math.hypot(bomb.x-b.x,bomb.z-b.z)<13)continue;
+  for(const o of [S.p,...S.bots]){
+   if(!o||!o.alive||o.ph!=="land"||!enemyOf(b,o)||(o.pl&&(o.invis||specMode)))continue;
+   if(Math.hypot(o.x-bomb.x,o.z-bomb.z)<14){bomb.fuse=Math.min(bomb.fuse,.2);break;}
+  }
+ }
+}
+function botDefuseGoal(b){
+ let best=null,bd=38;
+ for(const bomb of S.bombs){
+  if(bomb.type!=="c4"||!bomb.armed||bomb.owner===b)continue;
+  if(CFG.mode==="teams"&&bomb.owner.team===b.team)continue;
+  const d=Math.hypot(bomb.x-b.x,bomb.z-b.z);
+  if(d<bd){bd=d;best=bomb;}
+ }
+ return best;
+}
+
 function newGame(){
 clearAll();
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
@@ -1490,7 +1625,7 @@ CFG.players=CFG.teamSize*2;
 const botsN=CFG.players-1;
 for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name="Bot"+(i+1);bots.push(b)}
 }
-S={t:0,drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
+S={t:0,bombs:[],drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
 stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0,coins:0,revives:0},
@@ -1615,6 +1750,8 @@ const targetFov=70+(p.sprint?6:0)+(p.veh&&Math.abs(p.veh.speed)>20?-4:0)+(scoped
 if(Math.abs(targetFov-cam.fov)>.05){cam.fov+=(targetFov-cam.fov)*Math.min(1,10*dt);cam.updateProjectionMatrix();}
 }
 
+updateBombs(dt);
+
 const dconf=DIFF[CFG.diff]||DIFF.normal;
 frameCount++;
 for(let bi=0;bi<S.bots.length;bi++){
@@ -1701,10 +1838,12 @@ if(tg&&!reviveGoal){
 else b.yaw=Math.atan2(-ax,-az);
 if(tg&&!reviveGoal&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
 if(!tg&&!reviveGoal&&!b.carrying){const dr=S.drops.find(d=>d.landed&&!d.taken&&Math.hypot(d.x-b.x,d.z-b.z)<90);if(dr){b.tx=dr.x;b.tz=dr.z;}}
+if(!tg&&!reviveGoal&&!b.carrying){const bm=botDefuseGoal(b);if(bm){b.tx=bm.x;b.tz=bm.z;if(Math.hypot(bm.x-b.x,bm.z-b.z)<2.8){bm.defBot=(bm.defBot||0)+dt;bm.defBy=b;}}}
 if(dToP<50){
 const l=S.loot.find(l=>l.t===(b.want||"gun")&&Math.hypot(l.x-b.x,l.z-b.z)<40);
 if(l&&!tg&&!ctfBusy){b.tx=l.x;b.tz=l.z}
 }
+botBombs(b,tg,bd,dt);
 pick(b);
 }
 
@@ -1945,6 +2084,7 @@ mmc.beginPath();mmc.moveTo(0,yOff2);mmc.lineTo(220,yOff2);mmc.stroke();
 if(!CFG.ctf){mmc.beginPath();mmc.rect(0,0,220,220);mmc.arc(110,110,st.r*k,0,7);mmc.fillStyle="rgba(124,45,210,.6)";mmc.fill("evenodd");}
 if(S.vehs){mmc.fillStyle="#ffd23f";for(const v of S.vehs){mmc.fillRect(110+v.x*k-2,110+v.z*k-2,4,4);}}
 if(S.drops){mmc.fillStyle="#ffb020";for(const dd of S.drops){if(!dd.taken)mmc.fillRect(110+dd.x*k-3,110+dd.z*k-3,6,6);}}
+if(S.bombs){for(const bb of S.bombs){if(bb.type==="c4"){mmc.fillStyle=bb.owner===p?"#3ddc84":"#ff9900";mmc.fillRect(110+bb.x*k-2,110+bb.z*k-2,4,4);}}}
 if(S.flags){for(const f of S.flags){mmc.fillStyle=f.team===0?"#38bdf8":"#ff5a5a";mmc.fillRect(110+f.x*k-4,110+f.z*k-4,8,8);}}
 for(const b of S.bots){
 if(!b||!b.alive)continue;
@@ -1996,6 +2136,8 @@ setText("#cg",String(SAVE.coins));
 if(cw.t===0)setText("#ammo","∞");
 else setText("#ammo",p.ammo+"/"+(p.reserve[w.ammo]||0));
 setText("#wood",String(p.wood));
+setText("#nades",String(p.nades||0));
+setText("#c4n",(p.c4||0)+" (+"+S.bombs.filter(b=>b.type==="c4"&&b.owner===p).length+" set)");
 setStyle("#hpb","width",Math.max(0,p.hp/p.maxHp*100)+"%");
 setStyle("#shb","width",p.sh+"%");
 const stbEl=$("#stb");if(stbEl){stbEl.style.width=Math.max(0,Math.min(100,p.stam))+"%";stbEl.style.background=p.stam<25?"#ff5a5a":p.stam<60?"#ffb020":"#ffd23f";}
@@ -2067,10 +2209,13 @@ if(k==="e"){
 if(S.p.veh){exitVehAction(S.p);}
 else if(!S.p.downed){
   if(reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint"),rb=$("#reviveB");if(dh)dh.style.opacity=0;if(rb)rb.style.display="none";}
-  else{enterVeh(S.p);}
+  else if(!nearBomb(S.p,3.2)){enterVeh(S.p);}
 }
 }
 if(k==="c")spawnMyCar();
+if(k==="v")throwNade(S.p,22);
+if(k==="n")placeC4(S.p);
+if(k==="j")detonateAll(S.p);
 if(k==="g"&&S.p.veh){const v=S.p.veh;exitVehAction(S.p);scene.remove(v.m);S.vehs=S.vehs.filter(x=>x!==v);msg("Vehicle despawned");}
 if(k==="f")power(S.p);
 if(k==="i")toggleInvis();
@@ -2121,7 +2266,12 @@ document.addEventListener("touchend",releaseJump);document.addEventListener("tou
 $("#bb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive&&!S.p.veh)build(S.p)},{passive:false});
 $("#tp").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)setPiece((S.piece+1)%3)},{passive:false});
 $("#pw").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)power(S.p)},{passive:false});
-$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed)enterVeh(S.p);}},{passive:false});
+$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed){if(nearBomb(S.p,3.2))K.e=true;else enterVeh(S.p);}}},{passive:false});
+$("#eb").addEventListener("touchend",()=>{K.e=false});
+$("#eb").addEventListener("touchcancel",()=>{K.e=false});
+$("#nadeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)throwNade(S.p,22)},{passive:false});
+$("#c4B").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)placeC4(S.p)},{passive:false});
+$("#detB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)detonateAll(S.p)},{passive:false});
 $("#ib").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleInvis();},{passive:false});
 $("#cb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)spawnMyCar();},{passive:false});
 $("#scopeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleScope();},{passive:false});
