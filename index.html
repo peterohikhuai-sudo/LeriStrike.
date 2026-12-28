@@ -18,6 +18,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #hpb{height:100%;width:100%;background:#3ddc84;transition:width .15s}
 #mm{position:fixed;right:.8rem;top:3.2rem;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.4);pointer-events:none;z-index:3}
 #xh{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;z-index:3}
+#lockMark{position:fixed;left:50%;top:50%;display:none;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid #ff4242;border-radius:50%;color:#ff4242;font:900 22px/34px system-ui;text-align:center;text-shadow:0 0 8px #ff0000;pointer-events:none;z-index:5;filter:drop-shadow(0 0 5px #ff3333)}
+#lockMark small{position:absolute;top:35px;left:50%;transform:translateX(-50%);font:900 10px system-ui;white-space:nowrap;color:#fff;background:rgba(0,0,0,.7);padding:2px 5px;border-radius:4px}
 #hitmark{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;opacity:0;z-index:4;color:#ff5a5a;font:900 26px system-ui;text-align:center;line-height:26px;text-shadow:0 0 6px #ff0000}
 #hitmark.crit{color:#ffd23f;font-size:34px;line-height:30px;text-shadow:0 0 12px #ffb020}
 #msg{position:fixed;top:22%;left:0;right:0;text-align:center;font-size:1.3rem;font-weight:900;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s;z-index:4}
@@ -200,7 +202,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="gl"></div>
 <div id="vignette"></div>
 <div id="dmgLayer"></div>
-<div id="xh"></div>
+<div id="xh"></div><div id="lockMark">+</div>
 <div id="hitmark">×</div>
 <div id="hud">
 <div class="pill" id="playersPill">Players: <span id="left">0</span></div>
@@ -303,7 +305,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your vehicle. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots use them too. More bombs come from green ball pickups and supply drops.</p>
-<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. Helicopters, jeeps and trucks appear in team modes (Teams and Capture the Flag).</p>
+<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. While riding in a jeep or helicopter, the target-lock marker follows opponents in front of the vehicle and your shots track the selected target.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
@@ -374,9 +376,9 @@ const WX=[
 {id:"storm",n:"Storm",mult:1.4,skyMul:.3,fogMul:.5,sunI:.3,hemiI:.5,rain:700,sprintMul:.85,aimMul:.8}
 ];
 const DIFF={
-easy:{aimJitter:.22,reactMul:1.25,sightMul:1.05,accMul:.85},
-normal:{aimJitter:.075,reactMul:.8,sightMul:1.35,accMul:1.2},
-hard:{aimJitter:.025,reactMul:.48,sightMul:1.8,accMul:1.55}
+easy:{aimJitter:.52,reactMul:2.2,sightMul:.62,accMul:.42},
+normal:{aimJitter:.72,reactMul:2.8,sightMul:.72,accMul:.32},
+hard:{aimJitter:.88,reactMul:3.4,sightMul:.82,accMul:.24}
 };
 const VEH=[
 {id:"sedan",n:"Sedan",price:0,color:0x3b82f6,maxSpd:26,accel:18,turn:1.8,hp:160},
@@ -654,6 +656,7 @@ return spr;
 }
 
 function buildVehicle(spec,color,isPlayerCar){
+if(spec.id==="jeep")return buildJeep(spec,color,isPlayerCar);
 if(spec.id==="bike")return buildBike(spec,color,isPlayerCar);
 if(spec.id==="heli")return buildHeli(spec,color,isPlayerCar);
 const g=new THREE.Group();
@@ -684,6 +687,61 @@ const tire=new THREE.Mesh(new THREE.CylinderGeometry(wr,wr,ww,10),tireM);tire.ro
 wg.position.set(x,y,z);g.add(wg);wheels.push(wg);
 }
 g.userData={wheels,spec,bodyM};
+return g;
+}
+function buildJeep(spec,color,pc){
+const g=new THREE.Group();
+const olive=new THREE.MeshStandardMaterial({color:0x596b3a,roughness:.82,metalness:.12});
+const dark=new THREE.MeshStandardMaterial({color:0x171b16,roughness:.95});
+const rubber=new THREE.MeshStandardMaterial({color:0x10120f,roughness:1});
+const glass=new THREE.MeshStandardMaterial({color:0x8bb8c5,roughness:.18,metalness:.08,transparent:true,opacity:.58});
+const metal=new THREE.MeshStandardMaterial({color:0x68716b,roughness:.55,metalness:.65});
+const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);if(pc)m.castShadow=true;g.add(m);return m;};
+// Raised chassis, squared hood and open rear troop compartment.
+add(new THREE.BoxGeometry(2.35,.48,4.35),dark,0,.72,0);
+add(new THREE.BoxGeometry(2.25,.72,1.45),olive,0,1.12,-1.38);
+add(new THREE.BoxGeometry(2.2,.82,1.45),olive,0,1.03,1.38);
+add(new THREE.BoxGeometry(2.05,.12,1.1),dark,0,1.52,1.38);
+// Open cabin floor and dashboard.
+add(new THREE.BoxGeometry(1.85,.18,1.65),olive,0,1.05,-.05);
+add(new THREE.BoxGeometry(1.8,.22,.22),dark,0,1.62,-.72);
+add(new THREE.BoxGeometry(1.75,.58,.08),glass,0,1.92,-1.03,-.18);
+for(const x of [-.88,.88]){
+ add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,-1.02);
+ add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,.82);
+ add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,1.7);
+ add(new THREE.BoxGeometry(.1,.12,2.75),metal,x,2.58,.34);
+ add(new THREE.BoxGeometry(.12,.12,2.55),dark,x,1.45,.35);
+}
+// Bench seats and roll cage.
+add(new THREE.BoxGeometry(1.55,.2,.48),dark,0,1.48,.85);
+add(new THREE.BoxGeometry(1.55,.48,.16),olive,0,1.78,1.02);
+add(new THREE.BoxGeometry(1.5,.18,.42),dark,0,1.48,-.05);
+for(const x of [-.72,.72])add(new THREE.BoxGeometry(.1,.9,.1),metal,x,2.02,.25);
+// Military grille, bull bar and lamps at the front (-Z).
+add(new THREE.BoxGeometry(1.55,.58,.12),dark,0,1.08,-2.13);
+for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.055,.46,.08),metal,-.66+i*.22,1.08,-2.22);
+add(new THREE.BoxGeometry(2.45,.16,.22),metal,0,.62,-2.24);
+for(const x of [-.82,.82]){
+ add(new THREE.CylinderGeometry(.19,.19,.12,12),metal,x,1.3,-2.2,0,0,Math.PI/2);
+ add(new THREE.CylinderGeometry(.13,.13,.13,12),new THREE.MeshStandardMaterial({color:0xffe7a3,emissive:0x997744}),x,1.3,-2.28,0,0,Math.PI/2);
+}
+// Wide fenders and chunky off-road wheels.
+const wheels=[];
+for(const [x,z] of [[-1.17,-1.42],[1.17,-1.42],[-1.17,1.42],[1.17,1.42]]){
+ add(new THREE.BoxGeometry(.22,.22,1.05),olive,x,1.05,z);
+ const wg=new THREE.Group();
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.38,14),rubber);tire.rotation.z=Math.PI/2;wg.add(tire);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.4,12),metal);hub.rotation.z=Math.PI/2;wg.add(hub);
+ wg.position.set(x, .67,z);g.add(wg);wheels.push(wg);
+}
+// Rear-mounted spare wheel and cargo details.
+const spare=new THREE.Group();
+const st=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,14),rubber);st.rotation.z=Math.PI/2;spare.add(st);
+spare.position.set(0,1.72,2.12);spare.rotation.y=Math.PI/2;g.add(spare);
+add(new THREE.BoxGeometry(.65,.32,.42),dark,-.58,1.48,1.45);
+add(new THREE.BoxGeometry(.65,.32,.42),dark,.58,1.48,1.45);
+g.userData={wheels,spec,bodyM:olive};
 return g;
 }
 function buildBike(spec,color,pc){
@@ -739,7 +797,7 @@ if(v.driver){v.driver.x=v.x;v.driver.z=v.z;v.driver.y=v.y;v.driver.yaw=v.yaw;}
 v.m.position.set(v.x,v.y,v.z);v.m.rotation.y=v.yaw;
 }
 function makeVehicle(spec,x,z,yaw,isPlayerCar){
-const v={x,z,y:0,yaw:yaw||0,speed:0,spec,hp:spec.hp,driver:null,m:buildVehicle(spec,spec.color,isPlayerCar),id:Math.random().toString(36).slice(2,8),isRemote:false,isPlayerCar:!!isPlayerCar};
+const v={x,z,y:0,yaw:yaw||0,speed:0,spec,hp:spec.hp,driver:null,passengers:[],seatCount:spec.id==="heli"?4:(spec.id==="jeep"?3:0),m:buildVehicle(spec,spec.color,isPlayerCar),id:Math.random().toString(36).slice(2,8),isRemote:false,isPlayerCar:!!isPlayerCar};
 v.m.position.set(x,0,z);v.m.rotation.y=v.yaw;
 scene.add(v.m);
 return v;
@@ -1090,29 +1148,87 @@ if(e.veh)exitVehInternal(e);
 if(by&&by.pl&&!isSameTeam(e,by))awardKill(e,by);
 }
 }
+function seatOffset(v,index){
+if(v.spec.id==="heli"){
+const seats=[[-.72,1.15,.05],[.72,1.15,.05],[-.72,1.15,1.35],[.72,1.15,1.35]];
+return seats[index]||[0,1.15,1.4];
+}
+const seats=[[-.62,.95,.42],[.62,.95,.42],[0,.95,1.18]];
+return seats[index]||[0,.95,1.18];
+}
+function posePassenger(e,v){
+if(!e||!v)return;
+const i=Math.max(0,(v.passengers||[]).indexOf(e)),o=seatOffset(v,i);
+const c=Math.cos(v.yaw),sn=Math.sin(v.yaw);
+e.x=v.x+o[0]*c+o[2]*sn;
+e.z=v.z-o[0]*sn+o[2]*c;
+e.y=(v.y||0)+o[1];
+e.yaw=v.yaw;
+if(e.m){e.m.position.set(e.x,e.y,e.z);e.m.rotation.y=e.yaw;}
+}
 function exitVehInternal(e){
 if(!e.veh)return;
-const v=e.veh;
-v.driver=null;e.veh=null;
+const v=e.veh,wasDriver=v.driver===e;
+if(wasDriver){
+v.driver=null;
 if(v.spec.id==="heli"){v.alt=0;v.y=0;v.speed=0;}
+const riders=(v.passengers||[]).slice();v.passengers=[];
+for(const rider of riders){
+rider.veh=null;rider.vehicleRole=null;
+rider.x=v.x+Math.cos(v.yaw)*2.8;rider.z=v.z-Math.sin(v.yaw)*2.8;rider.y=getH(rider.x,rider.z,rider.y);
+}
+}else{
+v.passengers=(v.passengers||[]).filter(x=>x!==e);
+}
+e.veh=null;e.vehicleRole=null;
 e.x=v.x-Math.cos(v.yaw)*3.5;e.z=v.z-Math.sin(v.yaw)*3.5;e.y=getH(e.x,e.z,e.y);
-const vp=$("#vehPill");if(vp)vp.style.display="none";
+if(e.pl){const vp=$("#vehPill");if(vp)vp.style.display="none";}
 }
 function exitVehAction(e){exitVehInternal(e);}
 function enterVeh(e){
 if(e.veh)return;
 const v=nearestVeh(e);
 if(!v)return;
-v.driver=e;e.veh=v;
-e.x=v.x;e.z=v.z;e.y=getH(e.x,e.z,e.y);
-const vp=$("#vehPill");if(vp)vp.style.display='inline-block';
-const vn=$("#vehName");if(vn)vn.textContent=v.spec.n;
-if(e.pl)msg(v.spec.id==="heli"?"Helicopter — W/S fly, A/D turn, SPACE climb, SHIFT descend, E exit":"Entered "+v.spec.n+" — W/S drive, A/D steer, SPACE handbrake, E exit, G despawn");
+if(!v.driver){
+v.driver=e;e.vehicleRole="driver";
+}else{
+v.passengers=v.passengers||[];
+if(v.passengers.length>=v.seatCount){if(e.pl)msg("No passenger seats available");return;}
+v.passengers.push(e);e.vehicleRole="passenger";
+}
+e.veh=v;
+if(e.vehicleRole==="driver"){e.x=v.x;e.z=v.z;e.y=v.y||0;}
+else posePassenger(e,v);
+const vp=$("#vehPill");if(vp&&e.pl)vp.style.display='inline-block';
+const vn=$("#vehName");if(vn&&e.pl)vn.textContent=v.spec.n+(e.vehicleRole==="passenger"?" · Passenger":" · Driver");
+if(e.pl)msg(e.vehicleRole==="passenger"?"Passenger seat entered — you can shoot while riding. Press E to exit.":(v.spec.id==="heli"?"Helicopter — W/S fly, A/D turn, SPACE climb, SHIFT descend, E exit":"Entered "+v.spec.n+" — W/S drive, A/D steer, SPACE handbrake, E exit, G despawn"));
 }
 function nearestVeh(e){
-let best=null,bd=4.5;
-for(const v of S.vehs){if(v.driver)continue;const d=Math.hypot(v.x-e.x,v.z-e.z);if(d<bd){bd=d;best=v}}
+let best=null,bd=6.5;
+for(const v of S.vehs){
+const canDrive=!v.driver;
+const canRide=(v.spec.id==="heli"||v.spec.id==="jeep")&&v.driver&&(v.passengers||[]).length<v.seatCount;
+if(!canDrive&&!canRide)continue;
+const d=Math.hypot(v.x-e.x,v.z-e.z);
+if(d<bd){bd=d;best=v;}
+}
 return best;
+}
+function updateVehiclePassengers(){
+if(!S||!S.vehs)return;
+for(const v of S.vehs){
+for(const e of (v.passengers||[]))posePassenger(e,v);
+}
+}
+function boardNearbyAllies(v){
+if(!S||!S.p||v.driver!==S.p||!v.seatCount)return;
+v.passengers=v.passengers||[];
+for(const b of S.bots){
+if(v.passengers.length>=v.seatCount)break;
+if(!b||!b.alive||b.downed||!b.isAlly||b.veh||b.ph!=="land")continue;
+if(Math.hypot(b.x-v.x,b.z-v.z)>9)continue;
+v.passengers.push(b);b.veh=v;b.vehicleRole="passenger";posePassenger(b,v);
+}
 }
 function vehPhysics(v,dt,driverInput){
 if(!v.driver)return;
@@ -1240,6 +1356,40 @@ if((dx*fx+dz*fz)/d>.98&&d<bd){bd=d;best=b}
 return best?Math.atan2(-(best.x-p.x),-(best.z-p.z)):yaw;
 }
 
+function updateVehicleLock(p){
+if(!S||!p||!p.veh||!["heli","jeep"].includes(p.veh.spec.id)){if(S)S.vehicleLock=null;return null;}
+const v=p.veh,[fx,fz]=fwd(v.yaw);
+let best=null,bestScore=Infinity;
+for(const e of [S.p,...S.bots]){
+if(!e||e===p||!e.alive||e.downed||e.ph!=="land"||e.veh)continue;
+if(e.pl&&(e.invis||specMode))continue;
+if(CFG.mode==="teams"&&isSameTeam(e,p))continue;
+const dx=e.x-v.x,dz=e.z-v.z,d=Math.hypot(dx,dz);
+if(d<4||d>190)continue;
+const dot=(dx*fx+dz*fz)/d;
+if(dot<.72)continue;
+const angle=Math.acos(Math.max(-1,Math.min(1,dot)));
+const score=angle*95+d*.012;
+if(score<bestScore){bestScore=score;best=e;}
+}
+S.vehicleLock=best;
+return best;
+}
+function vehicleAimAngle(p,target){
+if(!target||!p.veh)return p.yaw;
+return Math.atan2(-(target.x-p.x),-(target.z-p.z));
+}
+function updateLockMarker(){
+const el=$("#lockMark");
+if(!el||!S||!S.p||!S.p.veh||!["heli","jeep"].includes(S.p.veh.spec.id)||!S.vehicleLock){if(el)el.style.display="none";return;}
+const t=S.vehicleLock;
+const v=new THREE.Vector3(t.x,t.y+2.1,t.z).project(cam);
+if(v.z<0||v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){el.style.display="none";return;}
+el.style.display="block";
+el.style.left=((v.x*.5+.5)*innerWidth)+"px";
+el.style.top=((-v.y*.5+.5)*innerHeight)+"px";
+}
+
 function jump(e){if(!e||e.ph!=="bus")return;e.ph="fall";e.vy=0;if(e.pl)msg("Gliding opens automatically near the ground.")}
 function groundJump(e){if(!e||!e.alive||e.ph!=="land"||e.jcd>0||e.veh||e.downed)return;const gh=getH(e.x,e.z,e.y);if(e.y>gh+.05)return;e.vy=16;e.jcd=.6;}
 function getH(x,z,y){
@@ -1285,14 +1435,17 @@ if(cw.t!==0){
 }
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
-const baseBotRate=CFG.diff==="hard"?.88:(CFG.diff==="normal"?1.12:1.38);
+const baseBotRate=CFG.diff==="hard"?4.1:(CFG.diff==="normal"?4.8:5.6);
 const botRate=baseBotRate;
 e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
 if(S.bul.length>250)S.bul.shift();
-for(let i=0;i<w.pel;i++){const aa=a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);m.position.set(e.x+dx,e.y+1.62,e.z+dz);scene.add(m);
-S.bul.push({x:e.x+dx,z:e.z+dz,y:e.y+1.62,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m})}
+for(let i=0;i<w.pel;i++){
+const aa=a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
+const shotY=(e.veh&&S.vehicleLock)?(S.vehicleLock.y+1.45):(e.y+1.62);
+m.position.set(e.x+dx,shotY,e.z+dz);scene.add(m);
+S.bul.push({x:e.x+dx,z:e.z+dz,y:shotY,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m})}
 }
 function reloadWeapon(e){
 if(!e||e.downed)return;
@@ -1709,6 +1862,7 @@ const prevX=p.x,prevZ=p.z;
 if(p.ph==="bus"){p.x=B.x;p.z=B.z;p.y=80}
 else if(p.veh){
 const v=p.veh;
+if(p.vehicleRole==="driver"){
 let accel=0,steer=0,brake=0;
 if(K.w||K.arrowup)accel=1;
 if(K.s||K.arrowdown)accel=-1;
@@ -1719,8 +1873,16 @@ if(T.my!==0)accel=T.my;
 if(T.mx!==0)steer=-T.mx;
 const climb=((K[" "]||jbTouchId!==null)?1:0)-((K.shift||sbTouchId!==null)?1:0);
 vehPhysics(v,dt,{accel,steer,brake,climb});
+boardNearbyAllies(v);
+}else{
+posePassenger(p,v);
+}
+const lock=updateVehicleLock(p);
 p.yaw=v.yaw;
-if(fire&&!specMode)shoot(p,aimAssist(p));
+if(fire&&!specMode){
+const shotAngle=lock?vehicleAimAngle(p,lock):aimAssist(p);
+shoot(p,shotAngle);
+}
 const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6);
 }else{
 let f=T.my,s=T.mx;
@@ -1750,6 +1912,7 @@ const targetFov=70+(p.sprint?6:0)+(p.veh&&Math.abs(p.veh.speed)>20?-4:0)+(scoped
 if(Math.abs(targetFov-cam.fov)>.05){cam.fov+=(targetFov-cam.fov)*Math.min(1,10*dt);cam.updateProjectionMatrix();}
 }
 
+updateVehiclePassengers();
 updateBombs(dt);
 
 const dconf=DIFF[CFG.diff]||DIFF.normal;
@@ -1757,6 +1920,7 @@ frameCount++;
 for(let bi=0;bi<S.bots.length;bi++){
 const b=S.bots[bi];
 if(!b||!b.alive||b.isRemote||!b.isBot)continue;
+if(b.veh){if(b.vehicleRole==="passenger")continue;else continue;}
 if(b.downed){
   const dx=b.tx-b.x,dz=b.tz-b.z,al=Math.hypot(dx,dz)||1;
   if(al>1){b.x+=dx/al*1.5*dt;b.z+=dz/al*1.5*dt;resolve(b);}
@@ -1772,7 +1936,7 @@ if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fru
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=115*(dconf.sightMul||1)*(CFG.mode==="teams"?1.28:1);
+let tg=null,bd=78*(dconf.sightMul||1)*(CFG.mode==="teams"?.9:1);
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -1814,25 +1978,27 @@ if(b.sprint)b.stam=Math.max(0,b.stam-28*dt);else b.stam=Math.min(100,b.stam+18*d
 if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
 let teamSp=1;
-if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.15;
-const baseBsp=(CFG.diff==="hard"?8.2:CFG.diff==="normal"?7.4:6.6);
-const roleSp=CFG.mode==="teams"?1.28:1;
+if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.05;
+const baseBsp=(CFG.diff==="hard"?5.5:CFG.diff==="normal"?4.9:4.3);
+const roleSp=CFG.mode==="teams"?.82:1;
 const bsp=baseBsp*roleSp*(b.sprint?1.35:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
 if(tg&&!reviveGoal){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
   b.yaw=Math.atan2(-tx,-tz);
   if(!fleeing&&!(ctfBusy&&(b.carrying||td>38))){
-    const ideal=CFG.diff==="hard"?22:30;
+    const ideal=CFG.diff==="hard"?34:40;
     const side=(Math.sin(S.t*2.1+bi*2.7)>=0?1:-1);
     if(td>ideal+7){b.tx=tg.x-tx/td*ideal;b.tz=tg.z-tz/td*ideal;}
     else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
-  if(bd<80&&!fleeing){
-    const baseAim=dconf.aimJitter||.08;
-    const aimScale=CFG.mode==="teams"?baseAim*.48:baseAim;
-    shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>55?1.5:1));
+  if(bd<58&&!fleeing){
+    const baseAim=dconf.aimJitter||.5;
+    const aimScale=CFG.mode==="teams"?baseAim*1.35:baseAim;
+    if(Math.random()<(CFG.diff==="hard"?.42:CFG.diff==="normal"?.32:.24)){
+      shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>35?1.8:1));
+    }
   }
 }
 else b.yaw=Math.atan2(-ax,-az);
@@ -1876,6 +2042,7 @@ const bodyTop=e.y+2.4;
 if(bl.y>=e.y&&bl.y<=bodyTop){
 if(e.mirror>0&&bl.o){bl.vx=-bl.vx; bl.vz=-bl.vz; bl.o=e; bl.dodged=true; continue;}
 let finalDmg=bl.d;
+if(bl.o&&bl.o.isBot&&e.pl)finalDmg*=.52;
 let isCrit=false;
 if(bl.y>=bodyTop-0.3){finalDmg*=2;isCrit=true;}
 dmg(e,finalDmg,bl.o);
@@ -2053,6 +2220,7 @@ e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.
 if(e.downed){if(e.m)e.m.rotation.z=Math.PI/2;}else{if(e.m)e.m.rotation.z=0;}
 }
 if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;if(v.m.userData.rotor)v.m.userData.rotor.rotation.y+=v.driver?.6:.04;}
+updateLockMarker();
 const[fx,fz]=fwd(yaw);
 if(p.veh){
 const v=p.veh;const[vfx,vfz]=fwd(v.yaw);
@@ -2216,7 +2384,7 @@ if(k==="c")spawnMyCar();
 if(k==="v")throwNade(S.p,22);
 if(k==="n")placeC4(S.p);
 if(k==="j")detonateAll(S.p);
-if(k==="g"&&S.p.veh){const v=S.p.veh;exitVehAction(S.p);scene.remove(v.m);S.vehs=S.vehs.filter(x=>x!==v);msg("Vehicle despawned");}
+if(k==="g"&&S.p.veh&&S.p.vehicleRole==="driver"){const v=S.p.veh;exitVehAction(S.p);scene.remove(v.m);disposeObj(v.m);S.vehs=S.vehs.filter(x=>x!==v);msg("Vehicle despawned");}
 if(k==="f")power(S.p);
 if(k==="i")toggleInvis();
 if(k==="t")toggleScope();
