@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 
 <b>Friendly fire is ON.</b> Your bullets and bombs hurt allies the same as enemies.<br><br>
 
-<b>Bots do NOT target their own team.</b> Ally bots hunt enemies, move into firing range, strafe in fights, throw grenades, plant C4 and help revive downed teammates. Bot skill follows the difficulty setting.<br><br>
+<b>Bots do NOT target their own team.</b> Ally bots hunt enemies, move into firing range, strafe in fights and help revive downed teammates. Bots do not carry bombs. Bot skill follows the difficulty setting.<br><br>
 
 <b>Revive system (Teams):</b><br>
 • HP 0 → <b>DOWNED</b> (crawling, can't shoot, 15s timer)<br>
@@ -304,7 +304,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="htp" hidden>
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your vehicle. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
-<p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots use them too. More bombs come from green ball pickups and supply drops.</p>
+<p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
 <p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. While riding in a jeep or helicopter, the target-lock marker follows opponents in front of the vehicle and your shots track the selected target.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
@@ -375,10 +375,11 @@ const WX=[
 {id:"night",n:"Night",mult:1.25,skyMul:.18,fogMul:1.4,sunI:.15,hemiI:.35,rain:0,sprintMul:1.0,aimMul:.9},
 {id:"storm",n:"Storm",mult:1.4,skyMul:.3,fogMul:.5,sunI:.3,hemiI:.5,rain:700,sprintMul:.85,aimMul:.8}
 ];
+// Bot strength restored to the older Leristrike version.
 const DIFF={
-easy:{aimJitter:.52,reactMul:2.2,sightMul:.62,accMul:.42},
-normal:{aimJitter:.72,reactMul:2.8,sightMul:.72,accMul:.32},
-hard:{aimJitter:.88,reactMul:3.4,sightMul:.82,accMul:.24}
+easy:{aimJitter:.12,reactMul:1,sightMul:1,accMul:1},
+normal:{aimJitter:.12,reactMul:1,sightMul:1,accMul:1},
+hard:{aimJitter:.12,reactMul:1,sightMul:1,accMul:1}
 };
 const VEH=[
 {id:"sedan",n:"Sedan",price:0,color:0x3b82f6,maxSpd:26,accel:18,turn:1.8,hp:160},
@@ -691,56 +692,67 @@ return g;
 }
 function buildJeep(spec,color,pc){
 const g=new THREE.Group();
-const olive=new THREE.MeshStandardMaterial({color:0x596b3a,roughness:.82,metalness:.12});
+const olive=new THREE.MeshStandardMaterial({color:0x596b3a,roughness:.9,metalness:.08});
+const oliveDark=new THREE.MeshStandardMaterial({color:0x354329,roughness:.95});
 const dark=new THREE.MeshStandardMaterial({color:0x171b16,roughness:.95});
-const rubber=new THREE.MeshStandardMaterial({color:0x10120f,roughness:1});
-const glass=new THREE.MeshStandardMaterial({color:0x8bb8c5,roughness:.18,metalness:.08,transparent:true,opacity:.58});
-const metal=new THREE.MeshStandardMaterial({color:0x68716b,roughness:.55,metalness:.65});
+const rubber=new THREE.MeshStandardMaterial({color:0x090b09,roughness:1});
+const metal=new THREE.MeshStandardMaterial({color:0x737b70,roughness:.55,metalness:.72});
+const glass=new THREE.MeshStandardMaterial({color:0x8bb8c5,roughness:.18,transparent:true,opacity:.42});
 const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);if(pc)m.castShadow=true;g.add(m);return m;};
-// Raised chassis, squared hood and open rear troop compartment.
-add(new THREE.BoxGeometry(2.35,.48,4.35),dark,0,.72,0);
-add(new THREE.BoxGeometry(2.25,.72,1.45),olive,0,1.12,-1.38);
-add(new THREE.BoxGeometry(2.2,.82,1.45),olive,0,1.03,1.38);
-add(new THREE.BoxGeometry(2.05,.12,1.1),dark,0,1.52,1.38);
-// Open cabin floor and dashboard.
-add(new THREE.BoxGeometry(1.85,.18,1.65),olive,0,1.05,-.05);
-add(new THREE.BoxGeometry(1.8,.22,.22),dark,0,1.62,-.72);
-add(new THREE.BoxGeometry(1.75,.58,.08),glass,0,1.92,-1.03,-.18);
+// Tall, narrow military chassis with a clearly open troop cabin.
+add(new THREE.BoxGeometry(2.12,.42,4.55),dark,0,.78,0);
+add(new THREE.BoxGeometry(2.18,.72,1.38),olive,0,1.22,-1.48); // flat hood
+add(new THREE.BoxGeometry(2.12,.48,.72),oliveDark,0,1.02,1.86); // rear tail panel only
+add(new THREE.BoxGeometry(1.82,.14,2.18),olive,0,1.12,.36); // exposed cabin floor
+add(new THREE.BoxGeometry(1.78,.2,.2),dark,0,1.56,-.68); // dashboard
+// Upright split windshield and exposed side/rear roll cage.
+add(new THREE.BoxGeometry(1.78,.62,.075),glass,0,1.98,-.91,-.14);
+for(const x of [-.91,.91]){
+ add(new THREE.BoxGeometry(.11,1.42,.12),metal,x,2.08,-.92);
+ add(new THREE.BoxGeometry(.11,1.42,.12),metal,x,2.08,.98);
+ add(new THREE.BoxGeometry(.11,1.42,.12),metal,x,2.08,1.78);
+ add(new THREE.BoxGeometry(.12,.13,2.85),metal,x,2.78,.42);
+ add(new THREE.BoxGeometry(.12,.12,1.7),oliveDark,x,1.52,.42);
+}
+add(new THREE.BoxGeometry(1.95,.13,.13),metal,0,2.78,-.92);
+add(new THREE.BoxGeometry(1.95,.13,.13),metal,0,2.78,1.78);
+// Separate front bucket seats and rear troop bench make the open cabin visible.
+for(const x of [-.48,.48]){
+ add(new THREE.BoxGeometry(.62,.18,.58),dark,x,1.48,-.22);
+ add(new THREE.BoxGeometry(.62,.62,.16),oliveDark,x,1.82,.02);
+}
+add(new THREE.BoxGeometry(1.55,.2,.48),dark,0,1.48,1.03);
+add(new THREE.BoxGeometry(1.55,.48,.16),oliveDark,0,1.78,1.22);
+// Flat military grille, slotted vents, heavy bumper and tow hooks.
+add(new THREE.BoxGeometry(1.62,.58,.13),dark,0,1.17,-2.2);
+for(let i=0;i<9;i++)add(new THREE.BoxGeometry(.065,.45,.07),metal,-.66+i*.165,1.17,-2.28);
+add(new THREE.BoxGeometry(2.42,.2,.3),metal,0,.72,-2.34);
 for(const x of [-.88,.88]){
- add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,-1.02);
- add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,.82);
- add(new THREE.BoxGeometry(.1,1.25,.1),metal,x,1.98,1.7);
- add(new THREE.BoxGeometry(.1,.12,2.75),metal,x,2.58,.34);
- add(new THREE.BoxGeometry(.12,.12,2.55),dark,x,1.45,.35);
+ add(new THREE.CylinderGeometry(.22,.22,.16,14),metal,x,1.42,-2.24,0,0,Math.PI/2);
+ add(new THREE.CylinderGeometry(.15,.15,.17,14),new THREE.MeshStandardMaterial({color:0xffe7a3,emissive:0x887744}),x,1.42,-2.34,0,0,Math.PI/2);
+ add(new THREE.BoxGeometry(.16,.34,.22),dark,x,.58,-2.38);
 }
-// Bench seats and roll cage.
-add(new THREE.BoxGeometry(1.55,.2,.48),dark,0,1.48,.85);
-add(new THREE.BoxGeometry(1.55,.48,.16),olive,0,1.78,1.02);
-add(new THREE.BoxGeometry(1.5,.18,.42),dark,0,1.48,-.05);
-for(const x of [-.72,.72])add(new THREE.BoxGeometry(.1,.9,.1),metal,x,2.02,.25);
-// Military grille, bull bar and lamps at the front (-Z).
-add(new THREE.BoxGeometry(1.55,.58,.12),dark,0,1.08,-2.13);
-for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.055,.46,.08),metal,-.66+i*.22,1.08,-2.22);
-add(new THREE.BoxGeometry(2.45,.16,.22),metal,0,.62,-2.24);
-for(const x of [-.82,.82]){
- add(new THREE.CylinderGeometry(.19,.19,.12,12),metal,x,1.3,-2.2,0,0,Math.PI/2);
- add(new THREE.CylinderGeometry(.13,.13,.13,12),new THREE.MeshStandardMaterial({color:0xffe7a3,emissive:0x997744}),x,1.3,-2.28,0,0,Math.PI/2);
-}
-// Wide fenders and chunky off-road wheels.
+// Huge, widely spaced off-road tyres with visible tread blocks and raised fenders.
 const wheels=[];
-for(const [x,z] of [[-1.17,-1.42],[1.17,-1.42],[-1.17,1.42],[1.17,1.42]]){
- add(new THREE.BoxGeometry(.22,.22,1.05),olive,x,1.05,z);
+for(const [x,z] of [[-1.28,-1.48],[1.28,-1.48],[-1.28,1.48],[1.28,1.48]]){
+ add(new THREE.BoxGeometry(.28,.22,1.18),oliveDark,x,1.13,z);
  const wg=new THREE.Group();
- const tire=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.38,14),rubber);tire.rotation.z=Math.PI/2;wg.add(tire);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.4,12),metal);hub.rotation.z=Math.PI/2;wg.add(hub);
- wg.position.set(x, .67,z);g.add(wg);wheels.push(wg);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.48,16),rubber);tire.rotation.z=Math.PI/2;wg.add(tire);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.5,12),metal);hub.rotation.z=Math.PI/2;wg.add(hub);
+ for(let k=0;k<12;k++){
+  const tread=new THREE.Mesh(new THREE.BoxGeometry(.13,.19,.28),dark);
+  const a=k*Math.PI/6;tread.position.set(Math.cos(a)*.69,Math.sin(a)*.69,0);tread.rotation.z=a;wg.add(tread);
+ }
+ wg.position.set(x,.78,z);g.add(wg);wheels.push(wg);
 }
-// Rear-mounted spare wheel and cargo details.
+// Full-size rear-mounted spare tyre and rear cargo rack.
 const spare=new THREE.Group();
-const st=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,14),rubber);st.rotation.z=Math.PI/2;spare.add(st);
-spare.position.set(0,1.72,2.12);spare.rotation.y=Math.PI/2;g.add(spare);
-add(new THREE.BoxGeometry(.65,.32,.42),dark,-.58,1.48,1.45);
-add(new THREE.BoxGeometry(.65,.32,.42),dark,.58,1.48,1.45);
+const st=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,16),rubber);st.rotation.z=Math.PI/2;spare.add(st);
+const sh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.32,12),metal);sh.rotation.z=Math.PI/2;spare.add(sh);
+spare.position.set(0,1.48,2.27);g.add(spare);
+add(new THREE.BoxGeometry(1.55,.12,.38),metal,0,1.05,2.08);
+add(new THREE.BoxGeometry(.52,.34,.42),oliveDark,-.62,1.48,1.55);
+add(new THREE.BoxGeometry(.52,.34,.42),oliveDark,.62,1.48,1.55);
 g.userData={wheels,spec,bodyM:olive};
 return g;
 }
@@ -837,7 +849,7 @@ stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
 mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0,
 team:team||0,isAlly:!!ally,isEnemy:!!enemy,
 downed:false,downTimer:0,maxHp:maxHp,
-carrying:null,respawnT:0,role:0,nades:pl?3:(CFG.diff==="hard"?3:2),c4:pl?2:1,nadeCd:0,
+carrying:null,respawnT:0,role:0,nades:pl?3:0,c4:pl?2:0,nadeCd:0,
 name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):""))
 };
 loadMag(p);
@@ -1291,7 +1303,7 @@ else if(l.t==="coin"){if(!e.pl)return true;earn(5);S.stats.coins=(S.stats.coins|
 else if(l.t==="fruit"){if(!e.pl&&e.fr>=0)return true;e.fr=l.f;if(e.pl)msg("You ate the "+FR[l.f].n+" fruit! Press F to use its power");playPickup(900)}
 else if(l.t==="ammo"){e.reserve.light=(e.reserve.light||0)+30;e.reserve.heavy=(e.reserve.heavy||0)+20;playPickup(600)}
 else if(l.t==="ammoType"){e.reserve[l.at]=(e.reserve[l.at]||0)+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30);if(e.pl)msg("+"+(l.at==="sniper"?6:l.at==="shell"?12:l.at==="special"?20:30)+" "+AMMO_LABELS[l.at]+" ammo");playPickup(600)}
-else if(l.t==="bombs"){e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;if(e.pl)msg("+2 grenades, +1 C4");playPickup(650)}
+else if(l.t==="bombs"){if(!e.pl)return true;e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;msg("+2 grenades, +1 C4");playPickup(650)}
 else if(l.t==="wood"){e.wood+=25}
 scene.remove(l.m);
 return false;
@@ -1365,11 +1377,11 @@ if(!e||e===p||!e.alive||e.downed||e.ph!=="land"||e.veh)continue;
 if(e.pl&&(e.invis||specMode))continue;
 if(CFG.mode==="teams"&&isSameTeam(e,p))continue;
 const dx=e.x-v.x,dz=e.z-v.z,d=Math.hypot(dx,dz);
-if(d<4||d>190)continue;
+if(d<3||d>240)continue;
 const dot=(dx*fx+dz*fz)/d;
-if(dot<.72)continue;
+if(dot<.38)continue;
 const angle=Math.acos(Math.max(-1,Math.min(1,dot)));
-const score=angle*95+d*.012;
+const score=angle*58+d*.006;
 if(score<bestScore){bestScore=score;best=e;}
 }
 S.vehicleLock=best;
@@ -1384,10 +1396,12 @@ const el=$("#lockMark");
 if(!el||!S||!S.p||!S.p.veh||!["heli","jeep"].includes(S.p.veh.spec.id)||!S.vehicleLock){if(el)el.style.display="none";return;}
 const t=S.vehicleLock;
 const v=new THREE.Vector3(t.x,t.y+2.1,t.z).project(cam);
-if(v.z<0||v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){el.style.display="none";return;}
+if(v.z<0||v.z>1){el.style.display="none";return;}
 el.style.display="block";
-el.style.left=((v.x*.5+.5)*innerWidth)+"px";
-el.style.top=((-v.y*.5+.5)*innerHeight)+"px";
+const sx=Math.max(.035,Math.min(.965,v.x*.5+.5));
+const sy=Math.max(.045,Math.min(.955,-v.y*.5+.5));
+el.style.left=(sx*innerWidth)+"px";
+el.style.top=(sy*innerHeight)+"px";
 }
 
 function jump(e){if(!e||e.ph!=="bus")return;e.ph="fall";e.vy=0;if(e.pl)msg("Gliding opens automatically near the ground.")}
@@ -1435,8 +1449,8 @@ if(cw.t!==0){
 }
 const wx=WX.find(w=>w.id===CFG.wx);
 const sprintMul=(e.sprint&&e.pl)?(wx?wx.sprintMul:1):1;
-const baseBotRate=CFG.diff==="hard"?4.1:(CFG.diff==="normal"?4.8:5.6);
-const botRate=baseBotRate;
+// Older version: bots fire at 2.2x the weapon cooldown.
+const botRate=2.2;
 e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
@@ -1508,9 +1522,9 @@ const w={t:[2,3,5,8,9][Math.floor(Math.random()*5)],r:3+(Math.random()<.35?1:0)}
 pickupWeapon(e,w);
 e.sh=Math.min(100,(e.sh||0)+50);e.hp=Math.min(e.maxHp,e.hp+40);
 for(const k of ["light","heavy","shell","sniper","special"])e.reserve[k]=(e.reserve[k]||0)+30;
-e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;
+if(e.pl){e.nades=(e.nades||0)+2;e.c4=(e.c4||0)+1;}
 e.wood+=50;
-if(e.pl){msg("📦 "+RA[w.r][0]+" "+WP[w.t].n+" + shield, health, ammo and bombs!");playPickup(1000);}
+if(e.pl){msg("📦 "+RA[w.r][0]+" "+WP[w.t].n+" + shield, health and ammo!");playPickup(1000);}
 }
 function updateDrops(dt){
 for(const d of S.drops){
@@ -1732,35 +1746,6 @@ function updateBombs(dt){
   }else if(!reviveTarget&&dh){dh.style.opacity=0;}
  }
 }
-function botBombs(b,tg,bd,dt){
- b.nadeCd-=dt;
- if(tg){
-  if(b.nades>0&&b.nadeCd<=0&&bd>16&&bd<44&&Math.random()<.018){
-   b.yaw=Math.atan2(-(tg.x-b.x),-(tg.z-b.z));
-   throwNade(b,Math.min(28,Math.max(12,bd*1.1)));b.nadeCd=Math.max(b.nadeCd,4);
-  }
-  if(b.c4>0&&bd<40&&bd>12&&Math.random()<.01)placeC4(b);
- }
- for(const bomb of S.bombs){
-  if(bomb.type!=="c4"||!bomb.armed||bomb.owner!==b)continue;
-  if(Math.hypot(bomb.x-b.x,bomb.z-b.z)<13)continue;
-  for(const o of [S.p,...S.bots]){
-   if(!o||!o.alive||o.ph!=="land"||!enemyOf(b,o)||(o.pl&&(o.invis||specMode)))continue;
-   if(Math.hypot(o.x-bomb.x,o.z-bomb.z)<14){bomb.fuse=Math.min(bomb.fuse,.2);break;}
-  }
- }
-}
-function botDefuseGoal(b){
- let best=null,bd=38;
- for(const bomb of S.bombs){
-  if(bomb.type!=="c4"||!bomb.armed||bomb.owner===b)continue;
-  if(CFG.mode==="teams"&&bomb.owner.team===b.team)continue;
-  const d=Math.hypot(bomb.x-b.x,bomb.z-b.z);
-  if(d<bd){bd=d;best=bomb;}
- }
- return best;
-}
-
 function newGame(){
 clearAll();
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
@@ -1936,7 +1921,7 @@ if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fru
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=78*(dconf.sightMul||1)*(CFG.mode==="teams"?.9:1);
+let tg=null,bd=55;
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -1947,6 +1932,11 @@ if(CFG.mode==="teams"){
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
 }
 let reviveGoal=null;
+let boardVeh=null;
+if(CFG.mode==="teams"&&b.isAlly&&p.veh&&p.vehicleRole==="driver"&&["jeep","heli"].includes(p.veh.spec.id)){
+ const vv=p.veh;vv.passengers=vv.passengers||[];
+ if(vv.passengers.length<vv.seatCount)boardVeh=vv;
+}
 if(CFG.mode==="teams"&&!CFG.ctf&&b.isAlly){
   let nearestDowned=Infinity;
   for(const o of all){
@@ -1968,6 +1958,16 @@ if(reviveGoal){
   fleeing=!!(b.hp<12&&tg);
   if(fleeing){const dx=b.x-tg.x,dz=b.z-tg.z,dl=Math.hypot(dx,dz)||1;b.tx=b.x+dx/dl*45;b.tz=b.z+dz/dl*45;}
 }
+if(boardVeh&&!reviveGoal){
+ const bdv=Math.hypot(boardVeh.x-b.x,boardVeh.z-b.z);
+ if(bdv<6){
+  boardVeh.passengers=boardVeh.passengers||[];
+  if(boardVeh.passengers.length<boardVeh.seatCount){
+   boardVeh.passengers.push(b);b.veh=boardVeh;b.vehicleRole="passenger";posePassenger(b,boardVeh);
+   continue;
+  }
+ }else{b.tx=boardVeh.x;b.tz=boardVeh.z;}
+}
 let ctfBusy=false;
 if(CFG.ctf&&S.flags&&!reviveGoal){ctfBusy=ctfBotGoal(b);if(b.carrying)fleeing=false;}
 const canSprint=b.ph==="land"&&b.fz<=0;
@@ -1979,11 +1979,10 @@ if(b.stam<=0)b.sprint=false;
 const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;
 let teamSp=1;
 if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.05;
-const baseBsp=(CFG.diff==="hard"?5.5:CFG.diff==="normal"?4.9:4.3);
-const roleSp=CFG.mode==="teams"?.82:1;
-const bsp=baseBsp*roleSp*(b.sprint?1.35:1)*teamSp;
+// Older version movement: 6 units/sec, with the original sprint boost.
+const bsp=6*(b.sprint?1.55:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
-if(tg&&!reviveGoal){
+if(tg&&!reviveGoal&&!boardVeh){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
   b.yaw=Math.atan2(-tx,-tz);
   if(!fleeing&&!(ctfBusy&&(b.carrying||td>38))){
@@ -1993,23 +1992,20 @@ if(tg&&!reviveGoal){
     else if(td<ideal-9){b.tx=b.x-tx/td*12;b.tz=b.z-tz/td*12;}
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
-  if(bd<58&&!fleeing){
-    const baseAim=dconf.aimJitter||.5;
-    const aimScale=CFG.mode==="teams"?baseAim*1.35:baseAim;
-    if(Math.random()<(CFG.diff==="hard"?.42:CFG.diff==="normal"?.32:.24)){
-      shoot(b,b.yaw+rnd(-aimScale,aimScale)*(td>35?1.8:1));
-    }
+  // Older version: bots shoot consistently inside 45 units with modest spread.
+  if(bd<45&&!fleeing){
+    shoot(b,b.yaw+rnd(-.12,.12));
   }
 }
-else b.yaw=Math.atan2(-ax,-az);
+else if(!boardVeh)b.yaw=Math.atan2(-ax,-az);
 if(tg&&!reviveGoal&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
 if(!tg&&!reviveGoal&&!b.carrying){const dr=S.drops.find(d=>d.landed&&!d.taken&&Math.hypot(d.x-b.x,d.z-b.z)<90);if(dr){b.tx=dr.x;b.tz=dr.z;}}
-if(!tg&&!reviveGoal&&!b.carrying){const bm=botDefuseGoal(b);if(bm){b.tx=bm.x;b.tz=bm.z;if(Math.hypot(bm.x-b.x,bm.z-b.z)<2.8){bm.defBot=(bm.defBot||0)+dt;bm.defBy=b;}}}
+
 if(dToP<50){
 const l=S.loot.find(l=>l.t===(b.want||"gun")&&Math.hypot(l.x-b.x,l.z-b.z)<40);
 if(l&&!tg&&!ctfBusy){b.tx=l.x;b.tz=l.z}
 }
-botBombs(b,tg,bd,dt);
+// Bots do not carry, throw, plant, or use bombs.
 pick(b);
 }
 
@@ -2042,7 +2038,6 @@ const bodyTop=e.y+2.4;
 if(bl.y>=e.y&&bl.y<=bodyTop){
 if(e.mirror>0&&bl.o){bl.vx=-bl.vx; bl.vz=-bl.vz; bl.o=e; bl.dodged=true; continue;}
 let finalDmg=bl.d;
-if(bl.o&&bl.o.isBot&&e.pl)finalDmg*=.52;
 let isCrit=false;
 if(bl.y>=bodyTop-0.3){finalDmg*=2;isCrit=true;}
 dmg(e,finalDmg,bl.o);
