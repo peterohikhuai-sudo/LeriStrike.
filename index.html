@@ -525,8 +525,6 @@ function buildWorld(){
 if(ground){scene.remove(ground);ground.geometry.dispose();ground.material.dispose();ground=null;}
 if(sea){scene.remove(sea);sea.geometry.dispose();sea.material.dispose();sea=null;}
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
-if(win&&S.p){S.p.championPose=true;S.p.emoteLabel="CHAMPION";S.p.emoteUntil=Infinity;}
-buildPodiumStage(!!win);
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 buildSky(mp,wx);
 const fogRanges={clear:[R*1.15,mp.fog*1.45],rain:[R*.28,mp.fog*.88],fog:[R*.035,mp.fog*.48],night:[R*.22,mp.fog*.82],storm:[R*.12,mp.fog*.58]};
@@ -2294,6 +2292,8 @@ if(CFG.mode==="teams"&&!CFG.ctf){
   if(enemiesAlive===0)win=true;
   if(alliesAlive===0&&enemiesAlive>0)win=false;
 }
+if(win&&S.p){S.p.championPose=true;S.p.emoteLabel="CHAMPION";S.p.emoteUntil=Infinity;}
+if(win)buildPodiumStage(true);
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 let royBonus=0;
 if(win){royBonus=Math.round((100+CFG.players*10)*wx.mult*mp.mult);earn(royBonus);}
