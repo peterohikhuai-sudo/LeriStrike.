@@ -1462,8 +1462,8 @@ function shoot(e,a){
 if(!e||!S)return;
 const cw=currentWeapon(e);
 const w=WP[cw.t];
-if(e.cd>0||e.ph!=="land"||e.reloading>0||e.downed)return;
-if(e.pl&&specMode)return;
+if(e.cd>0||e.ph==="bus"||e.ph==="fall"||e.reloading>0||e.downed)return;
+if(e.pl&&(specMode||!e.alive))return;
 if(cw.t!==0){
   if(e.ammo<=0){
     if(e.pl){const rh=$("#reloadHint");if(rh)rh.style.opacity=1;setTimeout(()=>{const rh2=$("#reloadHint");if(rh2)rh2.style.opacity=0},800);}
@@ -1903,10 +1903,16 @@ const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
 const wx=WX.find(w=>w.id===CFG.wx);
 const wxm=wx?wx.sprintMul:1;
 const canSprint=p.ph==="land"&&p.fz<=0&&(specMode||!fire);
-if(!sprintHeld||p.stam<=0||!canSprint)p.sprint=false;
-else if(p.stam>25||p.sprint)p.sprint=true;
-if(p.sprint)p.stam=Math.max(0,p.stam-28*dt);else p.stam=Math.min(100,p.stam+18*dt);
-if(p.stam<=0)p.sprint=false;
+if(specMode){
+  // Spectator movement has its own unlimited sprint and ignores combat stamina.
+  p.sprint=!!(sprintHeld&&canSprint);
+  p.stam=100;
+}else{
+  if(!sprintHeld||p.stam<=0||!canSprint)p.sprint=false;
+  else if(p.stam>25||p.sprint)p.sprint=true;
+  if(p.sprint)p.stam=Math.max(0,p.stam-28*dt);else p.stam=Math.min(100,p.stam+18*dt);
+  if(p.stam<=0)p.sprint=false;
+}
 const baseSp=(p.ph==="fall"?(p.gl?14:16):(specMode?6:9));
 let teamSp=1;
 if(CFG.mode==="teams"&&hasPerk("speed"))teamSp=1.15;
@@ -2141,7 +2147,10 @@ ui.style.display='flex';
 const sb=$("#specBtn"), eb=$("#endBtn");
 if(sb)sb.onclick=()=>{
 specMode=true;
+sprintHeld=!!K.shift;
 ui.style.display='none';
+S.p.stam=100;
+S.p.sprint=false;
 S.p.alive=true;
 S.p.ph='land';
 S.p.invis=true;
@@ -2442,11 +2451,24 @@ if(k==="q"){setPiece((S.piece+1)%3);}
 if(k==="b"&&S.p.alive&&!S.p.veh)build(S.p);});
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;});
 let mx=0,my=0;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(document.pointerLockElement){yaw-=e.movementX*.003;pitch=Math.max(-.3,Math.min(.6,pitch+e.movementY*.002))}});
-ren.domElement.addEventListener("mousedown",e=>{if(!run||paused)return;
-if(!document.pointerLockElement&&e.button===0&&ren.domElement.requestPointerLock&&(performance.now()-lastPointerLockExit)>500)try{ren.domElement.requestPointerLock()}catch(_){}
-if(S.p.ph==="bus"){jump(S.p);return}
-if(e.button===2){if(S.p.veh)exitVehAction(S.p);else build(S.p);}
-else if(!specMode&&!S.p.downed)fire=true});
+function beginPlayerFire(){
+if(!run||paused||!S||!S.p||!S.p.alive||S.p.downed||specMode)return;
+if(S.p.ph==="bus"){jump(S.p);return;}
+if(S.p.ph==="fall")return;
+fire=true;
+if(!S.p.veh){
+  const lock=SAVE.groundLock&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed?S.vehicleLock:null;
+  shoot(S.p,lock?vehicleAimAngle(S.p,lock):aimAssist(S.p));
+}
+}
+ren.domElement.addEventListener("pointerdown",e=>{
+if(!run||paused||!S||!S.p)return;
+if(e.button===2){e.preventDefault();if(S.p.veh)exitVehAction(S.p);else build(S.p);return;}
+if(e.button!==0)return;
+if(!document.pointerLockElement&&ren.domElement.requestPointerLock&&(performance.now()-lastPointerLockExit)>500)try{ren.domElement.requestPointerLock()}catch(_){}
+beginPlayerFire();
+});
+addEventListener("pointerup",e=>{if(e.button===0)fire=false;});
 addEventListener("mouseup",()=>fire=false);
 addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("pointerlockchange",()=>{
@@ -2464,7 +2486,8 @@ else if(lT&&t.identifier===lT.id){yaw-=(t.clientX-lT.x)*.006;pitch=Math.max(-.3,
 const te=e=>{for(const t of e.changedTouches){if(jT&&t.identifier===jT.id){jT=null;T.mx=T.my=0}if(lT&&t.identifier===lT.id)lT=null}};
 ren.domElement.addEventListener("touchend",te);ren.domElement.addEventListener("touchcancel",te);
 const fb=$("#fb");let fbTouchId=null;
-fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;if(S&&run&&S.p.ph==="bus")jump(S.p);else if(!specMode&&S&&S.p&&!S.p.downed)fire=true;},{passive:false});
+fb.addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fbTouchId=t.identifier;beginPlayerFire();},{passive:false});
+fb.addEventListener("click",e=>{e.preventDefault();if(S&&run&&S.p&&S.p.ph==="land"&&!S.p.downed&&!specMode){beginPlayerFire();setTimeout(()=>{fire=false;},120);}},{passive:false});
 const releaseFire=e=>{for(const t of e.changedTouches)if(t.identifier===fbTouchId){fire=false;fbTouchId=null;}};
 document.addEventListener("touchend",releaseFire);document.addEventListener("touchcancel",releaseFire);
 const sb=$("#sb");let sbTouchId=null;
