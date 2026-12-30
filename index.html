@@ -1018,7 +1018,7 @@ const parapetMat=new THREE.MeshStandardMaterial({color:0xd0b98d,roughness:.78});
 for(const side of [-1,1]){const ra=new THREE.Mesh(new THREE.BoxGeometry(12,.55,.22),parapetMat);ra.position.set(0,bh+.42,side*6);house.add(ra);const rb=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,12),parapetMat);rb.position.set(side*6,bh+.42,0);house.add(rb);}
 const winMat=new THREE.MeshStandardMaterial({color:0x9de7ff,emissive:0x315f78,roughness:.2,metalness:.12});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.3,.12),winMat);w0.position.set(side*3,yy,6.08);house.add(w0);}
 const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.6});for(const xx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(xx,(bh+1)/2,0);ladder.add(rail);}for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}ladder.position.set(7.05,0,0);house.add(ladder);house.position.set(hx,0,hz);scene.add(house);
-const deck=new THREE.Mesh(new THREE.BoxGeometry(12,.22,12),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(hx,bh,hz);scene.add(deck);S.walls.push({x:hx,z:hz,hx:6,hz:6,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:hx+7.05,z:hz,baseX:hx+7.05,baseZ:hz,roofX:hx,roofZ:hz,roofY:bh});S.obs.push({x:hx,z:hz,r:6.3,m:house,roofY:bh,destructible:false});
+const deck=new THREE.Mesh(new THREE.BoxGeometry(12,.22,12),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(hx,bh,hz);scene.add(deck);S.walls.push({x:hx,z:hz,hx:6,hz:6,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:hx+7.05,z:hz,baseX:hx+7.05,baseZ:hz,roofX:hx,roofZ:hz,roofY:bh});S.obs.push({x:hx,z:hz,r:6.3,m:house,kind:"building",roofY:bh,destructible:false});
 }
 }
 }
@@ -1050,6 +1050,24 @@ if(mp.obs!=="buildings"){
   S.obs.push({x,z,r:Math.max(bw,bd)+.2,m:house,kind:"building",roofY:bh,destructible:false});
   made++;
  }
+}
+// Universal visual refresh: older grid blocks and map-specific houses all get the same modern facade treatment.
+for(const ob of S.obs){
+ if(!ob||!ob.roofY||!ob.m||!ob.m.isGroup)continue;
+ const g=ob.m; if(g.userData&&g.userData.modernized)continue;
+ g.userData=g.userData||{};g.userData.modernized=true;
+ const w=Math.max(4.5,Math.min(6.5,ob.r*.78)),h=ob.roofY;
+ const accent=new THREE.MeshStandardMaterial({color:0x263746,roughness:.58,metalness:.28});
+ const glass=new THREE.MeshStandardMaterial({color:0x78d9f4,emissive:0x17465c,roughness:.18,metalness:.25});
+ const ledge=new THREE.MeshStandardMaterial({color:0xe4b76a,roughness:.55,metalness:.2});
+ // Vertical corner fins and a clean roofline make every building visibly part of the updated set.
+ for(const sx of [-1,1])for(const sz of [-1,1]){const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.22),accent);fin.position.set(sx*w*.9,h/2,sz*w*.9);g.add(fin);}
+ const band=new THREE.Mesh(new THREE.BoxGeometry(w*2.02,.22,w*2.02),ledge);band.position.y=h*.52;g.add(band);
+ for(const side of [-1,1])for(const yy of [h*.28,h*.72]){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.35,.16),glass);win.position.set(side*w*.55,yy,w+.12);g.add(win);
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(1.72,1.52,.10),accent);frame.position.set(side*w*.55,yy,w+.04);g.add(frame);
+ }
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(w*2+.65,.28,w*2+.65),accent);cap.position.y=h+.25;g.add(cap);
 }
 for(let i=0;i<(mp.crates||14);i++){const x=rnd(-R+20,R-20),z=rnd(-R+20,R-20);if(S.roads.some(r=>Math.abs(x-r.x)<r.hx&&Math.abs(z-r.z)<r.hz+8))continue;addBox(x,z,4,4,6,3,0xd9b27c,3,Infinity);}
 const lc={hp:0x3ddc84,ammo:0xffd23f,wood:0xc98a4b,shield:0x38bdf8};
@@ -1151,6 +1169,12 @@ else if(streak===10)showStreak("UNSTOPPABLE!");
 S.stats.kills++;
 }
 
+function awardElimination(victim,killer){
+ if(!killer||!victim||killer===victim||isSameTeam(victim,killer))return;
+ if(killer.pl){awardKill(victim,killer);return;}
+ if(killer.isBot){killer.kills=(killer.kills||0)+1;}
+}
+
 function dmg(e,d,by){
 if(!e||!e.alive)return;
 if(!S||!S.p)return;
@@ -1182,10 +1206,10 @@ if(CFG.mode==="teams"&&!CFG.ctf&&!e.downed&&(e.pl||e.isAlly)){
   }
 }
 const victimTeam=e.pl?'me':(e.isAlly?'ally':(e.isEnemy?'enemy':'neutral'));
-const killerTeam=by?(by.pl?'me':(by.isAlly?'ally':(by.isEnemy?'enemy':'neutral'))):'storm';
+const killerTeam=by?(by.pl?'me':(by.isAlly?'ally':(by.isEnemy?'enemy':'neutral'))):(e.lastDamageCause==='fall'?'fall':'storm');
 const victimName=e.pl?"YOU":(e.isAlly?"ALLY":(e.isEnemy?"ENEMY":(e.name||"Bot")));
-const killerName=by?(by.pl?"YOU":(by.isAlly?"ALLY":(by.isEnemy?"ENEMY":(by.name||"Bot")))):"STORM";
-const weaponUsed=by&&by.w?WP[currentWeapon(by).t].n:"Storm";
+const killerName=by?(by.pl?"YOU":(by.isAlly?"ALLY":(by.isEnemy?"ENEMY":(by.name||"Bot")))):(e.lastDamageCause==="fall"?"FALL":"STORM");
+const weaponUsed=by&&by.w?WP[currentWeapon(by).t].n:(e.lastDamageCause==="fall"?"Fall Damage":"Storm");
 const kCls=killerTeam==='me'?'me':(killerTeam==='ally'?'ally':(killerTeam==='enemy'?'enemy':''));
 const vCls=victimTeam==='me'?'me':(victimTeam==='ally'?'ally':(victimTeam==='enemy'?'enemy':''));
 killFeed(killerName,victimName,weaponUsed,kCls,vCls);
@@ -1195,7 +1219,7 @@ if(CFG.ctf){
   if(e.veh)exitVehInternal(e);
   e.respawnT=5;
   if(e.pl){streak=0;msg("💀 Respawning in 5 seconds...");}
-  if(by&&by.pl&&!isSameTeam(e,by))awardKill(e,by);
+  if(by)awardElimination(e,by);
   return;
 }
 if(e===S.p){
@@ -1208,7 +1232,7 @@ return;
 e.alive=false;
 if(e.m)e.m.visible=false;
 if(e.veh)exitVehInternal(e);
-if(by&&by.pl&&!isSameTeam(e,by))awardKill(e,by);
+if(by)awardElimination(e,by);
 }
 }
 function seatOffset(v,index){
@@ -1495,7 +1519,7 @@ if(!e||e.ph==="bus")return;
 const gh=getH(e.x,e.z,e.y);
 if(e.ph==="fall"){e.gl=e.y<35;e.y-=(e.gl?9:32)*dt;if(e.y<=gh){e.y=gh;e.ph="land";e.gl=false;e.vy=0;if(e.pl)msg("Landed! Find a weapon.")}return}
 if(e.y>gh+.05&&e.fallStartY==null)e.fallStartY=e.y;
-if(e.y>gh+.05||e.vy>0){e.vy-=30*dt;e.y=Math.max(gh,e.y+e.vy*dt);if(e.y<=gh){e.y=gh;e.vy=0;if(e.fallStartY!=null){const drop=e.fallStartY-gh;e.fallStartY=null;if(drop>=4&&e.alive){dmg(e,e.maxHp*.5,null);if(e.pl&&e.alive)msg("⚠️ Hard landing! You lost half your health.");}}}}else{e.fallStartY=null;}
+if(e.y>gh+.05||e.vy>0){e.vy-=30*dt;e.y=Math.max(gh,e.y+e.vy*dt);if(e.y<=gh){e.y=gh;e.vy=0;if(e.fallStartY!=null){const drop=e.fallStartY-gh;e.fallStartY=null;if(drop>=4&&e.alive){e.lastDamageCause="fall";dmg(e,e.maxHp*.5,null);e.lastDamageCause=null;if(e.pl&&e.alive)msg("⚠️ Hard landing! You lost half your health.");}}}}else{e.fallStartY=null;}
 }
 function resolve(e,isVeh){
 if(!e||!S)return;
@@ -1839,12 +1863,24 @@ const botsN=CFG.training?5:CFG.players-1;
 for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name=(CFG.training?"Trainee ":"Bot")+(i+1);bots.push(b)}
 if(CFG.training)CFG.players=6;
 }
+bots.forEach(b=>{if(b&&b.isBot)b.kills=0;});
 S={t:0,bombs:[],drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
 stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0,coins:0,revives:0},
 earned:0,flags:null,baseMs:null,score:[0,0],ladders:[]};
 placeObstacles(mp);
+// Start a portion of hostile bots on rooftops so roof fights happen throughout the match.
+if(S.ladders&&S.ladders.length){
+ const roofCandidates=S.ladders.slice().sort(()=>Math.random()-.5);
+ const rooftopBots=CFG.mode==="teams"?S.bots.filter(b=>b.isEnemy):S.bots;
+ const count=Math.min(Math.max(2,Math.ceil(rooftopBots.length*.32)),roofCandidates.length,rooftopBots.length);
+ for(let i=0;i<count;i++){
+  const b=rooftopBots[i],l=roofCandidates[i];if(!b||!l)continue;
+  b.x=l.roofX+rnd(-2.2,2.2);b.z=l.roofZ+rnd(-2.2,2.2);b.y=l.roofY;b.vy=0;b.ph="land";b.fallStartY=null;
+  b.tx=b.x;b.tz=b.z;b.tt=0;b.m.position.set(b.x,b.y,b.z);
+ }
+}
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
 if(CFG.ctf)setupCTF();
 const tp=$("#teamPill");
@@ -2016,7 +2052,7 @@ if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fru
 if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=55;
+let tg=null,bd=115;
 for(const o of all){
 if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
@@ -2024,7 +2060,7 @@ if(CFG.mode==="teams"){
   if(b.isAlly&&(o.pl||o.isAlly))continue;
   if(b.isEnemy&&o.isEnemy)continue;
 }
-const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
+const d=Math.hypot(o.x-b.x,o.z-b.z);const rooftopPlayerPriority=o.pl&&p.y>2&&d<100;if(rooftopPlayerPriority||d<bd){bd=d;tg=o}
 }
 // Bots actively seek the ladder attached to the target's building and climb both up and down.
 let ladderTravel=false;
@@ -2033,13 +2069,13 @@ if(tg&&Math.abs((tg.y||0)-(b.y||0))>2&&S.ladders&&S.ladders.length){
  for(const ladder of S.ladders){
    const fromBot=Math.hypot(b.x-ladder.x,b.z-ladder.z);
    const toTarget=Math.hypot(tg.x-ladder.roofX,tg.z-ladder.roofZ);
-   const candidate=fromBot+Math.min(45,toTarget*.45);
+   const candidate=fromBot+Math.min(90,toTarget*1.35);
    if(candidate<score){score=candidate;ladderGoal=ladder;}
  }
  if(ladderGoal){
    ladderTravel=true;b.tx=ladderGoal.x;b.tz=ladderGoal.z;
    const ld=Math.hypot(b.x-ladderGoal.x,b.z-ladderGoal.z);
-   if(ld<2.8){
+   if(ld<3.4){
      const up=tg.y>b.y;
      b.roofClimb={toX:up?ladderGoal.roofX:ladderGoal.baseX,toZ:up?ladderGoal.roofZ:ladderGoal.baseZ,toY:up?ladderGoal.roofY:0};
      b.ph="climb";b.tx=b.x;b.tz=b.z;b.vy=0;
@@ -2108,8 +2144,8 @@ if(tg&&!reviveGoal&&!boardVeh&&!ladderTravel){
     else{b.tx=b.x+(-tz/td)*side*16;b.tz=b.z+(tx/td)*side*16;}
   }
   // Older version: bots shoot consistently inside 45 units with modest spread.
-  if(bd<45&&!fleeing){
-    shoot(b,b.yaw+rnd(-.12,.12));
+  if(bd<62&&!fleeing&&Math.abs((tg.y||0)-(b.y||0))<42){
+    shoot(b,b.yaw+rnd(-.075,.075));
   }
 }
 else if(!boardVeh&&!ladderTravel)b.yaw=Math.atan2(-ax,-az);
@@ -2265,12 +2301,11 @@ function buildPodiumStage(win){
  const mat=(c,metal=0,rough=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
  const floor=new THREE.Mesh(new THREE.BoxGeometry(25,.6,13),mat(0x202638,.25,.45));floor.position.set(0,-.45,0);group.add(floor);
  const podiums=[{x:0,h:2.35,c:0xfacc15},{x:-5.2,h:1.55,c:0xb7791f},{x:5.2,h:1.15,c:0x94a3b8}];
- const ranked=[{e:S.p,name:"YOU",kills:S.kills,player:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({e:b,name:b.name||"Bot",kills:b.kills||0}))].sort((a,b)=>b.kills-a.kills);
- if(win){const at=ranked.findIndex(v=>v.player);if(at>0){const v=ranked.splice(at,1)[0];ranked.unshift(v);}}
+ const ranked=[{e:S.p,name:"YOU",kills:S.kills,player:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({e:b,name:b.name||"Bot",kills:b.kills||0}))].sort((a,b)=>b.kills-a.kills || (a.player?-1:b.player?1:String(a.name).localeCompare(String(b.name))));
  for(let i=0;i<3;i++){
   const q=podiums[i],step=new THREE.Mesh(new THREE.BoxGeometry(4.4,q.h,3.7),mat(q.c,.35,.32));step.position.set(q.x,q.h/2,-.3);group.add(step);
   const label=new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,3.25),mat(i===1?0xffe27a:0xe2e8f0,.55,.25));label.position.set(q.x,q.h+.05,-.3);group.add(label);
-  const item=ranked[i]||ranked[0];if(item&&item.e&&item.e.m){const avatar=item.e.m.clone(true);avatar.position.set(q.x,q.h+.1,1.0);avatar.rotation.y=Math.PI;avatar.scale.setScalar(1.15);avatar.userData={armL:avatar.children[2],armR:avatar.children[3],torso:avatar.children[4],head:avatar.children[5]};group.add(avatar);S.podiumChars.push({m:avatar,champ:i===0&&!!win,phase:i*.9,baseY:q.h+.1});}
+  const item=ranked[i]||ranked[0];if(item&&item.e&&item.e.m){const avatar=item.e.m.clone(true);avatar.position.set(q.x,q.h+.1,1.0);avatar.rotation.y=Math.PI;avatar.scale.setScalar(1.15);avatar.userData={armL:avatar.children[2],armR:avatar.children[3],torso:avatar.children[4],head:avatar.children[5]};group.add(avatar);S.podiumChars.push({m:avatar,champ:i===0&&!!item.player,phase:i*.9,baseY:q.h+.1});}
  }
  // Large winner's trophy on the front edge of the centre step.
  const gold=mat(0xffd447,.8,.2),cup=new THREE.Group();
@@ -2289,9 +2324,9 @@ const elapsed=Math.round((performance.now()-S.stats.startTime)/1000);
 const rows=$("#statsRows");
 if(!rows)return;
 const dist=Math.round(S.stats.distance);
-const podium=[{name:"YOU",kills:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",kills:b.kills||0,me:false}))].sort((a,b)=>b.kills-a.kills).slice(0,3);
+const podium=[{name:"YOU",kills:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",kills:b.kills||0,me:false}))].sort((a,b)=>b.kills-a.kills || (a.me?-1:b.me?1:String(a.name).localeCompare(String(b.name)))).slice(0,3);
 rows.innerHTML=`
-<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.25rem;font-weight:1000;color:#fff;margin-top:5px;animation:champPulse .8s ease-in-out infinite alternate">${win?"🏆 YOU ARE THE CHAMPION! 🎉":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
+<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.25rem;font-weight:1000;color:#fff;margin-top:5px;animation:champPulse .8s ease-in-out infinite alternate">${podium[0]&&podium[0].me?"🏆 ELIMINATION LEADER! 🎉":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
 <div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
 ${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.score[1]}</b></div>`:""}
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
