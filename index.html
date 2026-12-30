@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .dmg-num{position:absolute;font:900 1rem system-ui;color:#ff5a5a;text-shadow:0 1px 2px #000;transform:translate(-50%,-50%);animation:dmgRise .7s ease-out forwards}
 @keyframes dmgRise{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-90%)}}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 120px 40px rgba(255,0,0,0);transition:box-shadow .3s}
-#statsScreen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,15,26,.95);z-index:11;padding:1.5rem;overflow:auto}
+#statsScreen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,15,26,.66);backdrop-filter:blur(2px);z-index:11;padding:1.5rem;overflow:auto}
 #statsScreen .statBox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:1.2rem 1.5rem;max-width:420px;width:100%}
 #statsScreen h2{margin:0 0 1rem;font-size:1.8rem;text-align:center;background:linear-gradient(90deg,#ff2d6f,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
 #statsScreen .srow{display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.95rem}
@@ -146,6 +146,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #teamHelpScr>div{max-width:680px;width:100%}
 #teamHelpScr h2{font-size:1.6rem;text-align:center;margin:0 0 .4rem;color:#3ddc84}
 #teamHelpScr .backT{display:block;margin:1rem auto 0;padding:.7rem 1.8rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer}
+@keyframes champPulse{from{transform:scale(1);text-shadow:0 0 4px #ffd447}to{transform:scale(1.06);text-shadow:0 0 18px #ffd447,0 0 28px #f97316}}
 </style>
 </head>
 <body>
@@ -311,7 +312,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
-<p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B (or EMOTE on mobile) for emotes. Bots can climb both up and down and fight across different heights.
+<p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B (or EMOTE on mobile), then choose an emote to play its full character animation. Bots can climb both up and down and fight across different heights.
 Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
@@ -524,6 +525,8 @@ function buildWorld(){
 if(ground){scene.remove(ground);ground.geometry.dispose();ground.material.dispose();ground=null;}
 if(sea){scene.remove(sea);sea.geometry.dispose();sea.material.dispose();sea=null;}
 if(rainMesh){scene.remove(rainMesh);rainMesh.geometry.dispose();rainMesh.material.dispose();rainMesh=null;}
+if(win&&S.p){S.p.championPose=true;S.p.emoteLabel="CHAMPION";S.p.emoteUntil=Infinity;}
+buildPodiumStage(!!win);
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 buildSky(mp,wx);
 const fogRanges={clear:[R*1.15,mp.fog*1.45],rain:[R*.28,mp.fog*.88],fog:[R*.035,mp.fog*.48],night:[R*.22,mp.fog*.82],storm:[R*.12,mp.fog*.58]};
@@ -644,7 +647,7 @@ g.add(q);return q;
 const fl=bx(.24,.24,.38,new THREE.MeshBasicMaterial({color:0xffe27a}),.1,1.66,-1.4,false);
 fl.visible=false;
 g.add(fl);
-g.userData={guns,acc:accM,legL,legR,fl};
+g.userData={guns,acc:accM,legL,legR,armL,armR,torso,head,fl};
 if(!bot)g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
 scene.add(g);return g;
 }
@@ -877,6 +880,7 @@ if(o.material)try{o.material.dispose()}catch(_){}
 }
 function clearAll(){
 if(!S)return;
+if(S.podiumGroup){scene.remove(S.podiumGroup);S.podiumGroup=null;}
 for(const e of [S.p,...S.bots]){if(e.m){scene.remove(e.m);disposeObj(e.m);e.m=null;}}
 S.obs.forEach(o=>{if(o.m){scene.remove(o.m);disposeObj(o.m);}});
 S.walls.forEach(w=>{if(w.m){scene.remove(w.m);disposeObj(w.m);}});
@@ -1020,6 +1024,34 @@ const deck=new THREE.Mesh(new THREE.BoxGeometry(12,.22,12),new THREE.MeshStandar
 }
 }
 }
+}
+// Natural maps also contain a small neighbourhood of climbable houses, so rooftop play is available on every map.
+if(mp.obs!=="buildings"){
+ let made=0,tries=0;
+ while(made<8&&tries<120){tries++;
+  const x=rnd(-R+28,R-28),z=rnd(-R+28,R-28),bw=5,bd=5,bh=rnd(8,12);
+  if(S.roads.some(r=>Math.abs(x-r.x)<r.hx+8&&Math.abs(z-r.z)<r.hz+8))continue;
+  if(S.obs.some(o=>Math.hypot(x-o.x,z-o.z)<(o.r||2)+8))continue;
+  const house=new THREE.Group();
+  const wallMat=bldgMats[made%bldgMats.length];
+  const body=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd*2),wallMat);body.position.y=bh/2;house.add(body);
+  const roofMat=new THREE.MeshStandardMaterial({color:0x555b61,roughness:.88});
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(bw*2+.35,.24,bd*2+.35),roofMat);roof.position.y=bh+.12;house.add(roof);
+  const trim=new THREE.MeshStandardMaterial({color:0x777b80,roughness:.9});
+  for(const side of [-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.55,.22),trim);a.position.set(0,bh+.42,side*bd);house.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,bd*2),trim);b.position.set(side*bw,bh+.42,0);house.add(b);}
+  const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a,roughness:.25});
+  for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,.12),winMat);w.position.set(side*bw*.55,yy,bd+.07);house.add(w);}
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.3,.16),new THREE.MeshStandardMaterial({color:0x493126}));door.position.set(0,1.15,bd+.1);house.add(door);
+  const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.65,roughness:.35});
+  for(const lx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(lx,(bh+1)/2,0);ladder.add(rail);}
+  for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}
+  const ladderX=bw+1.35;ladder.position.set(ladderX,0,0);house.add(ladder);house.position.set(x,0,z);scene.add(house);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.22,bd*2),roofMat);deck.position.set(x,bh,z);scene.add(deck);
+  S.walls.push({x,z,hx:bw,hz:bd,hp:Infinity,m:deck,ty:1,block:false,h:bh});
+  S.ladders.push({x:x+ladderX,z,baseX:x+ladderX,baseZ:z,roofX:x,roofZ:z,roofY:bh});
+  S.obs.push({x,z,r:Math.max(bw,bd)+.2,m:house,kind:"building",roofY:bh,destructible:false});
+  made++;
+ }
 }
 for(let i=0;i<(mp.crates||14);i++){const x=rnd(-R+20,R-20),z=rnd(-R+20,R-20);if(S.roads.some(r=>Math.abs(x-r.x)<r.hx&&Math.abs(z-r.z)<r.hz+8))continue;addBox(x,z,4,4,6,3,0xd9b27c,3,Infinity);}
 const lc={hp:0x3ddc84,ammo:0xffd23f,wood:0xc98a4b,shield:0x38bdf8};
@@ -1470,7 +1502,7 @@ if(e.y>gh+.05||e.vy>0){e.vy-=30*dt;e.y=Math.max(gh,e.y+e.vy*dt);if(e.y<=gh){e.y=
 function resolve(e,isVeh){
 if(!e||!S)return;
 const r=isVeh?1.4:.6;
-for(const o of S.obs){if(o.roofY&&e.y>o.roofY-.25)continue;const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),mn=r+o.r;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
+for(const o of S.obs){if(o.roofY&&e.y>o.roofY-.25)continue;const nearLadder=o.kind==="building"&&S.ladders&&S.ladders.some(l=>Math.hypot(e.x-l.x,e.z-l.z)<2.25);if(nearLadder)continue;const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),mn=r+o.r;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
 for(const w of S.walls){if(!w.block||e.y>w.h-.5)continue;const cx=Math.max(w.x-w.hx,Math.min(e.x,w.x+w.hx)),cz=Math.max(w.z-w.hz,Math.min(e.z,w.z+w.hz)),dx=e.x-cx,dz=e.z-cz,d=Math.hypot(dx,dz);
 if(d<r){if(d===0){e.z-=r;continue}e.x+=dx/d*(r-d);e.z+=dz/d*(r-d)}}
 if(S.vehs)for(const v of S.vehs){if(v===e||v.driver===e)continue;const dx=e.x-v.x,dz=e.z-v.z,d=Math.hypot(dx,dz),mn=r+1.6;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
@@ -2206,6 +2238,32 @@ if(eb)eb.onclick=()=>{
 };
 }
 
+function buildPodiumStage(win){
+ if(!S||!scene)return;
+ if(S.podiumGroup)scene.remove(S.podiumGroup);
+ const group=new THREE.Group();S.podiumGroup=group;S.podiumChars=[];S.podiumConfetti=[];
+ const mat=(c,metal=0,rough=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(25,.6,13),mat(0x202638,.25,.45));floor.position.set(0,-.45,0);group.add(floor);
+ const podiums=[{x:0,h:2.35,c:0xfacc15},{x:-5.2,h:1.55,c:0xb7791f},{x:5.2,h:1.15,c:0x94a3b8}];
+ const ranked=[{e:S.p,name:"YOU",kills:S.kills,player:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({e:b,name:b.name||"Bot",kills:b.kills||0}))].sort((a,b)=>b.kills-a.kills);
+ if(win){const at=ranked.findIndex(v=>v.player);if(at>0){const v=ranked.splice(at,1)[0];ranked.unshift(v);}}
+ for(let i=0;i<3;i++){
+  const q=podiums[i],step=new THREE.Mesh(new THREE.BoxGeometry(4.4,q.h,3.7),mat(q.c,.35,.32));step.position.set(q.x,q.h/2,-.3);group.add(step);
+  const label=new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,3.25),mat(i===1?0xffe27a:0xe2e8f0,.55,.25));label.position.set(q.x,q.h+.05,-.3);group.add(label);
+  const item=ranked[i]||ranked[0];if(item&&item.e&&item.e.m){const avatar=item.e.m.clone(true);avatar.position.set(q.x,q.h+.1,1.0);avatar.rotation.y=Math.PI;avatar.scale.setScalar(1.15);avatar.userData={armL:avatar.children[2],armR:avatar.children[3],torso:avatar.children[4],head:avatar.children[5]};group.add(avatar);S.podiumChars.push({m:avatar,champ:i===0&&!!win,phase:i*.9,baseY:q.h+.1});}
+ }
+ // Large winner's trophy on the front edge of the centre step.
+ const gold=mat(0xffd447,.8,.2),cup=new THREE.Group();
+ const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.55,.38,.7,16),gold);bowl.position.y=3.45;cup.add(bowl);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.55,12),gold);stem.position.y=2.98;cup.add(stem);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.2,12),gold);base.position.y=2.62;cup.add(base);
+ for(const side of [-1,1]){const h=new THREE.Mesh(new THREE.TorusGeometry(.42,.09,8,16,Math.PI),gold);h.position.set(side*.48,3.48,0);h.rotation.z=side*Math.PI/2;cup.add(h);}
+ cup.position.set(0,0,2.65);group.add(cup);
+ const confCols=[0xffd447,0x38bdf8,0xfb7185,0x4ade80,0xc084fc];
+ for(let i=0;i<90;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,.06),mat(confCols[i%confCols.length],.1,.35));m.position.set((Math.random()-.5)*22,2+Math.random()*12,(Math.random()-.5)*8);group.add(m);S.podiumConfetti.push({m,phase:Math.random()*6.28,speed:1+Math.random()*2});}
+ group.position.set(0,0,0);scene.add(group);S.podiumScene=true;
+}
+
 function showStats(win,pl){
 const elapsed=Math.round((performance.now()-S.stats.startTime)/1000);
 const rows=$("#statsRows");
@@ -2213,7 +2271,7 @@ if(!rows)return;
 const dist=Math.round(S.stats.distance);
 const podium=[{name:"YOU",kills:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",kills:b.kills||0,me:false}))].sort((a,b)=>b.kills-a.kills).slice(0,3);
 rows.innerHTML=`
-<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.15rem;font-weight:1000;color:#fff;margin-top:5px">${win?"🎉 CHAMPION CELEBRATION!":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
+<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.25rem;font-weight:1000;color:#fff;margin-top:5px;animation:champPulse .8s ease-in-out infinite alternate">${win?"🏆 YOU ARE THE CHAMPION! 🎉":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
 <div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
 ${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.score[1]}</b></div>`:""}
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
@@ -2295,6 +2353,17 @@ const d=Math.hypot(dx,dz);e.lx=e.x;e.lz=e.z;e.wk=(e.wk||0)+d*2.4;
 const am=e.ph==="land"?Math.min(1,d*9):0;
 const legMul=(e.sprint?1.7:1);
 u.legL.rotation.x=Math.sin(e.wk)*.8*am*legMul;u.legR.rotation.x=-Math.sin(e.wk)*.8*am*legMul;
+// Restore the idle pose every frame, then apply a real arm/body animation while an emote is active.
+const emoteActive=!!(e.emoteUntil&&S.t<e.emoteUntil),emote=(e.emoteLabel||"").toUpperCase(),champ=!!e.championPose;
+u.armL.rotation.set(1.45,-.3,0);u.armR.rotation.set(1.45,.3,0);u.torso.rotation.set(0,0,0);u.head.rotation.set(0,0,0);
+let emoteBounce=0;
+if(champ||emoteActive){const et=S.t*9;
+ if(champ||emote.includes("CELEBRATE")){u.armL.rotation.x=3.05+Math.sin(et)*.12;u.armR.rotation.x=3.05-Math.sin(et)*.12;u.armL.rotation.z=-.28;u.armR.rotation.z=.28;emoteBounce=.10+Math.abs(Math.sin(et))*.13;}
+ else if(emote.includes("WAVE")){u.armR.rotation.x=2.9+Math.sin(et*1.6)*.18;u.armR.rotation.z=-.45+Math.sin(et)*.3;u.armL.rotation.x=1.45;}
+ else if(emote.includes("DANCE")){u.armL.rotation.x=2.35+Math.sin(et)*.65;u.armR.rotation.x=2.35-Math.sin(et)*.65;u.armL.rotation.z=-.35;u.armR.rotation.z=.35;u.torso.rotation.z=Math.sin(et)*.16;u.legL.rotation.x+=Math.sin(et)*.35;u.legR.rotation.x-=Math.sin(et)*.35;emoteBounce=Math.abs(Math.sin(et*1.2))*.12;}
+ else if(emote.includes("COOL")){u.armR.rotation.x=2.8;u.armR.rotation.z=-.58;u.head.rotation.z=-.12;u.head.rotation.y=Math.sin(et*.35)*.12;}
+ e.m.position.y=e.y+emoteBounce;
+}else{e.m.position.y=e.y;}
 const cw=currentWeapon(e);
 const shapeIdx=WP[cw.t].shape;
 u.guns.forEach((q,i)=>q.visible=i===shapeIdx);
@@ -2303,9 +2372,12 @@ e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.
 if(e.downed){if(e.m)e.m.rotation.z=Math.PI/2;}else{if(e.m)e.m.rotation.z=0;}
 }
 if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;if(v.m.userData.rotor)v.m.userData.rotor.rotation.y+=v.driver?.6:.04;}
+if(S.podiumScene){const t=performance.now()*.001;for(const c of S.podiumChars||[]){const u=c.m.userData;u.armL.rotation.set(3.05+Math.sin(t*8+c.phase)*.12,-.3,-.25);u.armR.rotation.set(3.05-Math.sin(t*8+c.phase)*.12,.3,.25);u.torso.rotation.z=Math.sin(t*6+c.phase)*.045;c.m.position.y=c.baseY+(Math.abs(Math.sin(t*7+c.phase))*.08); }for(const q of S.podiumConfetti||[]){q.m.position.y=1+((t*q.speed+q.phase*2)%11);q.m.position.x+=Math.sin(t*1.7+q.phase)*.002;q.m.rotation.x+=.025*q.speed;q.m.rotation.z+=.018*q.speed;}}
 updateLockMarker();
 const[fx,fz]=fwd(yaw);
-if(p.veh){
+if(S.podiumScene){
+ cam.position.set(0,10,25);cam.lookAt(0,3.2,0);
+}else if(p.veh){
 const v=p.veh;const[vfx,vfz]=fwd(v.yaw);
 const backDist=(v.spec.id==="heli"?16:12)+Math.abs(v.speed)*.3;
 cam.position.set(v.x-vfx*backDist,v.y+6+Math.max(0,pitch*5),v.z-vfz*backDist);
@@ -2453,7 +2525,7 @@ sg.appendChild(card);
 }
 
 function toggleEmotes(){const panel=$("#emotePanel");if(panel)panel.style.display=panel.style.display==="none"?"block":"none";}
-function playEmote(label){const panel=$("#emotePanel");if(panel)panel.style.display="none";if(!S||!S.p||!S.p.alive||S.p.downed)return;S.p.emoteUntil=S.t+1.8;S.p.emoteLabel=label;msg(label);if(S.p.m){S.p.m.userData=S.p.m.userData||{};S.p.m.userData.emoteUntil=S.t+1.8;}}
+function playEmote(label){const panel=$("#emotePanel");if(panel)panel.style.display="none";if(!S||!S.p||!S.p.alive||S.p.downed)return;S.p.emoteUntil=S.t+3.2;S.p.emoteLabel=label;S.p.championPose=false;msg(label);if(S.p.m){S.p.m.userData=S.p.m.userData||{};S.p.m.userData.emoteUntil=S.t+3.2;}}
 const emoteBtn=$("#emoteB");if(emoteBtn)emoteBtn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleEmotes();});
 document.querySelectorAll(".emotePick").forEach(btn=>btn.addEventListener("click",()=>playEmote(btn.dataset.emote||"🙌 CELEBRATE")));
 function useNearbyLadder(e){
