@@ -161,6 +161,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="modeCard solo" id="modeSolo"><div class="icon">👤</div><b>SOLO (FFA)</b><small>Free-for-all battle royale. Every bot is an enemy. Last one standing wins.</small></div>
 <div class="modeCard team" id="modeTeam"><div class="icon">👥</div><b>TEAMS</b><small>You + allies vs equal enemies. Revive teammates. Team colors.</small></div>
 <div class="modeCard ctf" id="modeCtf"><div class="icon">🚩</div><b>CAPTURE THE FLAG</b><small>Steal the enemy flag and bring it to your base. AI teammates. Respawns. First to 3.</small></div>
+<div class="modeCard" id="modeTraining"><div class="icon">🎯</div><b>TRAINING GROUND</b><small>Practise against a small bot squad. No shrinking storm. Test weapons, fruits, vehicles and movement.</small></div>
 </div>
 </div>
 
@@ -305,7 +306,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
-<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
+<p class="keys">House rooftops: approach a visible ladder and press E to climb up or down. Bots can use the rooftop routes too.
+Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
@@ -465,7 +467,7 @@ const bl=new THREE.Mesh(new THREE.BoxGeometry(6.2,1,10),new THREE.MeshStandardMa
 bl.position.y=3;busM.add(bd,bl);busM.rotation.y=Math.PI/2;scene.add(busM);
 }
 let S=null,run=false,paused=false,last=0,yaw=0,pitch=.15,fire=false,sprintHeld=false,lastDodgeMsg=0;const K={},T={mx:0,my:0};
-let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3,multiplayer:false,ctf:false};
+let CFG={players:10,map:"grass",wx:"clear",diff:"normal",mode:"solo",teamSize:3,multiplayer:false,ctf:false,training:false};
 let ground=null,sea=null,rainMesh=null;
 let specMode=false;
 let lastPointerLockExit=0;
@@ -982,10 +984,15 @@ g.add(t);
 S.obs.push({x,z,r:.9,m:g,destructible:false});
 }else{
 const bhr=mp.bh||[8,26];
-const bh=rnd(bhr[0],bhr[1]),bw=rnd(4,7),bd2=rnd(4,7);
-const b=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd2*2),bldgMats[i%4]);
-b.position.y=bh/2;g.add(b);
-S.obs.push({x,z,r:Math.max(bw,bd2),m:g,destructible:false});
+const bh=rnd(Math.max(7,bhr[0]),Math.max(10,bhr[1])),bw=rnd(4.5,6.5),bd2=rnd(4.5,6.5);
+const house=new THREE.Group(),wallMat=bldgMats[i%4];
+const body=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd2*2),wallMat);body.position.y=bh/2;house.add(body);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(bw,bd2)*1.48,2.8,4),new THREE.MeshStandardMaterial({color:0x713f32,roughness:.9}));roof.rotation.y=Math.PI/4;roof.position.y=bh+1.4;house.add(roof);
+const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a,roughness:.25});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.25,.12),winMat);w0.position.set(side*bw*.55,yy,bd2+.07);house.add(w0);}
+const door=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.4,.15),new THREE.MeshStandardMaterial({color:0x493126}));door.position.set(0,1.2,bd2+.1);house.add(door);
+const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.65,roughness:.35});for(const lx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(lx,(bh+1)/2,0);ladder.add(rail);}for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}const ladderX=bw+1.05;ladder.position.set(ladderX,0,0);house.add(ladder);g.add(house);
+const deck=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.22,bd2*2),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(x,bh,z);scene.add(deck);S.walls.push({x,z,hx:bw,hz:bd2,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:x+ladderX,z,baseX:x+ladderX,baseZ:z,roofX:x,roofZ:z,roofY:bh});
+S.obs.push({x,z,r:Math.max(bw,bd2)+.2,m:g,kind:'building',roofY:bh,destructible:false});
 }
 g.position.set(x,0,z);scene.add(g);
 }
@@ -994,9 +1001,12 @@ for(let gx=-R+40;gx<R-30;gx+=60){
 for(let gz=-R+40;gz<R-30;gz+=60){
 if(Math.random()<.7){
 if(S.roads.some(r=>Math.abs(gx-r.x)<r.hx+8&&Math.abs(gz-r.z)<r.hz+8))continue;
-const bh=mp.bh?rnd(mp.bh[0],mp.bh[1]):rnd(14,32),b=new THREE.Mesh(new THREE.BoxGeometry(12,bh,12),bldgMats[Math.floor(rnd(0,4))]);
-b.position.set(gx+rnd(-6,6),bh/2,gz+rnd(-6,6));scene.add(b);
-S.obs.push({x:b.position.x,z:b.position.z,r:6,m:b,destructible:false});
+const bh=mp.bh?rnd(Math.max(7,mp.bh[0]),Math.max(10,mp.bh[1])):rnd(9,16),hx=gx+rnd(-6,6),hz=gz+rnd(-6,6),hm=bldgMats[Math.floor(rnd(0,4))];
+const house=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(12,bh,12),hm);body.position.y=bh/2;house.add(body);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(9,2.8,4),new THREE.MeshStandardMaterial({color:0x713f32,roughness:.9}));roof.rotation.y=Math.PI/4;roof.position.y=bh+1.4;house.add(roof);
+const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.3,.12),winMat);w0.position.set(side*3,yy,6.08);house.add(w0);}
+const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.6});for(const xx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(xx,(bh+1)/2,0);ladder.add(rail);}for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}ladder.position.set(7.05,0,0);house.add(ladder);house.position.set(hx,0,hz);scene.add(house);
+const deck=new THREE.Mesh(new THREE.BoxGeometry(12,.22,12),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(hx,bh,hz);scene.add(deck);S.walls.push({x:hx,z:hz,hx:6,hz:6,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:hx+7.05,z:hz,baseX:hx+7.05,baseZ:hz,roofX:hx,roofZ:hz,roofY:bh});S.obs.push({x:hx,z:hz,r:6.3,m:house,roofY:bh,destructible:false});
 }
 }
 }
@@ -1434,7 +1444,7 @@ if(!S||!S.walls)return 0;
 let h=0;
 for(const w of S.walls){
 if(w.ty===0||w.ty===3||Math.abs(x-w.x)>w.hx||Math.abs(z-w.z)>w.hz)continue;
-let t=4;
+let t=w.h||4;
 if(w.ty===2){const along=((x-w.x)*w.sx+(z-w.z)*w.sz)/2.5;t=4*Math.max(0,Math.min(1,along));}
 if(t<=y+1.1&&t>h)h=t;
 }
@@ -1450,7 +1460,7 @@ else{e.y=gh;e.vy=0;}
 function resolve(e,isVeh){
 if(!e||!S)return;
 const r=isVeh?1.4:.6;
-for(const o of S.obs){const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),mn=r+o.r;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
+for(const o of S.obs){if(o.roofY&&e.y>o.roofY-.25)continue;const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),mn=r+o.r;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
 for(const w of S.walls){if(!w.block||e.y>w.h-.5)continue;const cx=Math.max(w.x-w.hx,Math.min(e.x,w.x+w.hx)),cz=Math.max(w.z-w.hz,Math.min(e.z,w.z+w.hz)),dx=e.x-cx,dz=e.z-cz,d=Math.hypot(dx,dz);
 if(d<r){if(d===0){e.z-=r;continue}e.x+=dx/d*(r-d);e.z+=dz/d*(r-d)}}
 if(S.vehs)for(const v of S.vehs){if(v===e||v.driver===e)continue;const dx=e.x-v.x,dz=e.z-v.z,d=Math.hypot(dx,dz),mn=r+1.6;if(d<mn&&d>0){e.x+=dx/d*(mn-d);e.z+=dz/d*(mn-d)}}
@@ -1785,14 +1795,15 @@ for(let i=0;i<alliesNeeded;i++){const b=mk(false,true,false,TEAM_ALLY);b.name="A
 for(let i=0;i<enemiesNeeded;i++){const b=mk(false,true,false,TEAM_ENEMY);b.name="Enemy"+(i+1);b.role=i%2;bots.push(b)}
 CFG.players=CFG.teamSize*2;
 }else{
-const botsN=CFG.players-1;
-for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name="Bot"+(i+1);bots.push(b)}
+const botsN=CFG.training?5:CFG.players-1;
+for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name=(CFG.training?"Trainee ":"Bot")+(i+1);bots.push(b)}
+if(CFG.training)CFG.players=6;
 }
 S={t:0,bombs:[],drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
 stats:{damage:0,kills:0,longestKill:0,startTime:performance.now(),distance:0,coins:0,revives:0},
-earned:0,flags:null,baseMs:null,score:[0,0]};
+earned:0,flags:null,baseMs:null,score:[0,0],ladders:[]};
 placeObstacles(mp);
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
 if(CFG.ctf)setupCTF();
@@ -1805,7 +1816,7 @@ if(tp){tp.style.display='inline-block';tp.textContent="👥 "+CFG.teamSize+"v"+C
 msg("TEAMS: "+CFG.teamSize+"v"+CFG.teamSize+" — ally tags cyan, enemy tags red. Revive downed allies!");
 }else{
 if(tp)tp.style.display='none';
-msg("Press SPACE (or FIRE) to jump from the bus!");
+msg(CFG.training?"🎯 TRAINING GROUND — practise with 5 training bots. Storm disabled. Use E at house ladders to reach rooftops.":"Press SPACE (or FIRE) to jump from the bus!");
 }
 }
 
@@ -1816,8 +1827,8 @@ updateRain(dt);
 if(CFG.wx==="storm"){flashT-=dt;if(flashT<=0){flashT=rnd(2,6);sun.intensity=1.5;setTimeout(()=>{sun.intensity=WX.find(w=>w.id==="storm").sunI},80);}}
 if(!document.pointerLockElement&&!jT&&!lT&&mx){const nx=(mx-innerWidth/2)/(innerWidth/2),ny=(my-innerHeight/2)/(innerHeight/2);if(Math.abs(nx)>.2)yaw-=nx*2.4*dt;if(Math.abs(ny)>.3)pitch=Math.max(-.3,Math.min(.6,pitch+ny*.8*dt))}
 B.x+=30*dt;busM.position.set(B.x,80,B.z);busM.visible=B.x<R+110;if(p.ph==="bus"&&B.x>R+50)jump(p);
-if(!CFG.ctf&&S.t>=st.next){st.tr=Math.max(25,st.r*.62);st.next+=40;msg("The storm is shrinking!")}
-st.r+=Math.sign(st.tr-st.r)*Math.min(Math.abs(st.tr-st.r),4*dt);
+if(!CFG.ctf&&!CFG.training&&S.t>=st.next){st.tr=Math.max(25,st.r*.62);st.next+=40;msg("The storm is shrinking!")}
+if(!CFG.training)st.r+=Math.sign(st.tr-st.r)*Math.min(Math.abs(st.tr-st.r),4*dt);else st.r=R*1.3;
 stormM.scale.set(st.r,1,st.r);
 if(S.t>=S.nextDrop){S.nextDrop+=rnd(40,60);spawnDrop();}
 updateDrops(dt);
@@ -1965,6 +1976,12 @@ if(CFG.mode==="teams"){
   if(b.isEnemy&&o.isEnemy)continue;
 }
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
+}
+// Bots use the same ladder routes when their opponent is fighting from a rooftop.
+if(tg&&tg.y>b.y+2&&S.ladders&&S.ladders.length){
+ let ladderGoal=null,ld=Infinity;
+ for(const ladder of S.ladders){const d=Math.hypot(b.x-ladder.x,b.z-ladder.z);if(d<ld){ld=d;ladderGoal=ladder;}}
+ if(ladderGoal){b.tx=ladderGoal.x;b.tz=ladderGoal.z;if(ld<3.2){b.x=ladderGoal.roofX;b.z=ladderGoal.roofZ;b.y=ladderGoal.roofY;b.vy=0;b.ph="land";}}
 }
 let reviveGoal=null;
 let boardVeh=null;
@@ -2183,7 +2200,9 @@ const elapsed=Math.round((performance.now()-S.stats.startTime)/1000);
 const rows=$("#statsRows");
 if(!rows)return;
 const dist=Math.round(S.stats.distance);
+const podium=[{name:"YOU",kills:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",kills:b.kills||0,me:false}))].sort((a,b)=>b.kills-a.kills).slice(0,3);
 rows.innerHTML=`
+<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
 <div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
 ${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.score[1]}</b></div>`:""}
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
@@ -2422,6 +2441,15 @@ sg.appendChild(card);
 });
 }
 
+function useNearbyLadder(e){
+if(!S||!e||e.veh||e.downed||!S.ladders||!S.ladders.length)return false;
+let best=null,bd=3.2;
+for(const l of S.ladders){const d=Math.hypot(e.x-l.x,e.z-l.z);if(d<bd){bd=d;best=l;}}
+if(!best)return false;
+if(e.y<best.roofY-1){e.x=best.roofX;e.z=best.roofZ;e.y=best.roofY;e.vy=0;e.ph="land";if(e.pl)msg("Climbed onto the rooftop — you can fight from up here!");}
+else{e.x=best.baseX;e.z=best.baseZ;e.y=0;e.vy=0;e.ph="land";if(e.pl)msg("Climbed back down.");}
+return true;
+}
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();K[k]=true;if(k==="shift")sprintHeld=true;if(!S||!run)return;
 if(k==="p"){togglePause();return;}
 if(paused){if(k==="escape")togglePause();return;}
@@ -2429,7 +2457,8 @@ if(k===" "){if(S.p.ph==="bus")jump(S.p);else if(!S.p.veh&&!S.p.downed)groundJump
 if(k==="e"){
 if(S.p.veh){exitVehAction(S.p);}
 else if(!S.p.downed){
-  if(reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint"),rb=$("#reviveB");if(dh)dh.style.opacity=0;if(rb)rb.style.display="none";}
+  if(useNearbyLadder(S.p)){}
+  else if(reviveTarget&&reviveTarget.downed){reviveEntity(reviveTarget,S.p);reviveTarget=null;const dh=$("#downedHint"),rb=$("#reviveB");if(dh)dh.style.opacity=0;if(rb)rb.style.display="none";}
   else if(!nearBomb(S.p,3.2)){enterVeh(S.p);}
 }
 }
@@ -2501,7 +2530,7 @@ document.addEventListener("touchend",releaseJump);document.addEventListener("tou
 $("#bb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive&&!S.p.veh)build(S.p)},{passive:false});
 $("#tp").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)setPiece((S.piece+1)%3)},{passive:false});
 $("#pw").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)power(S.p)},{passive:false});
-$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed){if(nearBomb(S.p,3.2))K.e=true;else enterVeh(S.p);}}},{passive:false});
+$("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed){if(useNearbyLadder(S.p)){}else if(nearBomb(S.p,3.2))K.e=true;else enterVeh(S.p);}}},{passive:false});
 $("#eb").addEventListener("touchend",()=>{K.e=false});
 $("#eb").addEventListener("touchcancel",()=>{K.e=false});
 $("#nadeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)throwNade(S.p,22)},{passive:false});
@@ -2531,7 +2560,7 @@ FR.forEach((f,i)=>{const own=SAVE.fruits.includes(i),eq=SAVE.eq===i;o+=`<div cla
 o+='</div><h3>Starter Weapons</h3><div class="sg">';
 START.forEach((s,i)=>{const own=SAVE.starters.includes(i),eq=SAVE.starter===i;const rar=RA[s.r][0],col=hx6(RA[s.r][1]);
 o+=`<div class="sc"><b style="color:${col}">${s.n}</b><small>${rar} ${WP[s.t].n}</small><button data-t="s" data-i="${i}" ${d(eq||(!own&&SAVE.coins<s.p))}>${eq?"Equipped":own?"Equip":"Buy 🪙"+s.p}</button></div>`;});
-o+='</div><h3>Outfits</h3><div class="sg">';
+o+='</div><h3>👕 Character Locker · Outfits</h3><div class="sg">';
 OUT.forEach((f,i)=>{const own=SAVE.outs.includes(i),eq=SAVE.out===i;o+=`<div class="sc"><b style="color:hsl(${f.h} 70% 60%)">${f.n}</b><button data-t="o" data-i="${i}" ${d(eq||(!own&&SAVE.coins<f.p))}>${eq?"Wearing":own?"Wear":"Buy 🪙"+f.p}</button></div>`});
 const sec=(title,list,own,cur,t,isCol)=>{
 o+='</div><h3>'+title+'</h3><div class="sg">';
@@ -2645,6 +2674,7 @@ setText("#allyN",String(CFG.teamSize-1));
 setText("#allyN2",String(CFG.teamSize-1));
 setText("#enemyN",String(CFG.teamSize));
 if(CFG.mode==="teams")renderTsPerks();
+if(CFG.training){setText("#sub","TRAINING GROUND · Practise freely. The storm is disabled.");}
 }
 function renderTsPerks(){
   const el=$("#tsPerks");if(!el)return;
@@ -2698,9 +2728,11 @@ const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
 },80);
 
 function chooseGameMode(mode){
+  CFG.training=(mode==="training");
   CFG.ctf=(mode==="ctf");
-  CFG.mode=(mode==="solo")?"solo":"teams";
+  CFG.mode=(mode==="solo"||mode==="training")?"solo":"teams";
   CFG.multiplayer=(CFG.mode==="teams");
+  if(CFG.training){CFG.players=6;CFG.map="city";CFG.wx="clear";}
   if(CFG.mode==="teams"){
     CFG.teamSize=Math.max(2,CFG.teamSize||3);
     CFG.players=CFG.teamSize*2;
@@ -2719,6 +2751,7 @@ function chooseGameMode(mode){
 document.getElementById("modeSolo").onclick=()=>chooseGameMode("solo");
 document.getElementById("modeTeam").onclick=()=>chooseGameMode("teams");
 document.getElementById("modeCtf").onclick=()=>chooseGameMode("ctf");
+document.getElementById("modeTraining").onclick=()=>chooseGameMode("training");
 
 document.getElementById("tsShop").onclick=()=>{
   const shp=document.getElementById("teamShopScr");if(shp)shp.style.display="flex";
