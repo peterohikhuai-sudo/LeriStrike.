@@ -312,7 +312,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
-<p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B (or EMOTE on mobile), then choose an emote to play its full character animation. Bots can climb both up and down and fight across different heights.
+<p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B to open emotes, then press 1 Wave, 2 Dance, 3 Celebrate, or 4 Cool. Bots actively seek ladders, visibly climb to your roof, follow you between levels, and attack from roofs or the ground.
 Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
@@ -994,11 +994,11 @@ const bhr=mp.bh||[8,26];
 const bh=rnd(Math.max(7,bhr[0]),Math.max(10,bhr[1])),bw=rnd(4.5,6.5),bd2=rnd(4.5,6.5);
 const house=new THREE.Group(),wallMat=bldgMats[i%4];
 const body=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd2*2),wallMat);body.position.y=bh/2;house.add(body);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(bw*2+.35,.24,bd2*2+.35),new THREE.MeshStandardMaterial({color:0x555b61,roughness:.88}));roof.position.y=bh+.12;house.add(roof);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(bw*2+.35,.24,bd2*2+.35),new THREE.MeshStandardMaterial({color:0x303b49,roughness:.72,metalness:.18}));roof.position.y=bh+.12;house.add(roof);
 // Low parapet edges make the flat rooftop readable without blocking rooftop combat.
-const parapetMat=new THREE.MeshStandardMaterial({color:0x777b80,roughness:.9});
+const parapetMat=new THREE.MeshStandardMaterial({color:0xd0b98d,roughness:.78});
 for(const side of [-1,1]){const railA=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.55,.22),parapetMat);railA.position.set(0,bh+.42,side*bd2);house.add(railA);const railB=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,bd2*2),parapetMat);railB.position.set(side*bw,bh+.42,0);house.add(railB);}
-const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a,roughness:.25});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.25,.12),winMat);w0.position.set(side*bw*.55,yy,bd2+.07);house.add(w0);}
+const winMat=new THREE.MeshStandardMaterial({color:0x9de7ff,emissive:0x315f78,roughness:.2,metalness:.12});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.25,.12),winMat);w0.position.set(side*bw*.55,yy,bd2+.07);house.add(w0);}
 const door=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.4,.15),new THREE.MeshStandardMaterial({color:0x493126}));door.position.set(0,1.2,bd2+.1);house.add(door);
 const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.65,roughness:.35});for(const lx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(lx,(bh+1)/2,0);ladder.add(rail);}for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}const ladderX=bw+1.05;ladder.position.set(ladderX,0,0);house.add(ladder);g.add(house);
 const deck=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.22,bd2*2),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(x,bh,z);scene.add(deck);S.walls.push({x,z,hx:bw,hz:bd2,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:x+ladderX,z,baseX:x+ladderX,baseZ:z,roofX:x,roofZ:z,roofY:bh});
@@ -1013,10 +1013,10 @@ if(Math.random()<.7){
 if(S.roads.some(r=>Math.abs(gx-r.x)<r.hx+8&&Math.abs(gz-r.z)<r.hz+8))continue;
 const bh=mp.bh?rnd(Math.max(7,mp.bh[0]),Math.max(10,mp.bh[1])):rnd(9,16),hx=gx+rnd(-6,6),hz=gz+rnd(-6,6),hm=bldgMats[Math.floor(rnd(0,4))];
 const house=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(12,bh,12),hm);body.position.y=bh/2;house.add(body);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(12.35,.24,12.35),new THREE.MeshStandardMaterial({color:0x555b61,roughness:.88}));roof.position.y=bh+.12;house.add(roof);
-const parapetMat=new THREE.MeshStandardMaterial({color:0x777b80,roughness:.9});
+const roof=new THREE.Mesh(new THREE.BoxGeometry(12.35,.24,12.35),new THREE.MeshStandardMaterial({color:0x303b49,roughness:.72,metalness:.18}));roof.position.y=bh+.12;house.add(roof);
+const parapetMat=new THREE.MeshStandardMaterial({color:0xd0b98d,roughness:.78});
 for(const side of [-1,1]){const ra=new THREE.Mesh(new THREE.BoxGeometry(12,.55,.22),parapetMat);ra.position.set(0,bh+.42,side*6);house.add(ra);const rb=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,12),parapetMat);rb.position.set(side*6,bh+.42,0);house.add(rb);}
-const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.3,.12),winMat);w0.position.set(side*3,yy,6.08);house.add(w0);}
+const winMat=new THREE.MeshStandardMaterial({color:0x9de7ff,emissive:0x315f78,roughness:.2,metalness:.12});for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w0=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.3,.12),winMat);w0.position.set(side*3,yy,6.08);house.add(w0);}
 const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.6});for(const xx of [-.48,.48]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,bh+1,7),lm);rail.position.set(xx,(bh+1)/2,0);ladder.add(rail);}for(let yy=.5;yy<bh+.5;yy+=.75){const rung=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.96,7),lm);rung.rotation.z=Math.PI/2;rung.position.set(0,yy,0);ladder.add(rung);}ladder.position.set(7.05,0,0);house.add(ladder);house.position.set(hx,0,hz);scene.add(house);
 const deck=new THREE.Mesh(new THREE.BoxGeometry(12,.22,12),new THREE.MeshStandardMaterial({color:0x555b61}));deck.position.set(hx,bh,hz);scene.add(deck);S.walls.push({x:hx,z:hz,hx:6,hz:6,hp:Infinity,m:deck,ty:1,block:false,h:bh});S.ladders.push({x:hx+7.05,z:hz,baseX:hx+7.05,baseZ:hz,roofX:hx,roofZ:hz,roofY:bh});S.obs.push({x:hx,z:hz,r:6.3,m:house,roofY:bh,destructible:false});
 }
@@ -1033,11 +1033,11 @@ if(mp.obs!=="buildings"){
   const house=new THREE.Group();
   const wallMat=bldgMats[made%bldgMats.length];
   const body=new THREE.Mesh(new THREE.BoxGeometry(bw*2,bh,bd*2),wallMat);body.position.y=bh/2;house.add(body);
-  const roofMat=new THREE.MeshStandardMaterial({color:0x555b61,roughness:.88});
+  const roofMat=new THREE.MeshStandardMaterial({color:0x303b49,roughness:.72,metalness:.18});
   const roof=new THREE.Mesh(new THREE.BoxGeometry(bw*2+.35,.24,bd*2+.35),roofMat);roof.position.y=bh+.12;house.add(roof);
-  const trim=new THREE.MeshStandardMaterial({color:0x777b80,roughness:.9});
+  const trim=new THREE.MeshStandardMaterial({color:0xd0b98d,roughness:.78});
   for(const side of [-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(bw*2,.55,.22),trim);a.position.set(0,bh+.42,side*bd);house.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,bd*2),trim);b.position.set(side*bw,bh+.42,0);house.add(b);}
-  const winMat=new THREE.MeshStandardMaterial({color:0x8ed8ee,emissive:0x244b5a,roughness:.25});
+  const winMat=new THREE.MeshStandardMaterial({color:0x9de7ff,emissive:0x315f78,roughness:.2,metalness:.12});
   for(const side of [-1,1])for(const yy of [bh*.35,bh*.7]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,.12),winMat);w.position.set(side*bw*.55,yy,bd+.07);house.add(w);}
   const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.3,.16),new THREE.MeshStandardMaterial({color:0x493126}));door.position.set(0,1.15,bd+.1);house.add(door);
   const ladder=new THREE.Group(),lm=new THREE.MeshStandardMaterial({color:0x454b52,metalness:.65,roughness:.35});
@@ -1992,6 +1992,15 @@ for(let bi=0;bi<S.bots.length;bi++){
 const b=S.bots[bi];
 if(!b||!b.alive||b.isRemote||!b.isBot)continue;
 if(b.veh){if(b.vehicleRole==="passenger")continue;else continue;}
+// Visible ladder climb animation: bots travel upward instead of teleporting onto roofs.
+if(b.ph==="climb"&&b.roofClimb){
+ const c=b.roofClimb,step=8*dt,dir=Math.sign(c.toY-b.y);
+ b.x+=(c.toX-b.x)*Math.min(1,step/Math.max(.01,Math.hypot(c.toX-b.x,c.toZ-b.z)));
+ b.z+=(c.toZ-b.z)*Math.min(1,step/Math.max(.01,Math.hypot(c.toX-b.x,c.toZ-b.z)));
+ b.y+=dir*step;b.vy=0;
+ if(Math.abs(c.toY-b.y)<.45){b.x=c.toX;b.z=c.toZ;b.y=c.toY;b.ph="land";b.roofClimb=null;b.fallStartY=null;}
+ continue;
+}
 if(b.downed){
   const dx=b.tx-b.x,dz=b.tz-b.z,al=Math.hypot(dx,dz)||1;
   if(al>1){b.x+=dx/al*1.5*dt;b.z+=dz/al*1.5*dt;resolve(b);}
@@ -2017,12 +2026,25 @@ if(CFG.mode==="teams"){
 }
 const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;tg=o}
 }
-// Bots can use ladders both ways to reach players on roofs or return to ground-level fights.
+// Bots actively seek the ladder attached to the target's building and climb both up and down.
 let ladderTravel=false;
 if(tg&&Math.abs((tg.y||0)-(b.y||0))>2&&S.ladders&&S.ladders.length){
- let ladderGoal=null,ld=Infinity;
- for(const ladder of S.ladders){const d=Math.hypot(b.x-ladder.x,b.z-ladder.z);if(d<ld){ld=d;ladderGoal=ladder;}}
- if(ladderGoal){ladderTravel=true;b.tx=ladderGoal.x;b.tz=ladderGoal.z;if(ld<3.2){if(tg.y>b.y){b.x=ladderGoal.roofX;b.z=ladderGoal.roofZ;b.y=ladderGoal.roofY;}else{b.x=ladderGoal.baseX;b.z=ladderGoal.baseZ;b.y=0;}b.vy=0;b.ph="land";b.fallStartY=null;}}
+ let ladderGoal=null,score=Infinity;
+ for(const ladder of S.ladders){
+   const fromBot=Math.hypot(b.x-ladder.x,b.z-ladder.z);
+   const toTarget=Math.hypot(tg.x-ladder.roofX,tg.z-ladder.roofZ);
+   const candidate=fromBot+Math.min(45,toTarget*.45);
+   if(candidate<score){score=candidate;ladderGoal=ladder;}
+ }
+ if(ladderGoal){
+   ladderTravel=true;b.tx=ladderGoal.x;b.tz=ladderGoal.z;
+   const ld=Math.hypot(b.x-ladderGoal.x,b.z-ladderGoal.z);
+   if(ld<2.8){
+     const up=tg.y>b.y;
+     b.roofClimb={toX:up?ladderGoal.roofX:ladderGoal.baseX,toZ:up?ladderGoal.roofZ:ladderGoal.baseZ,toY:up?ladderGoal.roofY:0};
+     b.ph="climb";b.tx=b.x;b.tz=b.z;b.vy=0;
+   }
+ }
 }
 let reviveGoal=null;
 let boardVeh=null;
@@ -2524,8 +2546,9 @@ sg.appendChild(card);
 });
 }
 
-function toggleEmotes(){const panel=$("#emotePanel");if(panel)panel.style.display=panel.style.display==="none"?"block":"none";}
+function toggleEmotes(){const panel=$("#emotePanel");if(panel){const opening=panel.style.display==="none";panel.style.display=opening?"block":"none";if(opening)msg("EMOTES: press 1 Wave · 2 Dance · 3 Celebrate · 4 Cool");}}
 function playEmote(label){const panel=$("#emotePanel");if(panel)panel.style.display="none";if(!S||!S.p||!S.p.alive||S.p.downed)return;S.p.emoteUntil=S.t+3.2;S.p.emoteLabel=label;S.p.championPose=false;msg(label);if(S.p.m){S.p.m.userData=S.p.m.userData||{};S.p.m.userData.emoteUntil=S.t+3.2;}}
+const EMOTE_KEYS={"1":"👋 WAVE","2":"💃 DANCE","3":"🙌 CELEBRATE","4":"😎 COOL"};
 const emoteBtn=$("#emoteB");if(emoteBtn)emoteBtn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleEmotes();});
 document.querySelectorAll(".emotePick").forEach(btn=>btn.addEventListener("click",()=>playEmote(btn.dataset.emote||"🙌 CELEBRATE")));
 function useNearbyLadder(e){
@@ -2538,6 +2561,8 @@ else{e.x=best.baseX;e.z=best.baseZ;e.y=0;e.vy=0;e.ph="land";if(e.pl)msg("Climbed
 return true;
 }
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();K[k]=true;if(k==="shift")sprintHeld=true;if(!S||!run)return;
+const emotePanel=$("#emotePanel");
+if(emotePanel&&emotePanel.style.display!=="none"&&EMOTE_KEYS[k]){e.preventDefault();playEmote(EMOTE_KEYS[k]);return;}
 if(k==="p"){togglePause();return;}
 if(k==="b"){toggleEmotes();return;}
 if(paused){if(k==="escape")togglePause();return;}
