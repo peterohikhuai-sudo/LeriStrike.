@@ -1483,7 +1483,7 @@ const locked=e.pl&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed;
 const aa=locked?a:a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
 const shotY=(e.veh&&S.vehicleLock)?(S.vehicleLock.y+1.45):(e.y+1.62);
 m.position.set(e.x+dx,shotY,e.z+dz);scene.add(m);
-S.bul.push({x:e.x+dx,z:e.z+dz,y:shotY,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m})}
+S.bul.push({x:e.x+dx,z:e.z+dz,y:shotY,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m,lockTarget:locked?S.vehicleLock:null})}
 }
 function reloadWeapon(e){
 if(!e||e.downed)return;
@@ -1868,6 +1868,7 @@ if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!CFG.ctf&&!specMode&&S.p.alive&&!S.p.down
 }
 
 if(p.alive&&!p.downed){
+let playerLock=null;
 const prevX=p.x,prevZ=p.z;
 if(p.ph==="bus"){p.x=B.x;p.z=B.z;p.y=80}
 else if(p.veh){
@@ -1887,21 +1888,21 @@ boardNearbyAllies(v);
 }else{
 posePassenger(p,v);
 }
-const lock=updateVehicleLock(p);
+playerLock=updateVehicleLock(p);
 p.yaw=v.yaw;
 if(fire&&!specMode){
-const shotAngle=lock?vehicleAimAngle(p,lock):aimAssist(p);
+const shotAngle=playerLock?vehicleAimAngle(p,playerLock):aimAssist(p);
 shoot(p,shotAngle);
 }
 const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6)+" km/h · HP "+Math.ceil(v.hp)+"/"+v.spec.hp;
 }else{
-const lock=updateVehicleLock(p);
+playerLock=updateVehicleLock(p);
 let f=T.my,s=T.mx;
 if(K.w||K.arrowup)f++;if(K.s||K.arrowdown)f--;if(K.d||K.arrowright)s++;if(K.a||K.arrowleft)s--;
 const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
 const wx=WX.find(w=>w.id===CFG.wx);
 const wxm=wx?wx.sprintMul:1;
-const canSprint=p.ph==="land"&&p.fz<=0&&!fire&&!specMode;
+const canSprint=p.ph==="land"&&p.fz<=0&&(specMode||!fire);
 if(!sprintHeld||p.stam<=0||!canSprint)p.sprint=false;
 else if(p.stam>25||p.sprint)p.sprint=true;
 if(p.sprint)p.stam=Math.max(0,p.stam-28*dt);else p.stam=Math.min(100,p.stam+18*dt);
@@ -1918,7 +1919,7 @@ phys(p,dt);
 S.stats.distance+=Math.hypot(p.x-prevX,p.z-prevZ);
 p.yaw=yaw;p.cd-=dt;
 if(fire&&p.ph==="land"&&p.fz<=0&&!specMode){
-shoot(p,lock?vehicleAimAngle(p,lock):aimAssist(p));
+shoot(p,playerLock?vehicleAimAngle(p,playerLock):aimAssist(p));
 }
 if(p.ph==="land"&&!specMode)pick(p);
 const targetFov=70+(p.sprint?6:0)+(p.veh&&Math.abs(p.veh.speed)>20?-4:0)+(scoped?-12:0);
@@ -2044,6 +2045,16 @@ if(Math.hypot(e.x,e.z)>st.r)dmg(e,7*dt,null);
 }
 
 for(const bl of S.bul){
+if(bl.lockTarget){
+  const target=bl.lockTarget;
+  if(target.alive&&!target.downed&&target.ph==="land"&&!(target.pl&&(target.invis||specMode))){
+    const critical=bl.y>=target.y+2.1;
+    dmg(target,bl.d*(critical?2:1),bl.o);
+    if(critical&&target!==S.p&&bl.o&&bl.o.pl)hitMarker(true);
+  }
+  bl.dead=true;
+  continue;
+}
 bl.x+=bl.vx*dt;bl.z+=bl.vz*dt;bl.l+=dt;bl.m.position.x=bl.x;bl.m.position.z=bl.z;
 if(bl.l>bl.life){bl.dead=true;continue}
 for(const w of S.walls)if(w.block&&Math.abs(bl.x-w.x)<w.hx&&Math.abs(bl.z-w.z)<w.hz){bl.dead=true;w.hp-=bl.d;break}
@@ -2139,7 +2150,7 @@ S.p.m.visible=true;
 S.p.m.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=0.2;}});
 }
 const ip=$("#invPill");if(ip)ip.style.display='inline-block';
-msg("Spectating — WASD to move, can't shoot");
+msg("Spectating — WASD to move, SHIFT to sprint; shooting disabled");
 };
 if(eb)eb.onclick=()=>{
   ui.style.display='none';
@@ -2818,4 +2829,4 @@ buildWorld();
 requestAnimationFrame(frame);
 </script>
 </body>
-</html>  
+</html>
