@@ -303,9 +303,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power. C spawns your vehicle. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
-<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. While riding in a jeep or helicopter, the target-lock marker follows opponents in front of the vehicle and your shots track the selected target.</p>
+<p class="keys">Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
@@ -412,7 +412,8 @@ const TEAM_PERKS=[
 ];
 const CTF_WIN=3;
 
-let SAVE={coins:150,fruits:[],eq:-1,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
+let SAVE={coins:150,fruits:[],eq:-1,groundLock:false,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
+if(typeof SAVE.groundLock!=="boolean")SAVE.groundLock=false;
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
@@ -1335,7 +1336,7 @@ fxm(x,1,z,0xff6a1a,false,1,22,.6);
 for(const t of [S.p,...S.bots])if(t&&t!==o&&t.alive&&t.ph==="land"&&!t.downed&&Math.hypot(t.x-x,t.z-z)<18){dmg(t,35,o);t.bn=3;t.bo=o}
 }
 function power(e){
-if(!e||!e.alive||e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.veh||e.downed)return;
+if(!e||!e.alive||e.fr<0||e.fcd>0||e.ph!=="land"||e.fz>0||e.downed)return;
 if(e.pl&&specMode)return;
 const f=e.fr,[dx,dz]=fwd(e.yaw);e.fcd=FR[f].cd;
 if(f===0){const m=new THREE.Mesh(new THREE.SphereGeometry(.6,6,6),new THREE.MeshBasicMaterial({color:0xff6a1a}));m.position.set(e.x+dx*1.5,e.y+1.6,e.z+dz*1.5);scene.add(m);
@@ -1368,15 +1369,37 @@ if((dx*fx+dz*fz)/d>.98&&d<bd){bd=d;best=b}
 return best?Math.atan2(-(best.x-p.x),-(best.z-p.z)):yaw;
 }
 
+function destroyVehicle(v,attacker){
+if(!v||v.destroyed)return;
+v.destroyed=true;
+const riders=[v.driver,...(v.passengers||[])].filter(Boolean);
+for(const rider of riders){
+  rider.veh=null;rider.vehicleRole=null;
+  rider.x=v.x+Math.cos(v.yaw)*3.2;rider.z=v.z-Math.sin(v.yaw)*3.2;
+  rider.y=getH(rider.x,rider.z,rider.y);
+  if(rider.pl){const vp=$("#vehPill");if(vp)vp.style.display="none";msg("💥 Your vehicle was destroyed!");}
+}
+v.driver=null;v.passengers=[];
+fxm(v.x,1.4,v.z,0xff6a1a,false,1,12,.7);
+scene.remove(v.m);disposeObj(v.m);
+S.vehs=S.vehs.filter(x=>x!==v);
+}
+function damageVehicle(v,amount,attacker){
+if(!v||v.destroyed)return;
+v.hp=Math.max(0,v.hp-amount);
+if(v.hp<=0)destroyVehicle(v,attacker);
+}
 function updateVehicleLock(p){
-if(!S||!p||!p.veh||!["heli","jeep"].includes(p.veh.spec.id)){if(S)S.vehicleLock=null;return null;}
-const v=p.veh,[fx,fz]=fwd(v.yaw);
+const onVehicle=!!(p&&p.veh);
+const onFootUnlocked=!onVehicle&&!SAVE.groundLock;
+if(!S||!p||onFootUnlocked){if(S)S.vehicleLock=null;return null;}
+const a=onVehicle?p.veh.yaw:yaw,[fx,fz]=fwd(a);
 let best=null,bestScore=Infinity;
 for(const e of [S.p,...S.bots]){
 if(!e||e===p||!e.alive||e.downed||e.ph!=="land"||e.veh)continue;
 if(e.pl&&(e.invis||specMode))continue;
 if(CFG.mode==="teams"&&isSameTeam(e,p))continue;
-const dx=e.x-v.x,dz=e.z-v.z,d=Math.hypot(dx,dz);
+const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);
 if(d<3||d>240)continue;
 const dot=(dx*fx+dz*fz)/d;
 if(dot<.38)continue;
@@ -1388,12 +1411,12 @@ S.vehicleLock=best;
 return best;
 }
 function vehicleAimAngle(p,target){
-if(!target||!p.veh)return p.yaw;
+if(!target)return p.veh?p.veh.yaw:yaw;
 return Math.atan2(-(target.x-p.x),-(target.z-p.z));
 }
 function updateLockMarker(){
 const el=$("#lockMark");
-if(!el||!S||!S.p||!S.p.veh||!["heli","jeep"].includes(S.p.veh.spec.id)||!S.vehicleLock){if(el)el.style.display="none";return;}
+if(!el||!S||!S.p||(!S.p.veh&&!SAVE.groundLock)||!S.vehicleLock){if(el)el.style.display="none";return;}
 const t=S.vehicleLock;
 const v=new THREE.Vector3(t.x,t.y+2.1,t.z).project(cam);
 if(v.z<0||v.z>1){el.style.display="none";return;}
@@ -1456,7 +1479,8 @@ if(cw.t!==0)e.ammo--;
 e.fl=.07;
 if(S.bul.length>250)S.bul.shift();
 for(let i=0;i<w.pel;i++){
-const aa=a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
+const locked=e.pl&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed;
+const aa=locked?a:a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
 const shotY=(e.veh&&S.vehicleLock)?(S.vehicleLock.y+1.45):(e.y+1.62);
 m.position.set(e.x+dx,shotY,e.z+dz);scene.add(m);
 S.bul.push({x:e.x+dx,z:e.z+dz,y:shotY,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m})}
@@ -1696,6 +1720,7 @@ function explode(b){
   dmg(t,maxD*(f*f*.6+f*.4),b.owner);
   const k=(10*f)/(d||1);t.x+=(t.x-b.x)*k;t.z+=(t.z-b.z)*k;resolve(t);
  }
+ for(const v of [...S.vehs]){const d=Math.hypot(v.x-b.x,v.z-b.z);if(d<R2)damageVehicle(v,maxD*(1-d/R2),b.owner);}
  for(const w of S.walls){if(w.ty===3)continue;const d=Math.hypot(w.x-b.x,w.z-b.z);if(d<R2)w.hp-=300*(1-d/R2);}
  for(const o of S.obs){if(!o.destructible||!o.hp)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<R2){o.hp-=200*(1-d/R2);if(o.hp<=0){scene.remove(o.m);S.obs=S.obs.filter(x=>x!==o);}}}
  for(const o of S.bombs){if(o!==b&&o.type==="c4"&&o.armed&&Math.hypot(o.x-b.x,o.z-b.z)<R2*.5)o.fuse=Math.min(o.fuse,.15);}
@@ -1868,8 +1893,9 @@ if(fire&&!specMode){
 const shotAngle=lock?vehicleAimAngle(p,lock):aimAssist(p);
 shoot(p,shotAngle);
 }
-const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6);
+const vs=$("#vehSpd");if(vs)vs.textContent=Math.round(Math.abs(v.speed)*3.6)+" km/h · HP "+Math.ceil(v.hp)+"/"+v.spec.hp;
 }else{
+const lock=updateVehicleLock(p);
 let f=T.my,s=T.mx;
 if(K.w||K.arrowup)f++;if(K.s||K.arrowdown)f--;if(K.d||K.arrowright)s++;if(K.a||K.arrowleft)s--;
 const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
@@ -1891,7 +1917,9 @@ phys(p,dt);
 }
 S.stats.distance+=Math.hypot(p.x-prevX,p.z-prevZ);
 p.yaw=yaw;p.cd-=dt;
-if(fire&&p.ph==="land"&&p.fz<=0&&!specMode)shoot(p,aimAssist(p));
+if(fire&&p.ph==="land"&&p.fz<=0&&!specMode){
+shoot(p,lock?vehicleAimAngle(p,lock):aimAssist(p));
+}
 if(p.ph==="land"&&!specMode)pick(p);
 const targetFov=70+(p.sprint?6:0)+(p.veh&&Math.abs(p.veh.speed)>20?-4:0)+(scoped?-12:0);
 if(Math.abs(targetFov-cam.fov)>.05){cam.fov+=(targetFov-cam.fov)*Math.min(1,10*dt);cam.updateProjectionMatrix();}
@@ -2027,6 +2055,16 @@ o.hp-=bl.d;
 if(o.hp<=0){scene.remove(o.m);S.obs=S.obs.filter(x=>x!==o);fxm(o.x,1,o.z,0x7a5230,false,1,5,.4);msg("🌳 Tree destroyed!");}
 }
 bl.dead=true;break;
+}
+}
+if(bl.dead)continue;
+for(const v of [...S.vehs]){
+if(!v||v.destroyed||v===bl.o?.veh)continue;
+const vd=Math.hypot(v.x-bl.x,v.z-bl.z);
+const vehicleTop=(v.y||0)+(v.spec.id==="heli"?4.2:3.1);
+if(vd<2.15&&bl.y>=(v.y||0)&&bl.y<=vehicleTop){
+  damageVehicle(v,bl.d,bl.o);
+  bl.dead=true;break;
 }
 }
 if(bl.dead)continue;
@@ -2471,6 +2509,9 @@ o+=`<div class="sc"><b${isCol?' style="color:'+hx6(x.c)+'"':''}>${x.n}</b><butto
 sec("🪖 Helmets",HELMETS,SAVE.helms,SAVE.helm,"h");
 sec("🎒 Backpacks",PACKS,SAVE.packs,SAVE.pack,"k");
 sec("🎨 Gear Colours (helmet & pack)",GCOLS,SAVE.gcols,SAVE.gcol,"c",true);
+o+='</div><h3>🎯 Target Lock</h3><div class="sg">';
+const lockOwned=!!SAVE.groundLock;
+o+=`<div class="sc"><b>On-foot Target Lock</b><small>Automatically locks an enemy in front of you. Vehicle target lock is always free in every vehicle.</small><button data-t="gl" ${lockOwned?"disabled":(SAVE.coins<15000?"disabled":"")}>${lockOwned?"Unlocked":"Buy 🪙15,000"}</button></div>`;
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
 VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
 const availability=v.multiplayerOnly?"Team modes only · ":"All modes · ";
@@ -2484,7 +2525,8 @@ o+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class
 setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), capturing flags, completing daily quests, and winning. Cosmetics apply from your next match.</p>');
 }
 $("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
-if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
+if(t==="gl"){if(SAVE.groundLock||SAVE.coins<15000)return;SAVE.coins-=15000;SAVE.groundLock=true;msg("🎯 On-foot Target Lock unlocked!");}
+else if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
 else if(t==="v"){const idx=+i;if(!VEH[idx])return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx;if(VEH[idx].multiplayerOnly)msg("Selected! This vehicle spawns in team modes only.");}
 else if(t==="o"){const idx=+i;if(!SAVE.outs.includes(idx)){if(SAVE.coins<OUT[idx].p)return;SAVE.coins-=OUT[idx].p;SAVE.outs.push(idx)}SAVE.out=idx}
@@ -2776,4 +2818,4 @@ buildWorld();
 requestAnimationFrame(frame);
 </script>
 </body>
-</html>
+</html>  
