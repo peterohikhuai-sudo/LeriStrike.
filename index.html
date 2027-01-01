@@ -96,6 +96,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #pauseMenu .pcard button{margin-top:.4rem;width:100%;padding:.5rem;border:0;border-radius:8px;font:800 .85rem system-ui;cursor:pointer;background:#3ddc84;color:#04120a}
 #pauseMenu .pcard button.on{background:#ffb020;color:#1b1200}
 #pauseMenu .pcard button:disabled{background:#444;color:#aaa;cursor:not-allowed}
+#pauseMenu #pMarket .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem}
+#pauseMenu #pMarket .sc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:.55rem;text-align:center}
+#pauseMenu #pMarket .sc b{display:block}
+#pauseMenu #pMarket .sc small{display:block;color:#b7aecb;font-size:.75rem}
+#pauseMenu #pMarket button{margin-top:.35rem;width:100%;padding:.45rem;border:0;border-radius:8px;font-weight:800;cursor:pointer}
 #pauseMenu .presume{display:block;margin:1.5rem auto 0;padding:.85rem 2rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1.1rem system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(255,176,32,.35)}
 #killfeed{position:fixed;right:.8rem;top:9.8rem;width:230px;display:flex;flex-direction:column;gap:.25rem;pointer-events:none;z-index:3;font-size:.78rem}
 .kf-row{background:rgba(0,0,0,.55);border-radius:6px;padding:.25rem .5rem;text-align:right;animation:kfIn .2s ease-out}
@@ -165,16 +170,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 </style>
 </head>
 <body>
-<button id="lsAccountBtn">👤 ACCOUNT / LEADERBOARD</button>
+
 <div id="lsAuth"><div class="panel">
 <h2>LERISTRIKE ONLINE</h2><p>Create a username and password to save your profile and compete on the global leaderboard. No email address is requested.</p>
 <div id="lsAuthForms"><input id="lsUsername" maxlength="18" autocomplete="username" placeholder="Username (3–18 characters)"><input id="lsPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password (at least 8 characters)"><button id="lsSignup">CREATE ACCOUNT</button><button id="lsLogin" class="secondary">LOGIN</button></div>
 <div id="lsLogged" style="display:none"><div class="lsProfileHead"><img id="lsAvatarPreview" alt="Profile picture" src=""><div><p>Signed in as <b id="lsWho"></b></p><small>Manage your online profile</small></div></div><label class="lsUpload">🖼️ Choose profile picture<input id="lsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><input id="lsEditUsername" maxlength="18" placeholder="New username"><button id="lsSaveName" class="secondary">SAVE USERNAME</button><input id="lsNewPassword" type="password" minlength="8" placeholder="New password (8+ characters)"><button id="lsSavePassword" class="secondary">CHANGE PASSWORD</button><button id="lsLogout" class="secondary">LOG OUT</button><button id="lsDeleteAccount" class="danger">DELETE ACCOUNT</button></div>
-<div class="status" id="lsStatus"></div><div id="lsOnlineBoard"><b>🌍 GLOBAL LEADERBOARD</b><p>Sign in and load the leaderboard.</p></div>
-<button id="lsRefresh" class="secondary">REFRESH LEADERBOARD</button><button id="lsClose" class="secondary">CLOSE</button>
+<div class="status" id="lsStatus"></div><button id="lsClose" class="secondary">CLOSE</button>
 </div></div>
 <div id="lsGateway"><div class="lsGatePanel"><div class="lsLogo">LERISTRIKE</div><p>CHOOSE HOW YOU WANT TO PLAY</p><div class="lsGateChoices"><button id="lsLocalChoice"><span>🎮</span><b>LOCAL DEVICE</b><small>Play on this device. No account required.</small></button><button id="lsOnlineChoice"><span>🌍</span><b>ONLINE SERVER</b><small>Sign in or create an account and join the global leaderboard.</small></button></div></div></div>
-<div id="lsOnlineHome"><header><b>LERISTRIKE ONLINE</b><button id="lsOnlineProfileBtn">👤 PROFILE</button></header><nav><button data-panel="play">▶ PLAY</button><button data-panel="shop">🛒 SHOP</button><button data-panel="help">❓ HOW TO PLAY</button><button data-panel="stats">📊 STATS</button><button data-panel="board">🏆 LEADERBOARD</button></nav><section id="lsOnlineContent"><h2>Welcome to Leristrike Online</h2><p>Choose a section to get started.</p></section><button id="lsOnlineBack">← CHANGE SERVER</button></div>
+<div id="lsOnlineHome"><header><b>LERISTRIKE ONLINE</b></header><nav><button data-panel="play">▶ PLAY</button><button data-panel="help">❓ HOW TO PLAY</button><button data-panel="shop">🛒 SHOP</button><button data-panel="account">👤 ACCOUNT</button><button data-panel="stats">📊 STATS</button><button data-panel="board">🏆 LEADERBOARD</button></nav><section id="lsOnlineContent"><h2>Welcome to Leristrike Online</h2><p>Choose a section to get started.</p></section><button id="lsOnlineBack">← CHANGE SERVER</button></div>
 <div id="loadScr">
 <h1>LERISTRIKE</h1>
 <p>Loading</p>
@@ -279,6 +283,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="pgrid" id="pWeaponGrid"></div>
 <h3>👕 Skin / Outfit</h3>
 <div class="pgrid" id="pSkinGrid"></div>
+<h3>🛒 Full Market · Buy and equip everything while paused</h3>
+<p class="keys">Purchases use your Lerocoins and are saved immediately.</p>
+<div id="pMarket"></div>
+<h3>🎯 Target Lock Settings</h3><div id="pTargetLock"></div>
 <button class="presume" id="resumeBtn">▶ RESUME</button>
 <button class="presume" id="forfeitBtn" style="background:#ff5a5a;color:#fff;margin-top:.6rem">🏳 FORFEIT MATCH</button>
 </div></div>
@@ -335,10 +343,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock can be switched ON or OFF in the pause menu. Vehicle target lock is free; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Only the player can throw grenades, plant C4, and detonate C4. Bots never use bombs. More bombs come from green ball pickups and supply drops.</p>
 <p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B to open emotes, then press 1 Wave, 2 Dance, 3 Celebrate, or 4 Cool. Bots actively seek ladders, visibly climb to your roof, follow you between levels, and attack from roofs or the ground.
-Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
+Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock can be switched ON or OFF in the pause menu; vehicle target lock is free, and the marker follows opponents in front when enabled. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
@@ -445,8 +453,9 @@ const TEAM_PERKS=[
 ];
 const CTF_WIN=3;
 
-let SAVE={coins:150,fruits:[],eq:-1,groundLock:false,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
+let SAVE={coins:150,fruits:[],eq:-1,groundLock:false,targetLockEnabled:true,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
 if(typeof SAVE.groundLock!=="boolean")SAVE.groundLock=false;
+if(typeof SAVE.targetLockEnabled!=="boolean")SAVE.targetLockEnabled=true;
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!Array.isArray(SAVE.starters))SAVE.starters=[0];
@@ -1521,6 +1530,7 @@ v.hp=Math.max(0,v.hp-amount);
 if(v.hp<=0)destroyVehicle(v,attacker);
 }
 function updateVehicleLock(p){
+if(!SAVE.targetLockEnabled){if(S)S.vehicleLock=null;return null;}
 const onVehicle=!!(p&&p.veh);
 const onFootUnlocked=!onVehicle&&!SAVE.groundLock;
 if(!S||!p||onFootUnlocked){if(S)S.vehicleLock=null;return null;}
@@ -1547,7 +1557,7 @@ return Math.atan2(-(target.x-p.x),-(target.z-p.z));
 }
 function updateLockMarker(){
 const el=$("#lockMark");
-if(!el||!S||!S.p||(!S.p.veh&&!SAVE.groundLock)||!S.vehicleLock){if(el)el.style.display="none";return;}
+if(!el||!S||!S.p||!SAVE.targetLockEnabled||(!S.p.veh&&!SAVE.groundLock)||!S.vehicleLock){if(el)el.style.display="none";return;}
 const t=S.vehicleLock;
 const v=new THREE.Vector3(t.x,t.y+2.1,t.z).project(cam);
 if(v.z<0||v.z>1){el.style.display="none";return;}
@@ -2713,6 +2723,9 @@ else{last=performance.now();if(!matchMedia("(pointer:coarse)").matches&&ren.domE
 }
 
 function renderPauseMenu(){
+renderShop();
+const pmkt=$("#pMarket");if(pmkt){pmkt.innerHTML=$("#shop").innerHTML;pmkt.querySelectorAll("button[data-t]").forEach(pb=>{pb.addEventListener("click",()=>{const t=pb.dataset.t,i=pb.dataset.i;const original=$("#shop").querySelector(`button[data-t="${t}"]${i===undefined?"":`[data-i="${i}"]`}`);if(original&&!original.disabled){original.click();renderPauseMenu();}});});}
+const lockBox=$("#pTargetLock");if(lockBox){lockBox.innerHTML=`<div class="pcard"><b>Target Lock</b><small>Turn automatic aiming on or off. This affects vehicles and on-foot target lock.</small><button class="${SAVE.targetLockEnabled?"on":""}" id="pToggleTargetLock">${SAVE.targetLockEnabled?"ON · CLICK TO TURN OFF":"OFF · CLICK TO TURN ON"}</button></div>`;const tb=$("#pToggleTargetLock");if(tb)tb.onclick=()=>{SAVE.targetLockEnabled=!SAVE.targetLockEnabled;if(!SAVE.targetLockEnabled&&S)S.vehicleLock=null;store();renderPauseMenu();};}
 const fg=$("#pFruitGrid"), wg=$("#pWeaponGrid"), sg=$("#pSkinGrid");
 if(!fg||!wg||!sg)return;
 fg.innerHTML="";
@@ -2797,7 +2810,7 @@ if(S.p.ph==="bus"){jump(S.p);return;}
 if(S.p.ph==="fall")return;
 fire=true;
 if(!S.p.veh){
-  const lock=SAVE.groundLock&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed?S.vehicleLock:null;
+  const lock=SAVE.targetLockEnabled&&SAVE.groundLock&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed?S.vehicleLock:null;
   shoot(S.p,lock?vehicleAimAngle(S.p,lock):aimAssist(S.p));
 }
 }
@@ -2902,7 +2915,7 @@ o+=`<div class="sc"><b>${p.icon} ${p.n}</b><small>${p.desc}</small><button class
 });
 setHTML("#shop",o+'</div><p class="keys">Earn Lerocoins by eliminating players (scales with lobby size and weather), picking up gold coins (+5), capturing flags, completing daily quests, and winning. Cosmetics apply from your next match.</p>');
 }
-$("#shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
+$("#shop").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="gl"){if(SAVE.groundLock||SAVE.coins<15000)return;SAVE.coins-=15000;SAVE.groundLock=true;msg("🎯 On-foot Target Lock unlocked!");}
 else if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
@@ -2915,7 +2928,7 @@ else if(t==="tp"){const id=i;const perk=TEAM_PERKS.find(p=>p.id===id);if(!perk)r
   if(SAVE.teamPerks.includes(id)){SAVE.teamPerks=SAVE.teamPerks.filter(x=>x!==id);}
   else{if(SAVE.coins<perk.price)return;SAVE.coins-=perk.price;SAVE.teamPerks.push(id);}
 }
-store();renderShop();});
+store();renderShop();if(paused)renderPauseMenu();};
 
 /* ---------- Daily quests ---------- */
 const QUEST_POOL=[
@@ -3412,7 +3425,7 @@ async function lsLogin(){
 }
 async function lsLogout(){if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('You are logged out.');lsEl('lsAuth').style.display='flex';}
 async function lsLoadBoard(){
- const box=lsEl('lsOnlineBoard');if(!lsSupabase)return;
+ const box=lsEl('lsOnlineBoard');if(!box||!lsSupabase)return;
  box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Loading players…</p>';
  const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);
  if(error){box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Leaderboard setup is not finished yet. Run the SQL setup supplied with this game.</p>';return;}
@@ -3426,9 +3439,9 @@ async function lsSubmitMatch(win,place,kills){
  const {error}=await lsSupabase.rpc('ls_submit_match',{p_eliminations:elims,p_won:!!win,p_placement:pos,p_points:points});
  if(error)console.warn('Online match score was not saved:',error.message);else lsLoadBoard();
 }
-lsEl('lsAccountBtn').addEventListener('click',()=>{lsEl('lsAuth').style.display='flex';if(lsUser)lsLoadBoard();});
-lsEl('lsClose').addEventListener('click',()=>{lsEl('lsAuth').style.display='none';if(lsUser&&lsHome.style.display==='block')lsRenderOnlinePanel('play');});
-lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);lsEl('lsRefresh').addEventListener('click',lsLoadBoard);
+
+lsEl('lsClose').addEventListener('click',()=>{lsEl('lsAuth').style.display='none';});
+lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);
 // Save one result per completed match to the signed-in player's online profile.
 const lsOriginalEnd=end;
 end=function(win,pl){const wasOver=!!(S&&S.over);lsOriginalEnd(win,pl);if(!wasOver){const place=Number.isFinite(S.playerFinishPlace)?S.playerFinishPlace:(Number.isFinite(pl)?pl:(win?1:99));lsSubmitMatch(!!win,place,S.kills);}};
@@ -3438,8 +3451,8 @@ const lsGate=document.getElementById('lsGateway'),lsHome=document.getElementById
 document.getElementById('lsLocalChoice').onclick=()=>{lsGate.style.display='none';document.getElementById('modeScr').style.display='flex';};
 document.getElementById('lsOnlineChoice').onclick=()=>{lsGate.style.display='none';lsHome.style.display='block';document.getElementById('lsAuth').style.display='flex';};
 document.getElementById('lsOnlineBack').onclick=()=>{lsHome.style.display='none';lsGate.style.display='flex';};
-document.getElementById('lsOnlineProfileBtn').onclick=()=>{document.getElementById('lsAuth').style.display='flex';};
-function lsRenderOnlinePanel(panel){const c=document.getElementById('lsOnlineContent');document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='board'){c.innerHTML='<h2>🏆 GLOBAL LEADERBOARD</h2><div id="lsHubBoard">Loading players…</div>';lsLoadBoardInto(document.getElementById('lsHubBoard'));}else if(panel==='stats'){c.innerHTML='<h2>📊 YOUR ONLINE STATS</h2><div id="lsHubStats">Loading…</div>';lsLoadStats(document.getElementById('lsHubStats'));}else if(panel==='play'){c.innerHTML='<h2>▶ PLAY</h2><p>Choose a game mode to continue.</p><button id="lsHubStartLocal">CHOOSE GAME MODE</button>';document.getElementById('lsHubStartLocal').onclick=()=>{lsHome.style.display='none';document.getElementById('modeScr').style.display='flex';};}else if(panel==='shop'){c.innerHTML='<h2>🛒 SHOP</h2><p>Open the game shop to browse weapons, fruits, outfits and vehicles.</p><button id="lsHubShop">OPEN SHOP</button>';document.getElementById('lsHubShop').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('shopb').click();};}else{c.innerHTML='<h2>❓ HOW TO PLAY</h2><p>Learn the controls, movement, combat, vehicles, bombs, building and team rules.</p><button id="lsHubHelp">OPEN HOW TO PLAY</button>';document.getElementById('lsHubHelp').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('htpb').click();};}}
+
+function lsRenderOnlinePanel(panel){const c=document.getElementById('lsOnlineContent');document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='account'){c.innerHTML='<h2>👤 ACCOUNT</h2><p>Manage your Leristrike account, username, profile picture and password.</p><button id="lsHubAccount">OPEN ACCOUNT SETTINGS</button>';document.getElementById('lsHubAccount').onclick=()=>{document.getElementById('lsAuth').style.display='flex';lsRefreshAuthUI();};}else if(panel==='board'){c.innerHTML='<h2>🏆 GLOBAL LEADERBOARD</h2><div id="lsHubBoard">Loading players…</div>';lsLoadBoardInto(document.getElementById('lsHubBoard'));}else if(panel==='stats'){c.innerHTML='<h2>📊 YOUR ONLINE STATS</h2><div id="lsHubStats">Loading…</div>';lsLoadStats(document.getElementById('lsHubStats'));}else if(panel==='play'){c.innerHTML='<h2>▶ PLAY</h2><p>Choose a game mode to continue.</p><button id="lsHubStartLocal">CHOOSE GAME MODE</button>';document.getElementById('lsHubStartLocal').onclick=()=>{lsHome.style.display='none';document.getElementById('modeScr').style.display='flex';};}else if(panel==='shop'){c.innerHTML='<h2>🛒 SHOP</h2><p>Open the game shop to browse weapons, fruits, outfits and vehicles.</p><button id="lsHubShop">OPEN SHOP</button>';document.getElementById('lsHubShop').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('shopb').click();};}else{c.innerHTML='<h2>❓ HOW TO PLAY</h2><p>Learn the controls, movement, combat, vehicles, bombs, building and team rules.</p><button id="lsHubHelp">OPEN HOW TO PLAY</button>';document.getElementById('lsHubHelp').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('htpb').click();};}}
 document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.onclick=()=>lsRenderOnlinePanel(b.dataset.panel));
 async function lsLoadBoardInto(el){if(!el||!lsSupabase)return;const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);if(error){el.textContent='Could not load leaderboard: '+error.message;return;}el.innerHTML=(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.style.visibility='hidden'" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><b>${Number(r.points)||0} pts</b><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'No players yet.';}
 async function lsLoadStats(el){if(!el||!lsSupabase||!lsUser)return;if(!lsUser){el.textContent='Sign in to see your stats.';return;}const {data,error}=await lsSupabase.from('ls_players').select('points,eliminations,wins,matches,best_placement').eq('id',lsUser.id).single();if(error){el.textContent=error.message;return;}el.innerHTML=`<h3>${Number(data.points)||0} POINTS</h3><p>${data.eliminations} eliminations · ${data.wins} victories · ${data.matches} matches · Best placement: ${data.best_placement??'—'}</p>`;}
