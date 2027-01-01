@@ -33,9 +33,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #cb{right:10.6rem;bottom:10rem;background:rgba(255,140,60,.7);font-size:.75rem}
 #scopeB{right:1rem;bottom:26.4rem;background:rgba(56,189,248,.7);font-size:.75rem}
 #reviveB{right:10.6rem;bottom:14.4rem;background:rgba(56,189,248,.85);font-size:.75rem;display:none}
-#nadeB{right:5.8rem;bottom:14.4rem;background:rgba(80,140,60,.7);font-size:.75rem}
-#c4B{right:5.8rem;bottom:18.8rem;background:rgba(200,60,40,.7);font-size:.75rem}
-#detB{right:10.6rem;bottom:18.8rem;background:rgba(255,160,30,.8);font-size:.75rem}
+#nadeB{right:5.8rem;bottom:14.4rem;background:rgba(80,140,60,.85);font-size:.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0008}
+#c4B{right:5.8rem;bottom:18.8rem;background:rgba(200,60,40,.88);font-size:.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0008}
+#detB{right:10.6rem;bottom:18.8rem;background:rgba(255,160,30,.9);font-size:.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0008}
 #pauseB{position:fixed;left:1rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
 #pauseB:hover{background:rgba(255,255,255,.15)}
 #musicB{position:fixed;left:4rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
@@ -180,8 +180,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <b>You + allies vs equal enemy team.</b> Pick team size 2v2 up to 20v20 in the setup.<br><br>
 
 <b>Identifying friend vs foe:</b><br>
-• <span style="color:#38bdf8">Cyan "ALLY" tag</span> = your teammate<br>
-• <span style="color:#ff5a5a">Red "ENEMY" tag</span> = enemy<br>
+• <span style="color:#38bdf8">Cyan name tag</span> = your teammate<br>
+• <span style="color:#ff5a5a">Red name tag</span> = enemy<br>
 • Minimap: cyan = allies, red = enemies, white = downed, yellow = you<br><br>
 
 <b>Friendly fire is ON.</b> Your bullets and bombs hurt allies the same as enemies.<br><br>
@@ -244,7 +244,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <button id="specBtn">👁 Spectate</button>
 <button id="endBtn">✖ End Match</button>
 </div>
-<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button><button class="tb" id="nadeB">NADE</button><button class="tb" id="c4B">C4</button><button class="tb" id="detB">BOOM</button><button class="tb" id="emoteB" style="left:1rem;right:auto;bottom:1.2rem;background:rgba(255,176,32,.78)">EMOTE</button>
+<button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button><button class="tb" id="nadeB" title="Throw grenade (V)">NADE · V</button><button class="tb" id="c4B" title="Plant C4 (N)">C4 · N</button><button class="tb" id="detB" title="Detonate C4 (J)">BOOM · J</button><button class="tb" id="emoteB" style="left:1rem;right:auto;bottom:1.2rem;background:rgba(255,176,32,.78)">EMOTE</button>
 
 <div id="pauseMenu"><div>
 <h2>⏸ PAUSED</h2>
@@ -268,7 +268,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h1 id="ttl">LERISTRIKE</h1>
 <p id="sub">Pick your map, weather, and lobby size. Earn Lerocoins, buy starter weapons, fruits, outfits and vehicles, and win.</p>
 <div class="cn">🪙 <b id="cn">0</b> Lerocoins</div>
-<button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button>
+<button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button> <button id="careerBtn" type="button" style="padding:.8rem 1rem;border:1px solid #38bdf8;border-radius:12px;background:rgba(56,189,248,.16);color:#b9edff;font:900 .95rem system-ui;cursor:pointer">📊 CAREER STATS</button>
 
 <div id="cfg" hidden>
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between"><h3>⚙️ Match Setup</h3><button id="changeModeBtn" type="button" style="padding:.55rem .8rem;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.15);color:#8bdcff;font:800 .85rem system-ui;cursor:pointer">↔ CHANGE GAME TYPE</button></div>
@@ -311,7 +311,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="htp" hidden>
 <h3>How to play</h3>
 <p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock is free in all vehicles; on-foot target lock costs 15,000 coins in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
-<p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Bots do not use bombs. More bombs come from green ball pickups and supply drops.</p>
+<p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Only the player can throw grenades, plant C4, and detonate C4. Bots never use bombs. More bombs come from green ball pickups and supply drops.</p>
 <p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B to open emotes, then press 1 Wave, 2 Dance, 3 Celebrate, or 4 Cool. Bots actively seek ladders, visibly climb to your roof, follow you between levels, and attack from roofs or the ground.
 Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
@@ -433,6 +433,9 @@ if(!Array.isArray(SAVE.teamPerks))SAVE.teamPerks=[];
 if(!Array.isArray(SAVE.helms))SAVE.helms=[0];
 if(!Array.isArray(SAVE.packs))SAVE.packs=[0];
 if(!Array.isArray(SAVE.gcols))SAVE.gcols=[0];
+SAVE.careerStats=Object.assign({matches:0,wins:0,totalPlacement:0,bestPlacement:0,topThreeFinishes:0,eliminations:0,currentWinStreak:0,bestWinStreak:0,placementHistory:[]},SAVE.careerStats||{});
+if(!Array.isArray(SAVE.careerStats.placementHistory))SAVE.careerStats.placementHistory=[];
+for(const k of ['matches','wins','totalPlacement','bestPlacement','topThreeFinishes','eliminations','currentWinStreak','bestWinStreak'])if(!Number.isFinite(SAVE.careerStats[k]))SAVE.careerStats[k]=0;
 if(typeof SAVE.helm!=="number"||!SAVE.helms.includes(SAVE.helm))SAVE.helm=0;
 if(typeof SAVE.pack!=="number"||!SAVE.packs.includes(SAVE.pack))SAVE.pack=0;
 if(typeof SAVE.gcol!=="number"||!SAVE.gcols.includes(SAVE.gcol))SAVE.gcol=0;
@@ -651,18 +654,29 @@ scene.add(g);return g;
 }
 
 function makeTag(text,color){
-const c=document.createElement('canvas');c.width=256;c.height=64;
+const c=document.createElement('canvas');c.width=384;c.height=88;
 const ctx=c.getContext('2d');
-ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(8,8,240,48);
-ctx.strokeStyle=color;ctx.lineWidth=4;ctx.strokeRect(8,8,240,48);
-ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-ctx.fillStyle=color;
-ctx.strokeStyle='#000';ctx.lineWidth=5;
-ctx.strokeText(text,128,34);ctx.fillText(text,128,34);
+ctx.fillStyle='rgba(5,8,16,0.82)';ctx.fillRect(6,6,372,76);
+ctx.strokeStyle=color;ctx.lineWidth=5;ctx.strokeRect(6,6,372,76);
+const label=String(text||'BOT').toUpperCase();
+const fontSize=label.length>13?23:label.length>9?27:31;
+ctx.font=`900 ${fontSize}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillStyle=color;ctx.strokeStyle='#000';ctx.lineWidth=5;
+ctx.strokeText(label,192,44);ctx.fillText(label,192,44);
 const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
 const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-spr.scale.set(2.6,.65,1);spr.position.y=3.3;spr.renderOrder=999;
+spr.scale.set(3.15,.76,1);spr.position.y=3.45;spr.renderOrder=999;
 return spr;
+}
+function refreshBotNameTag(bot){
+if(!bot||!bot.isBot||!bot.m)return;
+if(bot.tag){
+ bot.m.remove(bot.tag);
+ if(bot.tag.material){if(bot.tag.material.map)bot.tag.material.map.dispose();bot.tag.material.dispose();}
+}
+const color=bot.isAlly?'#55d9ff':bot.isEnemy?'#ff7777':'#ffffff';
+bot.tag=makeTag(bot.name||'BOT',color);
+bot.m.add(bot.tag);
 }
 
 function buildVehicle(spec,color,isPlayerCar){
@@ -858,8 +872,9 @@ stam:100,sprint:false,jcd:0,veh:null,isBot:!!isBot,isRemote:!!isRemote,
 mirror:0,invis:false,hasInvis:false,fzFading:false,reloading:0,
 team:team||0,isAlly:!!ally,isEnemy:!!enemy,
 downed:false,downTimer:0,maxHp:maxHp,
-carrying:null,respawnT:0,role:0,nades:pl?3:0,c4:pl?2:0,nadeCd:0,
-name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):""))
+carrying:null,respawnT:0,role:0,nades:pl?3:2,c4:pl?2:1,nadeCd:0,
+name:pl?"YOU":("Bot "+(isBot?Math.floor(rnd(1,999)):"")),
+kills:0,downedBy:null
 };
 loadMag(p);
 if(isTeamMode&&!pl&&isBot){
@@ -1137,8 +1152,9 @@ if(b.pl)return a.isAlly;
 return a.team===b.team;
 }
 
-function startDowned(e){
-if(e.downed)return;
+function startDowned(e,by=null){
+if(e.downed){if(by)e.downedBy=by;return;}
+e.downedBy=by||null;
 e.downed=true;
 e.downTimer=15;
 e.hp=1;
@@ -1151,6 +1167,7 @@ if(e.veh)exitVehInternal(e);
 function reviveEntity(e,reviver){
 if(!e.downed)return;
 e.downed=false;
+e.downedBy=null;
 e.hp=50;
 if(e.pl)msg("✅ Revived!");
 if(reviver&&reviver.pl){msg("✅ You revived "+e.name);if(S&&S.stats)S.stats.revives=(S.stats.revives||0)+1;}
@@ -1175,11 +1192,17 @@ function awardElimination(victim,killer){
  if(killer.isBot){killer.kills=(killer.kills||0)+1;}
 }
 
-function dmg(e,d,by){
+function dmg(e,d,by,damageWeapon=null){
 if(!e||!e.alive)return;
+if(by)e.lastDamageWeapon=damageWeapon||null;
 if(!S||!S.p)return;
 if(e.invis&&e.pl&&!e.downed)return;
+if(e.zipline&&d>0){
+ e.zipline=null;e.ph="land";e.vy=-5;e.fallStartY=null;e.ziplineCooldown=7;
+ if(e.pl)msg("⚠ You were shot off the zipline!");
+}
 if(e.downed){
+if(by){e.downedBy=by;e.downedWeapon=damageWeapon||e.lastDamageWeapon||null;}
 e.downTimer=Math.max(0,e.downTimer-d*.1);
 return;
 }
@@ -1200,7 +1223,7 @@ return;
 if(CFG.mode==="teams"&&!CFG.ctf&&!e.downed&&(e.pl||e.isAlly)){
   const others=(e.pl?0:(S.p.alive&&!S.p.downed&&!specMode?1:0))+S.bots.filter(b=>b!==e&&b.alive&&b.isAlly&&!b.downed).length;
   if(others>0){
-    startDowned(e);
+    startDowned(e,by);
     if(!e.pl)msg("⚠ "+e.name+" is downed!");
     return;
   }
@@ -1226,8 +1249,17 @@ if(e===S.p){
 deathPlacement=countEnemiesAlive()+1;
 e.alive=false;
 if(e.m)e.m.visible=false;
+// Credit the bot that eliminated the player. Previously this early return
+// skipped awardElimination(), so bot kills on the player never appeared.
+if(by)awardElimination(e,by);
+e.downedBy=null;
 showDeathUI();
 return;
+}
+if(e.isBot){
+  // Position is determined by survival order, not elimination count.
+  e.finishPlace=Math.max(1,countEnemiesAlive());
+  e.eliminatedAt=performance.now();
 }
 e.alive=false;
 if(e.m)e.m.visible=false;
@@ -1555,7 +1587,18 @@ if(S.bul.length>250)S.bul.shift();
 for(let i=0;i<w.pel;i++){
 const locked=e.pl&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed;
 const aa=locked?a:a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
-const shotY=(e.veh&&S.vehicleLock)?(S.vehicleLock.y+1.45):(e.y+1.62);
+let shotY=(e.veh&&S.vehicleLock)?(S.vehicleLock.y+1.45):(e.y+1.62);
+if(Number.isFinite(e.fireY))shotY=e.fireY;
+else if(e.pl&&!e.veh&&S.bots){
+ let verticalTarget=null,verticalDiff=.2;
+ for(const t of S.bots){
+  if(!t||!t.alive||t.downed||(t.ph!=="land"&&t.ph!=="zipline")||isSameTeam(e,t))continue;
+  const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz);if(d>105||d<2)continue;
+  const ta=Math.atan2(-dx,-dz),ad=Math.abs(Math.atan2(Math.sin(ta-a),Math.cos(ta-a)));
+  if(ad<verticalDiff){verticalDiff=ad;verticalTarget=t;}
+ }
+ if(verticalTarget&&Math.abs((verticalTarget.y||0)-(e.y||0))>2)shotY=(verticalTarget.y||0)+1.25;
+}
 m.position.set(e.x+dx,shotY,e.z+dz);scene.add(m);
 S.bul.push({x:e.x+dx,z:e.z+dz,y:shotY,vx:dx*w.spd,vz:dz*w.spd,l:0,life:85/w.spd,d:w.dmg*RA[cw.r][2],o:e,m,lockTarget:locked?S.vehicleLock:null})}
 }
@@ -1791,7 +1834,7 @@ function explode(b){
   const d=Math.hypot(t.x-b.x,t.z-b.z);
   if(d>=R2)continue;
   const f=1-d/R2;
-  dmg(t,maxD*(f*f*.6+f*.4),b.owner);
+  dmg(t,maxD*(f*f*.6+f*.4),b.owner,b.type==="c4"?"C4":"Grenade");
   const k=(10*f)/(d||1);t.x+=(t.x-b.x)*k;t.z+=(t.z-b.z)*k;resolve(t);
  }
  for(const v of [...S.vehs]){const d=Math.hypot(v.x-b.x,v.z-b.z);if(d<R2)damageVehicle(v,maxD*(1-d/R2),b.owner);}
@@ -1863,7 +1906,7 @@ const botsN=CFG.training?5:CFG.players-1;
 for(let i=0;i<botsN;i++){const b=mk(false,true,false,0);b.name=(CFG.training?"Trainee ":"Bot")+(i+1);bots.push(b)}
 if(CFG.training)CFG.players=6;
 }
-bots.forEach(b=>{if(b&&b.isBot)b.kills=0;});
+bots.forEach(b=>{if(b&&b.isBot){b.kills=0;refreshBotNameTag(b);}});
 S={t:0,bombs:[],drops:[],nextDrop:35,p:mk(true,false,false,playerTeam),bots:bots,bul:[],obs:[],walls:[],loot:[],kills:0,over:false,piece:0,fx:[],roads:[],vehs:[],
 st:{r:R*1.3,tr:R*1.3,next:75},bus:{x:-R-70,z:rnd(-60,60)},
 cfg:{players:CFG.players,map:mp.n,wx:WX.find(w=>w.id===CFG.wx).n},
@@ -1873,13 +1916,16 @@ placeObstacles(mp);
 // Start a portion of hostile bots on rooftops so roof fights happen throughout the match.
 if(S.ladders&&S.ladders.length){
  const roofCandidates=S.ladders.slice().sort(()=>Math.random()-.5);
- const rooftopBots=CFG.mode==="teams"?S.bots.filter(b=>b.isEnemy):S.bots;
- const count=Math.min(Math.max(2,Math.ceil(rooftopBots.length*.32)),roofCandidates.length,rooftopBots.length);
+ const rooftopBots=S.bots.slice();
+ for(let ri=rooftopBots.length-1;ri>0;ri--){const rj=Math.floor(Math.random()*(ri+1));[rooftopBots[ri],rooftopBots[rj]]=[rooftopBots[rj],rooftopBots[ri]];}
+ const count=Math.min(Math.max(3,Math.ceil(rooftopBots.length*.72)),roofCandidates.length,rooftopBots.length);
  for(let i=0;i<count;i++){
   const b=rooftopBots[i],l=roofCandidates[i];if(!b||!l)continue;
+  b.rooftopSquad=true;b.roofSquadId=Math.floor(i/3);b.roofPatrolAt=0;b.roofHome=l;
   b.x=l.roofX+rnd(-2.2,2.2);b.z=l.roofZ+rnd(-2.2,2.2);b.y=l.roofY;b.vy=0;b.ph="land";b.fallStartY=null;
   b.tx=b.x;b.tz=b.z;b.tt=0;b.m.position.set(b.x,b.y,b.z);
  }
+ for(let i=count;i<rooftopBots.length;i++)rooftopBots[i].rooftopSquad=false;
 }
 if(SAVE.eq>=0&&SAVE.fruits.includes(SAVE.eq))S.p.fr=SAVE.eq;
 if(CFG.ctf)setupCTF();
@@ -1916,9 +1962,10 @@ if(!e||!e.alive)continue;
 if(e.downed){
 e.downTimer-=dt;
 if(e.downTimer<=0){
-e.downed=false;
-if(e.pl){msg("⏱ You bled out!");deathPlacement=countEnemiesAlive()+1;e.alive=false;if(e.m)e.m.visible=false;showDeathUI();}
-else{e.alive=false;if(e.m)e.m.visible=false;killFeed("BLEED","ALLY","",'','ally');}
+const downedKiller=e.downedBy||null;
+e.downed=false;e.downedBy=null;
+if(e.pl){msg("⏱ You bled out!");deathPlacement=countEnemiesAlive()+1;e.alive=false;if(e.m)e.m.visible=false;if(downedKiller)awardElimination(e,downedKiller);showDeathUI();}
+else{e.alive=false;if(e.m)e.m.visible=false;if(downedKiller)awardElimination(e,downedKiller);killFeed("BLEED",e.name||"ALLY","",downedKiller?(downedKiller.isAlly?'ally':'enemy'):'','ally');}
 }
 continue;
 }
@@ -1957,7 +2004,8 @@ if(S&&S.p&&S.bots&&CFG.mode==="teams"&&!CFG.ctf&&!specMode&&S.p.alive&&!S.p.down
 if(p.alive&&!p.downed){
 let playerLock=null;
 const prevX=p.x,prevZ=p.z;
-if(p.ph==="bus"){p.x=B.x;p.z=B.z;p.y=80}
+if(p.zipline){updateZiplineRide(p,dt,false);p.sprint=false;}
+else if(p.ph==="bus"){p.x=B.x;p.z=B.z;p.y=80}
 else if(p.veh){
 const v=p.veh;
 if(p.vehicleRole==="driver"){
@@ -2028,6 +2076,8 @@ for(let bi=0;bi<S.bots.length;bi++){
 const b=S.bots[bi];
 if(!b||!b.alive||b.isRemote||!b.isBot)continue;
 if(b.veh){if(b.vehicleRole==="passenger")continue;else continue;}
+if(b.zipline){updateZiplineRide(b,dt,true);continue;}
+b.ziplineCooldown=Math.max(0,(b.ziplineCooldown||0)-dt);
 // Visible ladder climb animation: bots travel upward instead of teleporting onto roofs.
 if(b.ph==="climb"&&b.roofClimb){
  const c=b.roofClimb,step=8*dt,dir=Math.sign(c.toY-b.y);
@@ -2047,39 +2097,78 @@ const dToP=Math.hypot(b.x-p.x,b.z-p.z);
 if(dToP>150&&(frameCount+bi)%3!==0)continue;
 if(b.ph==="bus"){b.x=B.x;b.z=B.z;b.y=80;if(S.t>=b.jt||B.x>R+50){jump(b);b.tx=rnd(-R*.6,R*.6);b.tz=rnd(-R*.6,R*.6)}continue}
 if(b.ph==="fall"){const ax=b.tx-b.x,az=b.tz-b.z,al=Math.hypot(ax,az)||1;b.x+=ax/al*14*dt;b.z+=az/al*14*dt;phys(b,dt);continue}
-b.cd-=dt;b.tt-=dt;if(b.fz>0){phys(b,dt);continue}
-if(b.tt<=0){b.tt=rnd(2,5);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fruit":"gun");
-if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
+b.cd-=dt;b.tt-=dt;b.botNadeWait=Math.max(0,(b.botNadeWait||0)-dt);b.botC4Wait=Math.max(0,(b.botC4Wait||0)-dt);if(b.fz>0){phys(b,dt);continue}
+if(b.tt<=0){b.tt=rnd(2.6,4.8);b.want=b.ammo<8?"ammo":(b.fr<0&&Math.random()<.85?"fruit":"gun");
+if(b.rooftopSquad&&b.y>2.5&&S.ladders&&S.ladders.length){
+ let roof=null,roofDist=Infinity;
+ for(const l of S.ladders){const d=Math.hypot(b.x-l.roofX,b.z-l.roofZ);if(d<roofDist){roofDist=d;roof=l;}}
+ if(roof){const spread=3.4;b.roofHome=roof;b.tx=roof.roofX+rnd(-spread,spread);b.tz=roof.roofZ+rnd(-spread,spread);}
+ else{b.tx=b.x+rnd(-3,3);b.tz=b.z+rnd(-3,3);}
+}else if(Math.hypot(b.x,b.z)>st.r*.8){b.tx=rnd(-30,30);b.tz=rnd(-30,30);}else{b.tx=b.x+rnd(-70,70);b.tz=b.z+rnd(-70,70);}
 }
 if(currentWeapon(b).t!==0&&b.ammo<=0&&b.reloading<=0)reloadWeapon(b);
-let tg=null,bd=115;
+let tg=null,bd=115,tgScore=Infinity;
 for(const o of all){
-if(!o||o===b||!o.alive||o.ph!=="land"||o.downed)continue;
+if(!o||o===b||!o.alive||(o.ph!=="land"&&o.ph!=="zipline")||o.downed)continue;
 if(o.pl&&(o.invis||specMode))continue;
 if(CFG.mode==="teams"){
   if(b.isAlly&&(o.pl||o.isAlly))continue;
   if(b.isEnemy&&o.isEnemy)continue;
 }
-const d=Math.hypot(o.x-b.x,o.z-b.z);const rooftopPlayerPriority=o.pl&&p.y>2&&d<100;if(rooftopPlayerPriority||d<bd){bd=d;tg=o}
+const d=Math.hypot(o.x-b.x,o.z-b.z);
+const rooftopPriority=b.rooftopSquad&&o.y>2?0:(b.rooftopSquad?34:0);
+const score=d+rooftopPriority;
+const rooftopPlayerPriority=o.pl&&p.y>2&&d<100;
+if((rooftopPlayerPriority&&score<tgScore)|| (d<115&&score<tgScore)){tgScore=score;bd=d;tg=o;}
 }
 // Bots actively seek the ladder attached to the target's building and climb both up and down.
 let ladderTravel=false;
-if(tg&&Math.abs((tg.y||0)-(b.y||0))>2&&S.ladders&&S.ladders.length){
+// Climb only when a real opponent is on another level. Rooftop patrol is a
+// separate idle behaviour, so bots no longer bounce endlessly up and down.
+const targetNeedsLevelChange=!!(tg&&Math.abs((tg.y||0)-(b.y||0))>2.2);
+const idleRoofPatrol=!!(b.rooftopSquad&&!tg&&b.y<2.5);
+if((targetNeedsLevelChange||idleRoofPatrol)&&S.ladders&&S.ladders.length){
  let ladderGoal=null,score=Infinity;
  for(const ladder of S.ladders){
    const fromBot=Math.hypot(b.x-ladder.x,b.z-ladder.z);
-   const toTarget=Math.hypot(tg.x-ladder.roofX,tg.z-ladder.roofZ);
-   const candidate=fromBot+Math.min(90,toTarget*1.35);
+   const toTarget=(targetNeedsLevelChange&&tg)?Math.hypot(tg.x-ladder.roofX,tg.z-ladder.roofZ):0;
+   const candidate=fromBot+(targetNeedsLevelChange?Math.min(110,toTarget*1.5):0);
    if(candidate<score){score=candidate;ladderGoal=ladder;}
  }
  if(ladderGoal){
-   ladderTravel=true;b.tx=ladderGoal.x;b.tz=ladderGoal.z;
-   const ld=Math.hypot(b.x-ladderGoal.x,b.z-ladderGoal.z);
-   if(ld<3.4){
-     const up=tg.y>b.y;
-     b.roofClimb={toX:up?ladderGoal.roofX:ladderGoal.baseX,toZ:up?ladderGoal.roofZ:ladderGoal.baseZ,toY:up?ladderGoal.roofY:0};
-     b.ph="climb";b.tx=b.x;b.tz=b.z;b.vy=0;
+   const up=idleRoofPatrol||!tg||tg.y>b.y;
+   const destinationY=up?ladderGoal.roofY:0;
+   // If already on the correct level, leave the ladder alone and fight.
+   if(Math.abs(b.y-destinationY)>2.2){
+     ladderTravel=true;b.tx=ladderGoal.x;b.tz=ladderGoal.z;
+     const ld=Math.hypot(b.x-ladderGoal.x,b.z-ladderGoal.z);
+     if(ld<3.4){
+       b.roofClimb={toX:up?ladderGoal.roofX:ladderGoal.baseX,toZ:up?ladderGoal.roofZ:ladderGoal.baseZ,toY:destinationY};
+       b.ph="climb";b.tx=b.x;b.tz=b.z;b.vy=0;
+     }
    }
+ }
+}
+let ziplineTravel=false;
+// Bots deliberately look for nearby roof-to-roof ziplines when the far endpoint
+// gives them a meaningful shortcut toward an opponent.
+if(tg&&S.ziplines&&S.ziplines.length&&b.ziplineCooldown<=0){
+ let bestZip=null,bestDir=1,bestStart=null,bestScore=Infinity;
+ const nowDist=Math.hypot(tg.x-b.x,tg.z-b.z);
+ for(const line of S.ziplines){
+  for(const dir of [1,-1]){
+   const start=dir===1?line.a:line.b,endp=dir===1?line.b:line.a;
+   const from=Math.hypot(b.x-start.x,b.z-start.z);
+   const to=Math.hypot(tg.x-endp.x,tg.z-endp.z);
+   if(from>96||Math.abs((b.y||0)-start.floorY)>5||to>nowDist-6)continue;
+   const score=from+to*.42;
+   if(score<bestScore){bestScore=score;bestZip=line;bestDir=dir;bestStart=start;}
+  }
+ }
+ if(bestZip&&bestStart){
+  const near=Math.hypot(b.x-bestStart.x,b.z-bestStart.z);
+  b.tx=bestStart.x;b.tz=bestStart.z;ziplineTravel=true;ladderTravel=false;
+  if(near<3.8){startZiplineRide(b,bestZip,bestDir);continue;}
  }
 }
 let reviveGoal=null;
@@ -2133,7 +2222,7 @@ if(CFG.mode==="teams"&&b.isAlly&&hasPerk("speed"))teamSp=1.05;
 // Older version movement: 6 units/sec, with the original sprint boost.
 const bsp=6*(b.sprint?1.55:1)*teamSp;
 b.x+=ax/al*bsp*dt;b.z+=az/al*bsp*dt;resolve(b);phys(b,dt);
-if(tg&&!reviveGoal&&!boardVeh&&!ladderTravel){
+if(tg&&!reviveGoal&&!boardVeh&&!ladderTravel&&!ziplineTravel){
   const tx=tg.x-b.x,tz=tg.z-b.z,td=Math.hypot(tx,tz)||1;
   b.yaw=Math.atan2(-tx,-tz);
   if(!fleeing&&!(ctfBusy&&(b.carrying||td>38))){
@@ -2145,8 +2234,9 @@ if(tg&&!reviveGoal&&!boardVeh&&!ladderTravel){
   }
   // Older version: bots shoot consistently inside 45 units with modest spread.
   if(bd<62&&!fleeing&&Math.abs((tg.y||0)-(b.y||0))<42){
-    shoot(b,b.yaw+rnd(-.075,.075));
+    b.fireY=(tg.y||0)+1.25;shoot(b,b.yaw+rnd(-.075,.075));b.fireY=null;
   }
+  // Bots never use bombs: no grenades and no C4.
 }
 else if(!boardVeh&&!ladderTravel)b.yaw=Math.atan2(-ax,-az);
 if(tg&&!reviveGoal&&b.fr>=0&&b.fcd<=0){const useR=(b.fr===1||b.fr===3)?40:(b.fr===4?20:60);if(bd<useR&&Math.random()<.04)power(b);}
@@ -2163,13 +2253,17 @@ pick(b);
 if(!CFG.ctf)for(const e of all){
 if(!e||!e.alive||e.ph!=="land"||e.downed)continue;
 if(e.pl&&(e.invis||specMode))continue;
-if(Math.hypot(e.x,e.z)>st.r)dmg(e,7*dt,null);
+if(Math.hypot(e.x,e.z)>st.r){
+  e.lastDamageCause="storm";
+  dmg(e,(e.pl?10:14)*dt,null);
+  e.lastDamageCause="storm";
+}
 }
 
 for(const bl of S.bul){
 if(bl.lockTarget){
   const target=bl.lockTarget;
-  if(target.alive&&!target.downed&&target.ph==="land"&&!(target.pl&&(target.invis||specMode))){
+  if(target.alive&&!target.downed&&(target.ph==="land"||target.ph==="zipline")&&!(target.pl&&(target.invis||specMode))){
     const critical=bl.y>=target.y+2.1;
     dmg(target,bl.d*(critical?2:1),bl.o);
     if(critical&&target!==S.p&&bl.o&&bl.o.pl)hitMarker(true);
@@ -2202,7 +2296,7 @@ if(vd<2.15&&bl.y>=(v.y||0)&&bl.y<=vehicleTop){
 }
 if(bl.dead)continue;
 for(const e of all){
-if(!e||!e.alive||e.ph!=="land"||e===bl.o||e.downed)continue;
+if(!e||!e.alive||(e.ph!=="land"&&e.ph!=="zipline")||e===bl.o||e.downed)continue;
 if(Math.hypot(e.x-bl.x,e.z-bl.z)>=.9)continue;
 if(e.pl&&(e.invis||specMode))continue;
 const bodyTop=e.y+2.4;
@@ -2294,18 +2388,21 @@ if(eb)eb.onclick=()=>{
 };
 }
 
-function buildPodiumStage(win){
+function buildPodiumStage(win,playerPlace){
  if(!S||!scene)return;
  if(S.podiumGroup)scene.remove(S.podiumGroup);
  const group=new THREE.Group();S.podiumGroup=group;S.podiumChars=[];S.podiumConfetti=[];
  const mat=(c,metal=0,rough=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
  const floor=new THREE.Mesh(new THREE.BoxGeometry(25,.6,13),mat(0x202638,.25,.45));floor.position.set(0,-.45,0);group.add(floor);
  const podiums=[{x:0,h:2.35,c:0xfacc15},{x:-5.2,h:1.55,c:0xb7791f},{x:5.2,h:1.15,c:0x94a3b8}];
- const ranked=[{e:S.p,name:"YOU",kills:S.kills,player:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({e:b,name:b.name||"Bot",kills:b.kills||0}))].sort((a,b)=>b.kills-a.kills || (a.player?-1:b.player?1:String(a.name).localeCompare(String(b.name))));
+ const ranked=[{e:S.p,name:"YOU",place:playerPlace,player:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({e:b,name:b.name||"Bot",place:Number.isFinite(b.finishPlace)?b.finishPlace:(b.alive?1e6:1e6)}))].sort((a,b)=>a.place-b.place || (a.player?-1:b.player?1:String(a.name).localeCompare(String(b.name))));
  for(let i=0;i<3;i++){
   const q=podiums[i],step=new THREE.Mesh(new THREE.BoxGeometry(4.4,q.h,3.7),mat(q.c,.35,.32));step.position.set(q.x,q.h/2,-.3);group.add(step);
   const label=new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,3.25),mat(i===1?0xffe27a:0xe2e8f0,.55,.25));label.position.set(q.x,q.h+.05,-.3);group.add(label);
-  const item=ranked[i]||ranked[0];if(item&&item.e&&item.e.m){const avatar=item.e.m.clone(true);avatar.position.set(q.x,q.h+.1,1.0);avatar.rotation.y=Math.PI;avatar.scale.setScalar(1.15);avatar.userData={armL:avatar.children[2],armR:avatar.children[3],torso:avatar.children[4],head:avatar.children[5]};group.add(avatar);S.podiumChars.push({m:avatar,champ:i===0&&!!item.player,phase:i*.9,baseY:q.h+.1});}
+  const item=ranked[i]||ranked[0];if(item&&item.e&&item.e.m){
+   if(!item.player){item.e.championPose=true;item.e.emoteLabel="CHAMPION";item.e.emoteUntil=Infinity;}
+   const avatar=item.e.m.clone(true);avatar.position.set(q.x,q.h+.1,1.0);avatar.rotation.y=Math.PI;avatar.scale.setScalar(1.15);avatar.userData={armL:avatar.children[2],armR:avatar.children[3],torso:avatar.children[4],head:avatar.children[5]};group.add(avatar);S.podiumChars.push({m:avatar,champ:i===0&&!!item.player,bot:!item.player,name:item.name,phase:i*.9,baseY:q.h+.1});
+  }
  }
  // Large winner's trophy on the front edge of the centre step.
  const gold=mat(0xffd447,.8,.2),cup=new THREE.Group();
@@ -2324,9 +2421,9 @@ const elapsed=Math.round((performance.now()-S.stats.startTime)/1000);
 const rows=$("#statsRows");
 if(!rows)return;
 const dist=Math.round(S.stats.distance);
-const podium=[{name:"YOU",kills:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",kills:b.kills||0,me:false}))].sort((a,b)=>b.kills-a.kills || (a.me?-1:b.me?1:String(a.name).localeCompare(String(b.name)))).slice(0,3);
+const podium=[{name:"YOU",place:pl,elims:S.kills,me:true},...S.bots.filter(b=>b&&b.isBot).map(b=>({name:b.name||"Bot",place:Number.isFinite(b.finishPlace)?b.finishPlace:(b.alive?1e6:1e6),elims:b.kills||0,me:false}))].sort((a,b)=>a.place-b.place || (a.me?-1:b.me?1:String(a.name).localeCompare(String(b.name)))).slice(0,3);
 rows.innerHTML=`
-<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.25rem;font-weight:1000;color:#fff;margin-top:5px;animation:champPulse .8s ease-in-out infinite alternate">${podium[0]&&podium[0].me?"🏆 ELIMINATION LEADER! 🎉":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.kills} elims</small></div>`).join("")}</div></div>
+<div style="margin:10px 0 16px;padding:14px;border:1px solid #ffb020;border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.18),rgba(139,92,246,.12));text-align:center"><div style="font-weight:1000;letter-spacing:2px;color:#ffd36a">🏆 LERISTRIKE PODIUM</div><div style="font-size:1.25rem;font-weight:1000;color:#fff;margin-top:5px;animation:champPulse .8s ease-in-out infinite alternate">${pl===1?"🏆 MATCH WINNER! 🎉":"🏁 MATCH FINISHED"}</div><div style="display:flex;align-items:end;justify-content:center;gap:8px;margin-top:12px">${podium.map((v,i)=>`<div style="flex:1;max-width:110px"><div style="font-size:1.4rem">${["🥇","🥈","🥉"][i]}</div><b style="font-size:.8rem">${v.name}${v.me?" · YOU":""}</b><div style="height:${[76,54,36][i]}px;margin-top:5px;border-radius:7px 7px 0 0;background:${["linear-gradient(#facc15,#a16207)","linear-gradient(#d1d5db,#64748b)","linear-gradient(#d97706,#78350f)"][i]};display:grid;place-items:center;color:#111;font-weight:900">${i+1}</div><small>${v.elims} elims</small></div>`).join("")}</div></div>
 <div class="srow"><span>Result</span><b>${win?"🏆 VICTORY":"#"+pl}</b></div>
 ${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.score[1]}</b></div>`:""}
 <div class="srow"><span>Kills</span><b>${S.kills}</b></div>
@@ -2335,8 +2432,37 @@ ${CFG.ctf?`<div class="srow"><span>Flag score</span><b>${S.score[0]} – ${S.sco
 <div class="srow"><span>Distance walked</span><b>${dist}u</b></div>
 <div class="srow"><span>Time survived</span><b>${elapsed}s</b></div>
 <div class="srow"><span>Lerocoins earned</span><b>+${S.earned||0} 🪙</b></div>
+<div style="margin:16px 0 7px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-weight:1000;color:#7ddcff;letter-spacing:1px">📈 CAREER TOTALS</div>
+<div class="srow"><span>Matches played</span><b>${SAVE.careerStats.matches}</b></div>
+<div class="srow"><span>Career wins</span><b>${SAVE.careerStats.wins}</b></div>
+<div class="srow"><span>Eliminations</span><b>${SAVE.careerStats.eliminations}</b></div>
+<div class="srow"><span>Average placement</span><b>${SAVE.careerStats.matches?(SAVE.careerStats.totalPlacement/SAVE.careerStats.matches).toFixed(1):'—'}</b></div>
+<div class="srow"><span>Top 3 finishes</span><b>${SAVE.careerStats.topThreeFinishes}</b></div>
+<div class="srow"><span>Current win streak</span><b>${SAVE.careerStats.currentWinStreak}</b></div>
+<div class="srow"><span>Best win streak</span><b>${SAVE.careerStats.bestWinStreak}</b></div>
 `;
 const st=$("#statsScreen");if(st)st.style.display='flex';
+}
+
+function showCareerStats(){
+ const c=SAVE.careerStats||{matches:0,wins:0,totalPlacement:0,bestPlacement:0,topThreeFinishes:0,eliminations:0,currentWinStreak:0,bestWinStreak:0};
+ const avg=c.matches?(c.totalPlacement/c.matches).toFixed(1):'—';
+ const rate=c.matches?Math.round(c.wins/c.matches*100)+'%':'—';
+ const rows=$("#statsRows");if(!rows)return;
+ $("#statsTitle").textContent="CAREER STATISTICS";
+ $("#statsClose").textContent="BACK";
+ rows.innerHTML=`
+ <div class="srow"><span>Matches played</span><b>${c.matches}</b></div>
+ <div class="srow"><span>Wins</span><b>${c.wins}</b></div>
+ <div class="srow"><span>Win rate</span><b>${rate}</b></div>
+ <div class="srow"><span>Eliminations</span><b>${c.eliminations}</b></div>
+ <div class="srow"><span>Average placement</span><b>${avg}</b></div>
+ <div class="srow"><span>Best placement</span><b>${c.bestPlacement?('#'+c.bestPlacement):'—'}</b></div>
+ <div class="srow"><span>Recent placements</span><b>${c.placementHistory&&c.placementHistory.length?c.placementHistory.slice(0,8).map(n=>'#'+n).join(' · '):'—'}</b></div>
+ <div class="srow"><span>Top 3 finishes</span><b>${c.topThreeFinishes}</b></div>
+ <div class="srow"><span>Current win streak</span><b>${c.currentWinStreak}</b></div>
+ <div class="srow"><span>Best win streak</span><b>${c.bestWinStreak}</b></div>`;
+ const panel=$("#statsScreen");if(panel)panel.style.display='flex';
 }
 
 function end(win,pl){
@@ -2349,8 +2475,12 @@ if(CFG.mode==="teams"&&!CFG.ctf){
   if(enemiesAlive===0)win=true;
   if(alliesAlive===0&&enemiesAlive>0)win=false;
 }
+S.playerFinishPlace=Number.isFinite(pl)?pl:(win?1:countEnemiesAlive()+1);
+// Bots still alive when the match ends rank ahead of eliminated bots; their eliminations never affect position.
+const aliveAtEnd=S.bots.filter(b=>b&&b.isBot&&b.alive).sort((a,b)=>(b.hp||0)-(a.hp||0));
+aliveAtEnd.forEach((b,i)=>{if(!Number.isFinite(b.finishPlace)||b.finishPlace===1e6)b.finishPlace=i+1;});
 if(win&&S.p){S.p.championPose=true;S.p.emoteLabel="CHAMPION";S.p.emoteUntil=Infinity;}
-if(win)buildPodiumStage(true);
+buildPodiumStage(!!win,S.playerFinishPlace);
 const mp=MAPS.find(m=>m.id===CFG.map),wx=WX.find(w=>w.id===CFG.wx);
 let royBonus=0;
 if(win){royBonus=Math.round((100+CFG.players*10)*wx.mult*mp.mult);earn(royBonus);}
@@ -2368,6 +2498,14 @@ if(q.prog>=q.goal){q.prog=q.goal;q.done=true;qBonus+=q.reward;}
 if(qBonus>0)earn(qBonus);
 }
 
+const career=SAVE.careerStats;
+const careerPlace=Number.isFinite(S.playerFinishPlace)?S.playerFinishPlace:(Number.isFinite(pl)?pl:0);
+career.matches++;
+career.wins+=win?1:0;
+career.eliminations+=Math.max(0,Number(S.kills)||0);
+if(careerPlace>0){career.totalPlacement+=careerPlace;career.bestPlacement=career.bestPlacement?Math.min(career.bestPlacement,careerPlace):careerPlace;if(careerPlace<=3)career.topThreeFinishes++;career.placementHistory.unshift(careerPlace);career.placementHistory=career.placementHistory.slice(0,20);}
+career.currentWinStreak=win?career.currentWinStreak+1:0;
+career.bestWinStreak=Math.max(career.bestWinStreak,career.currentWinStreak);
 const entry={mode:CFG.ctf?"ctf":CFG.mode,players:CFG.players,teamSize:CFG.teamSize,map:mp.n,wx:wx.n,kills:S.kills,win:!!win,coins:S.earned,ts:Date.now()};
 SAVE.leaderboard.push(entry);
 const rank=(a,b)=>(b.win-a.win)||(b.kills-a.kills)||(b.coins-a.coins);
@@ -2429,7 +2567,7 @@ e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.
 if(e.downed){if(e.m)e.m.rotation.z=Math.PI/2;}else{if(e.m)e.m.rotation.z=0;}
 }
 if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;if(v.m.userData.rotor)v.m.userData.rotor.rotation.y+=v.driver?.6:.04;}
-if(S.podiumScene){const t=performance.now()*.001;for(const c of S.podiumChars||[]){const u=c.m.userData;u.armL.rotation.set(3.05+Math.sin(t*8+c.phase)*.12,-.3,-.25);u.armR.rotation.set(3.05-Math.sin(t*8+c.phase)*.12,.3,.25);u.torso.rotation.z=Math.sin(t*6+c.phase)*.045;c.m.position.y=c.baseY+(Math.abs(Math.sin(t*7+c.phase))*.08); }for(const q of S.podiumConfetti||[]){q.m.position.y=1+((t*q.speed+q.phase*2)%11);q.m.position.x+=Math.sin(t*1.7+q.phase)*.002;q.m.rotation.x+=.025*q.speed;q.m.rotation.z+=.018*q.speed;}}
+if(S.podiumScene){const t=performance.now()*.001;for(const c of S.podiumChars||[]){const u=c.m.userData;const bounce=c.bot ? 0.17 : 0.10;u.armL.rotation.set(3.05+Math.sin(t*8+c.phase)*.18,-.3,-.32);u.armR.rotation.set(3.05-Math.sin(t*8+c.phase)*.18,.3,.32);u.torso.rotation.z=Math.sin(t*6+c.phase)*.055;c.m.position.y=c.baseY+(Math.abs(Math.sin(t*(c.bot?9:7)+c.phase))*bounce); }for(const q of S.podiumConfetti||[]){q.m.position.y=1+((t*q.speed+q.phase*2)%11);q.m.position.x+=Math.sin(t*1.7+q.phase)*.002;q.m.rotation.x+=.025*q.speed;q.m.rotation.z+=.018*q.speed;}}
 updateLockMarker();
 const[fx,fz]=fwd(yaw);
 if(S.podiumScene){
@@ -2681,9 +2819,12 @@ $("#pw").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation(
 $("#eb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S.p.alive){if(S.p.veh)exitVehAction(S.p);else if(!S.p.downed){if(useNearbyLadder(S.p)){}else if(nearBomb(S.p,3.2))K.e=true;else enterVeh(S.p);}}},{passive:false});
 $("#eb").addEventListener("touchend",()=>{K.e=false});
 $("#eb").addEventListener("touchcancel",()=>{K.e=false});
-$("#nadeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)throwNade(S.p,22)},{passive:false});
-$("#c4B").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)placeC4(S.p)},{passive:false});
-$("#detB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)detonateAll(S.p)},{passive:false});
+$("#nadeB").addEventListener("click",e=>{e.preventDefault();if(run&&S)throwNade(S.p,22)});
+$("#c4B").addEventListener("click",e=>{e.preventDefault();if(run&&S)placeC4(S.p)});
+$("#detB").addEventListener("click",e=>{e.preventDefault();if(run&&S)detonateAll(S.p)});
+$("#nadeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S)throwNade(S.p,22)},{passive:false});
+$("#c4B").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S)placeC4(S.p)},{passive:false});
+$("#detB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run&&S)detonateAll(S.p)},{passive:false});
 $("#ib").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleInvis();},{passive:false});
 $("#cb").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)spawnMyCar();},{passive:false});
 $("#scopeB").addEventListener("touchstart",e=>{e.preventDefault();e.stopPropagation();if(run)toggleScope();},{passive:false});
@@ -2699,7 +2840,8 @@ $("#forfeitBtn").onclick=()=>{
   let place=CFG.mode==="teams"?countEnemiesAlive()+1:S.bots.filter(b=>b&&b.alive&&b.isBot).length+1;
   end(false,place);
 };
-$("#statsClose").onclick=()=>{const st=$("#statsScreen");if(st)st.style.display='none';};
+$("#statsClose").onclick=()=>{const st=$("#statsScreen");if(st)st.style.display='none';const title=$("#statsTitle");if(title)title.textContent="MATCH RESULTS";const close=$("#statsClose");if(close)close.textContent="CONTINUE";};
+const careerBtn=$("#careerBtn");if(careerBtn)careerBtn.onclick=showCareerStats;
 
 function renderShop(){
 setText("#cn",String(SAVE.coins));const d=c=>c?"disabled":"";
@@ -2850,6 +2992,8 @@ $("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;
 $("#startBtn").onclick=()=>{
 const ov=$("#ov");if(ov)ov.style.display="none";
 const sc=$("#statsScreen");if(sc)sc.style.display="none";
+const statsTitle=$("#statsTitle");if(statsTitle)statsTitle.textContent="MATCH RESULTS";
+const statsClose=$("#statsClose");if(statsClose)statsClose.textContent="CONTINUE";
 yaw=0;pitch=.15;T.mx=T.my=0;jT=null;lT=null;mx=0;my=0;fire=false;fbTouchId=null;sprintHeld=false;sbTouchId=null;jbTouchId=null;
 lowPerfMode=false;slowFrames=0;paused=false;specMode=false;deathPlacement=0;scoped=false;streak=0;reviveHold=0;reviveTarget=null;
 const pm=$("#pauseMenu");if(pm)pm.style.display="none";
@@ -3013,6 +3157,175 @@ function toggleMute(){MUSIC.muted=!MUSIC.muted;try{localStorage.setItem('leristr
 let __audioUnlocked=false;
 document.addEventListener('click',()=>{if(__audioUnlocked)return;__audioUnlocked=true;if(!MUSIC.ctx)initAudio();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')MUSIC.ctx.resume().catch(()=>{});},{capture:true});
 document.addEventListener('touchstart',()=>{if(__audioUnlocked)return;__audioUnlocked=true;if(!MUSIC.ctx)initAudio();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')MUSIC.ctx.resume().catch(()=>{});},{passive:true,capture:true});
+
+
+/* ---------- ROOFTOP DETAIL + ZIPLINE NETWORK ---------- */
+function decorateExistingBuildings(){
+ if(!S||!S.obs)return;
+ const glass=new THREE.MeshStandardMaterial({color:0x9eeaff,emissive:0x285a70,emissiveIntensity:.35,roughness:.22,metalness:.18});
+ const dark=new THREE.MeshStandardMaterial({color:0x252d35,roughness:.72,metalness:.22});
+ const trim=new THREE.MeshStandardMaterial({color:0xe3d2b4,roughness:.8});
+ const doorMat=new THREE.MeshStandardMaterial({color:0x51372b,roughness:.82});
+ const roofMat=new THREE.MeshStandardMaterial({color:0x59636b,roughness:.86,metalness:.12});
+ let idx=0;
+ for(const o of S.obs){
+  if(o.kind!=="building"||!o.m||o.m.userData.zipFacadeDone)continue;
+  const root=o.m,rad=Math.max(4.8,Math.min(7.2,o.r||5.2)),h=Math.max(7,o.roofY||10);
+  root.userData.zipFacadeDone=true;
+  const box=(w,hh,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;};
+  const front=rad*.94;
+  // A proper entrance, porch canopy, supports and framed shop/house windows.
+  box(1.35,2.3,.16,doorMat,-rad*.28,1.15,front+.11);
+  box(1.62,.12,.2,trim,-rad*.28,2.34,front+.12);
+  box(2.75,.18,1.35,roofMat,-rad*.28,2.75,front+.68);
+  for(const sx of [-1,1])box(.12,2.2,.12,dark,-rad*.28+sx*1.28,1.35,front+.67);
+  for(const wx of [-rad*.62,rad*.38]){
+   const wy=Math.min(h-2.1,Math.max(3.3,h*.48));
+   box(1.55,1.5,.15,dark,wx,wy,front+.12);
+   box(1.3,1.24,.08,glass,wx,wy,front+.22);
+   box(1.4,.09,.1,trim,wx,wy,front+.28);
+   box(.09,1.32,.1,trim,wx,wy,front+.28);
+   box(.09,1.32,.1,trim,wx+1.31,wy,front+.28);
+   box(1.4,.09,.1,trim,wx,wy-.62,front+.28);
+   box(.07,1.2,.06,dark,wx,wy,front+.32);
+  }
+  // Side windows and corner trim make all four sides read as a finished building.
+  for(const side of [-1,1]){
+   for(const yy of [Math.max(3,h*.32),Math.max(5,h*.68)]){
+    box(.14,1.2,1.5,dark,side*(rad+.08),yy,-.4);
+    box(.08,.98,1.25,glass,side*(rad+.17),yy,-.4);
+   }
+   box(.16,.22,rad*1.9,trim,side*(rad+.08),h*.18,0);
+  }
+  box(rad*1.92,.2,.18,trim,0,h-.45,front);
+  // Rooftop ventilation, water tank and access hatch help break up plain roof slabs.
+  box(1.2,.7,1.1,roofMat,rad*.48,h+.48,-rad*.35);
+  box(1.5,.18,1.4,dark,rad*.48,h+.91,-rad*.35);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.25,12),roofMat);tank.position.set(-rad*.48,h+.65,-rad*.35);root.add(tank);
+  const hatch=box(1.25,.12,1.3,trim,-rad*.42,h+.18,rad*.35);
+  if(idx%3===0){box(2.1,.32,.22,trim,0,h+.25,-rad*.84);box(1.2,.08,.08,dark,0,h+.43,-rad*.84);}
+  idx++;
+ }
+}
+
+function makeZipAnchor(root,x,y,z,dirX,dirZ){
+ const metal=new THREE.MeshStandardMaterial({color:0x56616b,metalness:.78,roughness:.32});
+ const glow=new THREE.MeshStandardMaterial({color:0x66e0ff,emissive:0x1685aa,emissiveIntensity:1.3});
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.35,8),metal);mast.position.set(x,y+1.15,z);root.add(mast);
+ const cross=new THREE.Mesh(new THREE.BoxGeometry(1.15,.13,.13),metal);cross.position.set(x,y+2.25,z);cross.rotation.y=Math.atan2(dirX,dirZ);root.add(cross);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),glow);lamp.position.set(x,y+2.4,z);root.add(lamp);
+}
+
+function addZiplineNetwork(){
+ if(!S)return;
+ S.ziplines=[];
+ const roofs=(S.ladders||[]).filter(l=>Number.isFinite(l.roofY));
+ if(roofs.length<2)return;
+ const pairs=[];
+ for(let i=0;i<roofs.length;i++)for(let j=i+1;j<roofs.length;j++){
+  const a=roofs[i],b=roofs[j],d=Math.hypot(b.roofX-a.roofX,b.roofZ-a.roofZ);
+  if(d<20||d>125)continue;
+  pairs.push({i,j,d,score:Math.abs(d-54)+Math.random()*8});
+ }
+ pairs.sort((a,b)=>a.score-b.score);
+ const degree=new Map(),used=new Set();
+ const maxLines=Math.min(10,Math.max(5,Math.round(roofs.length*.72)));
+ for(const pair of pairs){
+  if(S.ziplines.length>=maxLines)break;
+  if((degree.get(pair.i)||0)>=3||(degree.get(pair.j)||0)>=3)continue;
+  const key=pair.i+":"+pair.j;if(used.has(key))continue;used.add(key);
+  const la=roofs[pair.i],lb=roofs[pair.j];
+  const dx=lb.roofX-la.roofX,dz=lb.roofZ-la.roofZ,d=pair.d||1;
+  const offA=Math.min(3.8,Math.max(2.3,(la.radius||5)*.62));
+  const offB=Math.min(3.8,Math.max(2.3,(lb.radius||5)*.62));
+  const a={x:la.roofX+dx/d*offA,z:la.roofZ+dz/d*offA,floorY:la.roofY,y:la.roofY+2.4};
+  const b={x:lb.roofX-dx/d*offB,z:lb.roofZ-dz/d*offB,floorY:lb.roofY,y:lb.roofY+2.4};
+  const root=new THREE.Group();scene.add(root);
+  const pts=[];
+  for(let k=0;k<=20;k++){const t=k/20;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-Math.sin(Math.PI*t)*1.35,a.z+(b.z-a.z)*t));}
+  const cable=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x384b5a,transparent:true,opacity:.98}));root.add(cable);
+  const bright=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(v.x,v.y+.035,v.z))),new THREE.LineBasicMaterial({color:0x70dfff,transparent:true,opacity:.48}));root.add(bright);
+  makeZipAnchor(root,a.x,a.floorY,a.z,dx/d,dz/d);makeZipAnchor(root,b.x,b.floorY,b.z,-dx/d,-dz/d);
+  S.ziplines.push({a,b,root,len:d,sourceA:la,sourceB:lb});
+  degree.set(pair.i,(degree.get(pair.i)||0)+1);degree.set(pair.j,(degree.get(pair.j)||0)+1);
+ }
+}
+
+function startZiplineRide(e,line,dir){
+ if(!e||!line||e.zipline||e.downed||e.veh)return false;
+ e.zipline={line,dir:dir>=0?1:-1,u:0};
+ e.ph="zipline";e.vy=0;e.sprint=false;e.fallStartY=null;
+ if(e.pl)msg("🪢 Zipline attached — press E to drop off. You can be shot off!");
+ return true;
+}
+
+function updateZiplineRide(e,dt,isBot){
+ if(!e||!e.zipline)return;
+ const ride=e.zipline,line=ride.line,dir=ride.dir;
+ const len=Math.max(1,line.len||Math.hypot(line.b.x-line.a.x,line.b.z-line.a.z));
+ ride.u=Math.min(1,ride.u+dt*25/len);
+ const t=dir===1?ride.u:1-ride.u;
+ const ax=line.a.x,az=line.a.z,bx=line.b.x,bz=line.b.z;
+ e.x=ax+(bx-ax)*t;e.z=az+(bz-az)*t;
+ e.y=line.a.y+(line.b.y-line.a.y)*t-Math.sin(Math.PI*t)*1.35;
+ const dx=bx-ax,dz=bz-az;e.yaw=Math.atan2(-dx*dir,-dz*dir);
+ if(ride.u>=1){
+  const dest=dir===1?line.b:line.a;
+  e.x=dest.x;e.z=dest.z;e.y=dest.floorY;e.vy=0;e.ph="land";e.zipline=null;e.fallStartY=null;e.ziplineCooldown=6;
+  if(e.pl)msg("Zipline landing — rooftop reached!");
+ }
+}
+
+function dismountZipline(e){
+ if(!e||!e.zipline)return false;
+ e.zipline=null;e.ph="land";e.vy=-4;e.fallStartY=null;e.ziplineCooldown=7;
+ if(e.pl)msg("Dropped from the zipline — watch your landing!");
+ return true;
+}
+
+function useNearbyZipline(e){
+ if(!S||!e||e.downed||e.veh||!S.ziplines)return false;
+ if(e.zipline)return dismountZipline(e);
+ let best=null,bestDir=1,bd=5.6;
+ for(const z of S.ziplines){
+  for(const [pt,dir] of [[z.a,1],[z.b,-1]]){
+   const d=Math.hypot(e.x-pt.x,e.z-pt.z);
+   if(d<bd&&Math.abs((e.y||0)-pt.floorY)<5){bd=d;best=z;bestDir=dir;}
+  }
+ }
+ if(!best)return false;
+ return startZiplineRide(e,best,bestDir);
+}
+
+// Wrap map construction so every rooftop receives facade details and the cable network.
+const _placeObstaclesZiplineBase=placeObstacles;
+placeObstacles=function(mp){
+ _placeObstaclesZiplineBase(mp);
+ decorateExistingBuildings();
+ addZiplineNetwork();
+};
+
+// E / the mobile USE button tries a nearby zipline before using a ladder or vehicle.
+const _useNearbyLadderZiplineBase=useNearbyLadder;
+useNearbyLadder=function(e){
+ if(useNearbyZipline(e))return true;
+ return _useNearbyLadderZiplineBase(e);
+};
+
+// Release zipline visuals on a fresh match so old cables cannot accumulate.
+const _clearAllZiplineBase=clearAll;
+clearAll=function(){
+ if(S&&S.ziplines){for(const z of S.ziplines){if(z.root){scene.remove(z.root);disposeObj(z.root);}}}
+ _clearAllZiplineBase();
+};
+
+// Update the on-screen help text with the zipline control.
+const _newGameZiplineBase=newGame;
+newGame=function(){
+ _newGameZiplineBase();
+ const help=document.querySelector(".keys");
+ if(help&&!help.textContent.includes("Ziplines"))help.textContent+=" Ziplines connect rooftops: approach a glowing cable anchor and press E / USE to ride. Riders can be shot off, and bots use the cable routes too.";
+};
 
 const _origStartMusicHook=document.getElementById('startBtn').onclick;
 document.getElementById('startBtn').onclick=function(e){_origStartMusicHook&&_origStartMusicHook.call(this,e);startMusic();};
