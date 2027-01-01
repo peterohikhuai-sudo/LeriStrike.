@@ -160,16 +160,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #lsOnlineBoard{margin-top:14px;max-height:270px;overflow:auto;border-top:1px solid #34445c;padding-top:10px}
 .lsBoardRow{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #26364d;font-size:13px}.lsBoardRow b:first-child{width:28px;color:#ffd36a}.lsBoardRow span:nth-child(2){flex:1}
 </style>
+<style>
+#lsGateway,#lsOnlineHome{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 20% 20%,#19375b,#080d18 65%);color:#fff;font-family:system-ui;overflow:auto}#lsGateway{align-items:center;justify-content:center;padding:20px}.lsGatePanel{width:min(760px,100%);text-align:center}.lsLogo{font-size:clamp(42px,9vw,82px);font-weight:1000;letter-spacing:-4px;background:linear-gradient(90deg,#ff326d,#ffb020,#28d8ff);color:transparent;background-clip:text}.lsGatePanel>p{letter-spacing:4px;color:#b7c9e3}.lsGateChoices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:30px}.lsGateChoices button{width:min(300px,100%);min-height:190px;border:1px solid #3acbff;border-radius:20px;background:linear-gradient(145deg,#152a45,#0c1424);color:white;padding:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px}.lsGateChoices button span{font-size:42px}.lsGateChoices button b{font-size:21px}.lsGateChoices button small{color:#aebed2;line-height:1.5}.lsGateChoices button:hover{border-color:#ffd34d;transform:translateY(-3px)}#lsOnlineHome{padding:18px;z-index:80}#lsOnlineHome header{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1000px;margin:auto;font-size:22px}#lsOnlineHome nav{max-width:1000px;margin:22px auto;display:flex;gap:9px;flex-wrap:wrap}#lsOnlineHome nav button,#lsOnlineBack,#lsOnlineProfileBtn{border:1px solid #3b789d;background:#12253a;color:#eaf8ff;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}#lsOnlineHome nav button.active{background:#0da7d5;color:#04121b}#lsOnlineContent{max-width:1000px;margin:auto;background:#101c2d;border:1px solid #29425d;border-radius:16px;padding:18px;min-height:260px}#lsOnlineBack{display:block;margin:18px auto}.lsProfileHead{display:flex;align-items:center;gap:12px}.lsProfileHead img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#25364c;border:2px solid #3acbff}.lsUpload{display:inline-block;background:#26364d;padding:10px;border-radius:9px;margin:8px 0;cursor:pointer}.lsUpload input{display:none}#lsAuth button.danger{background:#a52b39;color:#fff}.lsBoardRow img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#26364d}
+</style>
 </head>
 <body>
 <button id="lsAccountBtn">👤 ACCOUNT / LEADERBOARD</button>
 <div id="lsAuth"><div class="panel">
 <h2>LERISTRIKE ONLINE</h2><p>Create a username and password to save your profile and compete on the global leaderboard. No email address is requested.</p>
 <div id="lsAuthForms"><input id="lsUsername" maxlength="18" autocomplete="username" placeholder="Username (3–18 characters)"><input id="lsPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password (at least 8 characters)"><button id="lsSignup">CREATE ACCOUNT</button><button id="lsLogin" class="secondary">LOGIN</button></div>
-<div id="lsLogged" style="display:none"><p>Signed in as <b id="lsWho"></b></p><button id="lsLogout" class="secondary">LOG OUT</button></div>
+<div id="lsLogged" style="display:none"><div class="lsProfileHead"><img id="lsAvatarPreview" alt="Profile picture" src=""><div><p>Signed in as <b id="lsWho"></b></p><small>Manage your online profile</small></div></div><label class="lsUpload">🖼️ Choose profile picture<input id="lsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><input id="lsEditUsername" maxlength="18" placeholder="New username"><button id="lsSaveName" class="secondary">SAVE USERNAME</button><input id="lsNewPassword" type="password" minlength="8" placeholder="New password (8+ characters)"><button id="lsSavePassword" class="secondary">CHANGE PASSWORD</button><button id="lsLogout" class="secondary">LOG OUT</button><button id="lsDeleteAccount" class="danger">DELETE ACCOUNT</button></div>
 <div class="status" id="lsStatus"></div><div id="lsOnlineBoard"><b>🌍 GLOBAL LEADERBOARD</b><p>Sign in and load the leaderboard.</p></div>
 <button id="lsRefresh" class="secondary">REFRESH LEADERBOARD</button><button id="lsClose" class="secondary">CLOSE</button>
 </div></div>
+<div id="lsGateway"><div class="lsGatePanel"><div class="lsLogo">LERISTRIKE</div><p>CHOOSE HOW YOU WANT TO PLAY</p><div class="lsGateChoices"><button id="lsLocalChoice"><span>🎮</span><b>LOCAL DEVICE</b><small>Play on this device. No account required.</small></button><button id="lsOnlineChoice"><span>🌍</span><b>ONLINE SERVER</b><small>Sign in or create an account and join the global leaderboard.</small></button></div></div></div>
+<div id="lsOnlineHome"><header><b>LERISTRIKE ONLINE</b><button id="lsOnlineProfileBtn">👤 PROFILE</button></header><nav><button data-panel="play">▶ PLAY</button><button data-panel="shop">🛒 SHOP</button><button data-panel="help">❓ HOW TO PLAY</button><button data-panel="stats">📊 STATS</button><button data-panel="board">🏆 LEADERBOARD</button></nav><section id="lsOnlineContent"><h2>Welcome to Leristrike Online</h2><p>Choose a section to get started.</p></section><button id="lsOnlineBack">← CHANGE SERVER</button></div>
 <div id="loadScr">
 <h1>LERISTRIKE</h1>
 <p>Loading</p>
@@ -2998,7 +3003,7 @@ const changeModeBtn=document.getElementById("changeModeBtn");
 if(changeModeBtn)changeModeBtn.onclick=()=>{
   if(S&&run){msg("Finish or forfeit the current match before changing game type.");return;}
   const ov=document.getElementById("ov");if(ov)ov.style.display="none";
-  const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
+  const gate=document.getElementById("lsGateway");if(gate)gate.style.display="flex";
 };
 const allyI=$("#allyIn");if(allyI)allyI.addEventListener("input",e=>{
   CFG.teamSize=+e.target.value;
@@ -3384,7 +3389,7 @@ async function lsInit(){
 }
 function lsRefreshAuthUI(){
  const logged=!!lsUser;lsEl('lsAuthForms').style.display=logged?'none':'block';lsEl('lsLogged').style.display=logged?'block':'none';
- if(logged){lsEl('lsWho').textContent=lsUser.user_metadata?.username||lsUser.email?.split('@')[0]||'Player';}
+ if(logged){const name=lsUser.user_metadata?.username||lsUser.email?.split('@')[0]||'Player';lsEl('lsWho').textContent=name;lsEl('lsEditUsername').value=name;const av=lsUser.user_metadata?.avatar_url||'';lsEl('lsAvatarPreview').src=av||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" fill="%2325364c"/><text x="50%" y="58%" text-anchor="middle" font-size="30" fill="white">👤</text></svg>');}
 }
 async function lsSignup(){
  if(!lsSupabase)return lsStatus('Connecting to online services…');
@@ -3395,7 +3400,7 @@ async function lsSignup(){
  const {data,error}=await lsSupabase.auth.signUp({email:lsEmailForUsername(u),password:p,options:{data:{username:u}}});
  if(error)return lsStatus(error.message);
  if(!data.session){return lsStatus('Account created. In Supabase, turn OFF email confirmations under Authentication → Providers → Email, then try signing up again.');}
- lsUser=data.user;lsRefreshAuthUI();lsStatus('Account created! Welcome to Leristrike.');await lsLoadBoard();
+ lsUser=data.user;lsRefreshAuthUI();lsStatus('Account created! Welcome to Leristrike.');await lsLoadBoard();lsEl('lsAuth').style.display='none';lsRenderOnlinePanel('play');
 }
 async function lsLogin(){
  if(!lsSupabase)return lsStatus('Connecting to online services…');
@@ -3403,15 +3408,15 @@ async function lsLogin(){
  if(!lsSafeName(u)||!p)return lsStatus('Enter your username and password.');
  lsStatus('Logging in…');const {data,error}=await lsSupabase.auth.signInWithPassword({email:lsEmailForUsername(u),password:p});
  if(error)return lsStatus('Login failed. Check your username and password.');
- lsUser=data.user;lsRefreshAuthUI();lsStatus('Logged in successfully.');await lsLoadBoard();
+ lsUser=data.user;lsRefreshAuthUI();lsStatus('Logged in successfully.');await lsLoadBoard();lsEl('lsAuth').style.display='none';lsRenderOnlinePanel('play');
 }
-async function lsLogout(){if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('You are logged out.');}
+async function lsLogout(){if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('You are logged out.');lsEl('lsAuth').style.display='flex';}
 async function lsLoadBoard(){
  const box=lsEl('lsOnlineBoard');if(!lsSupabase)return;
  box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Loading players…</p>';
- const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);
+ const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);
  if(error){box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Leaderboard setup is not finished yet. Run the SQL setup supplied with this game.</p>';return;}
- box.innerHTML='<b>🌍 GLOBAL TOP 50</b>'+(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><span>${String(r.username).replace(/[&<>"']/g,'')}</span><span>${Number(r.points)||0} pts</span><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'<p>No players yet. Be the first!</p>';
+ box.innerHTML='<b>🌍 GLOBAL TOP 50</b>'+(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.style.visibility='hidden'" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><span>${Number(r.points)||0} pts</span><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'<p>No players yet. Be the first!</p>';
 }
 async function lsSubmitMatch(win,place,kills){
  if(!lsSupabase||!lsUser)return;
@@ -3422,11 +3427,28 @@ async function lsSubmitMatch(win,place,kills){
  if(error)console.warn('Online match score was not saved:',error.message);else lsLoadBoard();
 }
 lsEl('lsAccountBtn').addEventListener('click',()=>{lsEl('lsAuth').style.display='flex';if(lsUser)lsLoadBoard();});
-lsEl('lsClose').addEventListener('click',()=>lsEl('lsAuth').style.display='none');
+lsEl('lsClose').addEventListener('click',()=>{lsEl('lsAuth').style.display='none';if(lsUser&&lsHome.style.display==='block')lsRenderOnlinePanel('play');});
 lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);lsEl('lsRefresh').addEventListener('click',lsLoadBoard);
 // Save one result per completed match to the signed-in player's online profile.
 const lsOriginalEnd=end;
 end=function(win,pl){const wasOver=!!(S&&S.over);lsOriginalEnd(win,pl);if(!wasOver){const place=Number.isFinite(S.playerFinishPlace)?S.playerFinishPlace:(Number.isFinite(pl)?pl:(win?1:99));lsSubmitMatch(!!win,place,S.kills);}};
+
+// Server choice and online hub
+const lsGate=document.getElementById('lsGateway'),lsHome=document.getElementById('lsOnlineHome');
+document.getElementById('lsLocalChoice').onclick=()=>{lsGate.style.display='none';document.getElementById('modeScr').style.display='flex';};
+document.getElementById('lsOnlineChoice').onclick=()=>{lsGate.style.display='none';lsHome.style.display='block';document.getElementById('lsAuth').style.display='flex';};
+document.getElementById('lsOnlineBack').onclick=()=>{lsHome.style.display='none';lsGate.style.display='flex';};
+document.getElementById('lsOnlineProfileBtn').onclick=()=>{document.getElementById('lsAuth').style.display='flex';};
+function lsRenderOnlinePanel(panel){const c=document.getElementById('lsOnlineContent');document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='board'){c.innerHTML='<h2>🏆 GLOBAL LEADERBOARD</h2><div id="lsHubBoard">Loading players…</div>';lsLoadBoardInto(document.getElementById('lsHubBoard'));}else if(panel==='stats'){c.innerHTML='<h2>📊 YOUR ONLINE STATS</h2><div id="lsHubStats">Loading…</div>';lsLoadStats(document.getElementById('lsHubStats'));}else if(panel==='play'){c.innerHTML='<h2>▶ PLAY</h2><p>Choose a game mode to continue.</p><button id="lsHubStartLocal">CHOOSE GAME MODE</button>';document.getElementById('lsHubStartLocal').onclick=()=>{lsHome.style.display='none';document.getElementById('modeScr').style.display='flex';};}else if(panel==='shop'){c.innerHTML='<h2>🛒 SHOP</h2><p>Open the game shop to browse weapons, fruits, outfits and vehicles.</p><button id="lsHubShop">OPEN SHOP</button>';document.getElementById('lsHubShop').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('shopb').click();};}else{c.innerHTML='<h2>❓ HOW TO PLAY</h2><p>Learn the controls, movement, combat, vehicles, bombs, building and team rules.</p><button id="lsHubHelp">OPEN HOW TO PLAY</button>';document.getElementById('lsHubHelp').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('htpb').click();};}}
+document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.onclick=()=>lsRenderOnlinePanel(b.dataset.panel));
+async function lsLoadBoardInto(el){if(!el||!lsSupabase)return;const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);if(error){el.textContent='Could not load leaderboard: '+error.message;return;}el.innerHTML=(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.style.visibility='hidden'" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><b>${Number(r.points)||0} pts</b><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'No players yet.';}
+async function lsLoadStats(el){if(!el||!lsSupabase||!lsUser)return;if(!lsUser){el.textContent='Sign in to see your stats.';return;}const {data,error}=await lsSupabase.from('ls_players').select('points,eliminations,wins,matches,best_placement').eq('id',lsUser.id).single();if(error){el.textContent=error.message;return;}el.innerHTML=`<h3>${Number(data.points)||0} POINTS</h3><p>${data.eliminations} eliminations · ${data.wins} victories · ${data.matches} matches · Best placement: ${data.best_placement??'—'}</p>`;}
+async function lsSaveUsername(){const u=lsEl('lsEditUsername').value.trim();if(!lsSafeName(u))return lsStatus('Username must be 3–18 letters, numbers or underscores.');const {error}=await lsSupabase.rpc('ls_update_username',{p_username:u});if(error)return lsStatus(error.message+' (Run the profile SQL add-on.)');const {data}=await lsSupabase.auth.updateUser({data:{username:u}});if(data?.user)lsUser=data.user;lsRefreshAuthUI();lsStatus('Username updated.');await lsLoadBoard();}
+async function lsSavePassword(){const p=lsEl('lsNewPassword').value;if(p.length<8)return lsStatus('Password must be at least 8 characters.');const {error}=await lsSupabase.auth.updateUser({password:p});if(error)return lsStatus(error.message);lsEl('lsNewPassword').value='';lsStatus('Password changed successfully.');}
+async function lsUploadAvatar(file){if(!file||!lsUser)return;if(file.size>2*1024*1024)return lsStatus('Choose an image smaller than 2 MB.');if(!/^image\/(png|jpeg|webp)$/.test(file.type))return lsStatus('Use PNG, JPG or WebP.');const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];const path=lsUser.id+'/avatar.'+ext;lsStatus('Uploading profile picture…');const {error}=await lsSupabase.storage.from('leristrike-avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)return lsStatus(error.message+' (Run the profile SQL add-on.)');const {data}=lsSupabase.storage.from('leristrike-avatars').getPublicUrl(path);const url=data.publicUrl+'?v='+Date.now();const {error:ue}=await lsSupabase.auth.updateUser({data:{avatar_url:url}});if(ue)return lsStatus(ue.message);const {error:pe}=await lsSupabase.rpc('ls_set_avatar_url',{p_avatar_url:url});if(pe)return lsStatus(pe.message+' (Run the profile SQL add-on.)');lsUser=(await lsSupabase.auth.getUser()).data.user;lsRefreshAuthUI();await lsLoadBoard();lsStatus('Profile picture updated.');}
+async function lsDeleteAccount(){if(!confirm('Delete your Leristrike online account and saved online statistics? This cannot be undone.'))return;lsStatus('Deleting account…');const {error}=await lsSupabase.rpc('ls_delete_my_account');if(error)return lsStatus(error.message+' (Run the profile SQL add-on.)');await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('Account deleted.');lsHome.style.display='none';lsGate.style.display='flex';}
+lsEl('lsSaveName').onclick=lsSaveUsername;lsEl('lsSavePassword').onclick=lsSavePassword;lsEl('lsAvatarFile').onchange=e=>lsUploadAvatar(e.target.files[0]);lsEl('lsDeleteAccount').onclick=lsDeleteAccount;
+
 lsInit();
 </script>
 </body>
