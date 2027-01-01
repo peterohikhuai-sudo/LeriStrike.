@@ -148,8 +148,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #teamHelpScr .backT{display:block;margin:1rem auto 0;padding:.7rem 1.8rem;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer}
 @keyframes champPulse{from{transform:scale(1);text-shadow:0 0 4px #ffd447}to{transform:scale(1.06);text-shadow:0 0 18px #ffd447,0 0 28px #f97316}}
 </style>
+
+<style>
+#lsAccountBtn{position:fixed;right:12px;top:58px;z-index:20;border:1px solid #55d9ff;background:#101b2c;color:#fff;border-radius:10px;padding:9px 12px;font-weight:900}
+#lsAuth{position:fixed;inset:0;z-index:10000;background:rgba(3,7,16,.94);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui;color:#fff;overflow:auto}
+#lsAuth .panel{width:min(440px,100%);background:#111a2b;border:1px solid #36cfff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000}
+#lsAuth h2{margin:0 0 6px;font-size:26px}#lsAuth p{color:#b8c5d8;font-size:13px;line-height:1.5}
+#lsAuth input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:10px;border:1px solid #40516c;background:#08111f;color:#fff;font-size:16px;box-sizing:border-box}
+#lsAuth button{padding:11px 14px;border:0;border-radius:10px;background:#13a9dc;color:#00111c;font-weight:900;margin:5px 5px 5px 0;cursor:pointer}
+#lsAuth button.secondary{background:#26364d;color:#fff}#lsAuth .status{min-height:22px;color:#ffd36a;font-size:13px}
+#lsOnlineBoard{margin-top:14px;max-height:270px;overflow:auto;border-top:1px solid #34445c;padding-top:10px}
+.lsBoardRow{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #26364d;font-size:13px}.lsBoardRow b:first-child{width:28px;color:#ffd36a}.lsBoardRow span:nth-child(2){flex:1}
+</style>
 </head>
 <body>
+<button id="lsAccountBtn">👤 ACCOUNT / LEADERBOARD</button>
+<div id="lsAuth"><div class="panel">
+<h2>LERISTRIKE ONLINE</h2><p>Create a username and password to save your profile and compete on the global leaderboard. No email address is requested.</p>
+<div id="lsAuthForms"><input id="lsUsername" maxlength="18" autocomplete="username" placeholder="Username (3–18 characters)"><input id="lsPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password (at least 8 characters)"><button id="lsSignup">CREATE ACCOUNT</button><button id="lsLogin" class="secondary">LOGIN</button></div>
+<div id="lsLogged" style="display:none"><p>Signed in as <b id="lsWho"></b></p><button id="lsLogout" class="secondary">LOG OUT</button></div>
+<div class="status" id="lsStatus"></div><div id="lsOnlineBoard"><b>🌍 GLOBAL LEADERBOARD</b><p>Sign in and load the leaderboard.</p></div>
+<button id="lsRefresh" class="secondary">REFRESH LEADERBOARD</button><button id="lsClose" class="secondary">CLOSE</button>
+</div></div>
 <div id="loadScr">
 <h1>LERISTRIKE</h1>
 <p>Loading</p>
@@ -3344,6 +3364,70 @@ const ttl=$("#ttl");if(ttl)ttl.textContent="LERISTRIKE";
 const ov=$("#ov");if(ov)ov.style.display="flex";
 buildWorld();
 requestAnimationFrame(frame);
+
+// ===== LERISTRIKE ONLINE ACCOUNTS + GLOBAL LEADERBOARD =====
+// Supabase project configuration. The publishable/anon key is designed for browser use.
+const LS_SUPABASE_URL='https://scjbqqltstjuepsohvlu.supabase.co';
+const LS_SUPABASE_KEY='sb_publishable_tfRm1-h7pil5T_wUycNmxA_1AmU_uT3';
+let lsSupabase=null,lsUser=null,lsOnlineReady=false;
+const lsEl=id=>document.getElementById(id);
+function lsStatus(t){const e=lsEl('lsStatus');if(e)e.textContent=t;}
+function lsEmailForUsername(u){return u.trim().toLowerCase()+'@accounts.leristrike.invalid';}
+function lsSafeName(u){return /^[a-zA-Z0-9_]{3,18}$/.test(u);}
+async function lsInit(){
+ try{
+  if(!window.supabase){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
+  lsSupabase=window.supabase.createClient(LS_SUPABASE_URL,LS_SUPABASE_KEY);
+  const {data}=await lsSupabase.auth.getSession();lsUser=data.session?.user||null;lsRefreshAuthUI();
+  if(lsUser)lsLoadBoard();
+ }catch(e){lsStatus('Could not connect. Check your internet and Supabase setup.');}
+}
+function lsRefreshAuthUI(){
+ const logged=!!lsUser;lsEl('lsAuthForms').style.display=logged?'none':'block';lsEl('lsLogged').style.display=logged?'block':'none';
+ if(logged){lsEl('lsWho').textContent=lsUser.user_metadata?.username||lsUser.email?.split('@')[0]||'Player';}
+}
+async function lsSignup(){
+ if(!lsSupabase)return lsStatus('Connecting to online services…');
+ const u=lsEl('lsUsername').value.trim(),p=lsEl('lsPassword').value;
+ if(!lsSafeName(u))return lsStatus('Username must be 3–18 letters, numbers or underscores.');
+ if(p.length<8)return lsStatus('Password must be at least 8 characters.');
+ lsStatus('Creating account…');
+ const {data,error}=await lsSupabase.auth.signUp({email:lsEmailForUsername(u),password:p,options:{data:{username:u}}});
+ if(error)return lsStatus(error.message);
+ if(!data.session){return lsStatus('Account created. In Supabase, turn OFF email confirmations under Authentication → Providers → Email, then try signing up again.');}
+ lsUser=data.user;lsRefreshAuthUI();lsStatus('Account created! Welcome to Leristrike.');await lsLoadBoard();
+}
+async function lsLogin(){
+ if(!lsSupabase)return lsStatus('Connecting to online services…');
+ const u=lsEl('lsUsername').value.trim(),p=lsEl('lsPassword').value;
+ if(!lsSafeName(u)||!p)return lsStatus('Enter your username and password.');
+ lsStatus('Logging in…');const {data,error}=await lsSupabase.auth.signInWithPassword({email:lsEmailForUsername(u),password:p});
+ if(error)return lsStatus('Login failed. Check your username and password.');
+ lsUser=data.user;lsRefreshAuthUI();lsStatus('Logged in successfully.');await lsLoadBoard();
+}
+async function lsLogout(){if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('You are logged out.');}
+async function lsLoadBoard(){
+ const box=lsEl('lsOnlineBoard');if(!lsSupabase)return;
+ box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Loading players…</p>';
+ const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);
+ if(error){box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Leaderboard setup is not finished yet. Run the SQL setup supplied with this game.</p>';return;}
+ box.innerHTML='<b>🌍 GLOBAL TOP 50</b>'+(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><span>${String(r.username).replace(/[&<>"']/g,'')}</span><span>${Number(r.points)||0} pts</span><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'<p>No players yet. Be the first!</p>';
+}
+async function lsSubmitMatch(win,place,kills){
+ if(!lsSupabase||!lsUser)return;
+ const elims=Math.max(0,Math.floor(Number(kills)||0));const pos=Math.max(1,Math.floor(Number(place)||1));
+ const placementPoints=pos===1?500:pos===2?300:pos===3?200:pos<=10?100:25;
+ const points=elims*100+placementPoints;
+ const {error}=await lsSupabase.rpc('ls_submit_match',{p_eliminations:elims,p_won:!!win,p_placement:pos,p_points:points});
+ if(error)console.warn('Online match score was not saved:',error.message);else lsLoadBoard();
+}
+lsEl('lsAccountBtn').addEventListener('click',()=>{lsEl('lsAuth').style.display='flex';if(lsUser)lsLoadBoard();});
+lsEl('lsClose').addEventListener('click',()=>lsEl('lsAuth').style.display='none');
+lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);lsEl('lsRefresh').addEventListener('click',lsLoadBoard);
+// Save one result per completed match to the signed-in player's online profile.
+const lsOriginalEnd=end;
+end=function(win,pl){const wasOver=!!(S&&S.over);lsOriginalEnd(win,pl);if(!wasOver){const place=Number.isFinite(S.playerFinishPlace)?S.playerFinishPlace:(Number.isFinite(pl)?pl:(win?1:99));lsSubmitMatch(!!win,place,S.kills);}};
+lsInit();
 </script>
 </body>
 </html>
