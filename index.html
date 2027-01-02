@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 #musicB{position:fixed;left:4rem;top:.5rem;display:flex;width:50px;height:50px;border-radius:50%;border:2px solid #fff;color:#fff;font:900 1rem system-ui;background:rgba(0,0,0,.5);cursor:pointer;z-index:5;align-items:center;justify-content:center;padding:0}
 #musicB:hover{background:rgba(255,255,255,.15)}
 @media(pointer:coarse){.tb{display:block}#nadeB,#c4B,#detB{display:flex}}
-#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;background:radial-gradient(700px 400px at 70% 10%,rgba(139,92,246,.45),transparent),radial-gradient(600px 400px at 10% 90%,rgba(34,211,238,.3),transparent),#0c0f1a;overflow:auto;z-index:10}
+#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;background:radial-gradient(700px 400px at 70% 10%,rgba(139,92,246,.45),transparent),radial-gradient(600px 400px at 10% 90%,rgba(34,211,238,.3),transparent),#0c0f1a;overflow:auto;z-index:10}
 #ov>div{margin:auto;padding:1rem 0;max-width:760px;width:100%;text-align:center}
 #ov h1{font-size:clamp(2.2rem,9vw,4.6rem);margin:0;font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#ff2d6f,#ffb020,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
 #ov p{color:#b8b3d0;max-width:48ch;margin:.8rem auto}
@@ -157,7 +157,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 </style>
 
 <style>
-#lsAccountBtn{position:fixed;right:12px;top:58px;z-index:20;border:1px solid #55d9ff;background:#101b2c;color:#fff;border-radius:10px;padding:9px 12px;font-weight:900}
+#lsAccountBtn,#lsLeaderboardBtn{display:none!important}
 #lsAuth{position:fixed;inset:0;z-index:10000;background:rgba(3,7,16,.94);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui;color:#fff;overflow:auto}
 #lsAuth .panel{width:min(440px,100%);background:#111a2b;border:1px solid #36cfff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000}
 #lsAuth h2{margin:0 0 6px;font-size:26px}#lsAuth p{color:#b8c5d8;font-size:13px;line-height:1.5}
@@ -168,20 +168,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 .lsBoardRow{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #26364d;font-size:13px}.lsBoardRow b:first-child{width:28px;color:#ffd36a}.lsBoardRow span:nth-child(2){flex:1}
 </style>
 <style>
-#lsGateway,#lsOnlineHome{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 20% 20%,#19375b,#080d18 65%);color:#fff;font-family:system-ui;overflow:auto}#lsGateway{align-items:center;justify-content:center;padding:20px}.lsGatePanel{width:min(760px,100%);text-align:center}.lsLogo{font-size:clamp(42px,9vw,82px);font-weight:1000;letter-spacing:-4px;background:linear-gradient(90deg,#ff326d,#ffb020,#28d8ff);color:transparent;background-clip:text}.lsGatePanel>p{letter-spacing:4px;color:#b7c9e3}.lsGateChoices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:30px}.lsGateChoices button{width:min(300px,100%);min-height:190px;border:1px solid #3acbff;border-radius:20px;background:linear-gradient(145deg,#152a45,#0c1424);color:white;padding:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px}.lsGateChoices button span{font-size:42px}.lsGateChoices button b{font-size:21px}.lsGateChoices button small{color:#aebed2;line-height:1.5}.lsGateChoices button:hover{border-color:#ffd34d;transform:translateY(-3px)}#lsOnlineHome{padding:18px;z-index:80}#lsOnlineHome header{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1000px;margin:auto;font-size:22px}#lsOnlineHome nav{max-width:1000px;margin:22px auto;display:flex;gap:9px;flex-wrap:wrap}#lsOnlineHome nav button,#lsOnlineBack,#lsOnlineProfileBtn{border:1px solid #3b789d;background:#12253a;color:#eaf8ff;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}#lsOnlineHome nav button.active{background:#0da7d5;color:#04121b}#lsOnlineContent{max-width:1000px;margin:auto;background:#101c2d;border:1px solid #29425d;border-radius:16px;padding:18px;min-height:260px}#lsOnlineBack{display:block;margin:18px auto}.lsProfileHead{display:flex;align-items:center;gap:12px}.lsProfileHead img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#25364c;border:2px solid #3acbff}.lsUpload{display:inline-block;background:#26364d;padding:10px;border-radius:9px;margin:8px 0;cursor:pointer}.lsUpload input{display:none}#lsAuth button.danger{background:#a52b39;color:#fff}.lsBoardRow img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#26364d}
+#lsOnlineHome{display:none!important}#lsGateway{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 20% 20%,#19375b,#080d18 65%);color:#fff;font-family:system-ui;overflow:auto}#lsGateway{align-items:center;justify-content:center;padding:20px}.lsGatePanel{width:min(760px,100%);text-align:center}.lsLogo{font-size:clamp(42px,9vw,82px);font-weight:1000;letter-spacing:-4px;background:linear-gradient(90deg,#ff326d,#ffb020,#28d8ff);color:transparent;background-clip:text}.lsGatePanel>p{letter-spacing:4px;color:#b7c9e3}.lsGateChoices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:30px}.lsGateChoices button{width:min(300px,100%);min-height:190px;border:1px solid #3acbff;border-radius:20px;background:linear-gradient(145deg,#152a45,#0c1424);color:white;padding:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px}.lsGateChoices button span{font-size:42px}.lsGateChoices button b{font-size:21px}.lsGateChoices button small{color:#aebed2;line-height:1.5}.lsGateChoices button:hover{border-color:#ffd34d;transform:translateY(-3px)}#lsOnlineHome{padding:18px;z-index:80}#lsOnlineHome header{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1000px;margin:auto;font-size:22px}#lsOnlineHome nav{max-width:1000px;margin:22px auto;display:flex;gap:9px;flex-wrap:wrap}#lsOnlineHome nav button,#lsOnlineBack,#lsOnlineProfileBtn{border:1px solid #3b789d;background:#12253a;color:#eaf8ff;border-radius:10px;padding:11px 15px;font-weight:900;cursor:pointer}#lsOnlineHome nav button.active{background:#0da7d5;color:#04121b}#lsOnlineContent{max-width:1000px;margin:auto;background:#101c2d;border:1px solid #29425d;border-radius:16px;padding:18px;min-height:260px}#lsOnlineBack{display:block;margin:18px auto}.lsProfileHead{display:flex;align-items:center;gap:12px}.lsProfileHead img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#25364c;border:2px solid #3acbff}.lsUpload{display:inline-block;background:#26364d;padding:10px;border-radius:9px;margin:8px 0;cursor:pointer}.lsUpload input{display:none}#lsAuth button.danger{background:#a52b39;color:#fff}.lsBoardRow img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#26364d}
 </style>
 </head>
 <body>
 <button id="lsAccountBtn">👤 ACCOUNT</button>
+<div id="settingsScr" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,16,.92);color:#fff;font-family:system-ui;overflow:auto"><div style="width:min(480px,100%);background:#111a2b;border:1px solid #7c6cff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000"><h2 style="margin:0 0 12px;font-size:24px">⚙️ SETTINGS</h2>
+<label style="display:block;margin:.7rem 0 .25rem;font-weight:800">Mouse sensitivity <span id="sensVal">1.0</span></label>
+<input id="setSens" type="range" min="0.4" max="2.5" step="0.1" value="1" style="width:100%">
+<label style="display:block;margin:.7rem 0 .25rem;font-weight:800">FOV <span id="fovVal">68</span></label>
+<input id="setFov" type="range" min="55" max="90" step="1" value="68" style="width:100%">
+<label style="display:block;margin:.7rem 0 .25rem;font-weight:800">Graphics</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap" id="setGfx"><button data-g="low" type="button" style="flex:1;padding:10px;border-radius:10px;border:2px solid #40516c;background:#08111f;color:#fff;font-weight:800;cursor:pointer">Low</button><button data-g="medium" type="button" style="flex:1;padding:10px;border-radius:10px;border:2px solid #40516c;background:#08111f;color:#fff;font-weight:800;cursor:pointer">Medium</button><button data-g="high" type="button" style="flex:1;padding:10px;border-radius:10px;border:2px solid #40516c;background:#08111f;color:#fff;font-weight:800;cursor:pointer">High</button></div>
+<label style="display:flex;align-items:center;gap:10px;margin:1rem 0;font-weight:800"><input id="setInvertY" type="checkbox"> Invert Y look</label>
+<label style="display:flex;align-items:center;gap:10px;margin:1rem 0;font-weight:800"><input id="setMuteSfx" type="checkbox"> Mute sound effects</label>
+<button id="setClose" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#ffb020;color:#1b1200;font:900 1rem system-ui;cursor:pointer">SAVE & CLOSE</button></div></div>
+<button id="lsLeaderboardBtn" style="position:fixed;right:12px;top:108px;z-index:20;border:1px solid #55d9ff;background:#101b2c;color:#fff;border-radius:10px;padding:9px 12px;font-weight:900">🏆 LEADERBOARD</button>
+<div id="lsBoardModal" style="position:fixed;inset:0;z-index:10000;background:rgba(3,7,16,.94);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui;color:#fff;overflow:auto"><div class="panel" style="width:min(520px,100%);background:#111a2b;border:1px solid #36cfff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000"><h2 style="margin:0 0 6px;font-size:26px">🏆 GLOBAL LEADERBOARD</h2><p style="color:#b8c5d8;font-size:13px;line-height:1.5">Top players online. Sign in from ACCOUNT to submit scores.</p><div id="lsOnlineBoard"><b>🌍 GLOBAL LEADERBOARD</b><p>Loading…</p></div><button id="lsRefresh" class="secondary" style="padding:11px 14px;border:0;border-radius:10px;background:#26364d;color:#fff;font-weight:900;margin:5px 5px 5px 0;cursor:pointer">REFRESH</button><button id="lsBoardClose" class="secondary" style="padding:11px 14px;border:0;border-radius:10px;background:#26364d;color:#fff;font-weight:900;margin:5px 5px 5px 0;cursor:pointer">CLOSE</button></div></div>
 <div id="lsAuth"><div class="panel">
-<h2>LERISTRIKE ONLINE</h2><p>Create a username and password to save your profile and compete on the global leaderboard. No email address is requested.</p>
+<h2>LERISTRIKE ONLINE</h2><p>Sign in or create an account (no email needed). After you sign in you can set a profile picture, edit your name/password, view the leaderboard, and play online.</p>
 <div id="lsAuthForms"><input id="lsUsername" maxlength="18" autocomplete="username" placeholder="Username (3–18 characters)"><input id="lsPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Password (at least 8 characters)"><button id="lsSignup">CREATE ACCOUNT</button><button id="lsLogin" class="secondary">LOGIN</button></div>
 <div id="lsLogged" style="display:none"><div class="lsProfileHead"><img id="lsAvatarPreview" alt="Profile picture" src=""><div><p>Signed in as <b id="lsWho"></b></p><small>Manage your online profile</small></div></div><label class="lsUpload">🖼️ Choose profile picture<input id="lsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><input id="lsEditUsername" maxlength="18" placeholder="New username"><button id="lsSaveName" class="secondary">SAVE USERNAME</button><input id="lsNewPassword" type="password" minlength="8" placeholder="New password (8+ characters)"><button id="lsSavePassword" class="secondary">CHANGE PASSWORD</button><button id="lsLogout" class="secondary">LOG OUT</button><button id="lsDeleteAccount" class="danger">DELETE ACCOUNT</button></div>
-<div class="status" id="lsStatus"></div><div id="lsOnlineBoard"><b>🌍 GLOBAL LEADERBOARD</b><p>Sign in and load the leaderboard.</p></div>
-<button id="lsRefresh" class="secondary">REFRESH LEADERBOARD</button><button id="lsClose" class="secondary">CLOSE</button>
+<div class="status" id="lsStatus"></div>
+<button id="lsClose" class="secondary">CLOSE</button>
 </div></div>
 <div id="lsGateway"><div class="lsGatePanel"><div class="lsLogo">LERISTRIKE</div><p>CHOOSE HOW YOU WANT TO PLAY</p><div class="lsGateChoices"><button id="lsLocalChoice"><span>🎮</span><b>LOCAL DEVICE</b><small>Play on this device. No account required.</small></button><button id="lsOnlineChoice"><span>🌍</span><b>ONLINE SERVER</b><small>Sign in or create an account and join the global leaderboard.</small></button></div></div></div>
-<div id="lsOnlineHome"><header><b>LERISTRIKE ONLINE</b><button id="lsOnlineProfileBtn">👤 PROFILE</button></header><nav><button data-panel="play">▶ PLAY</button><button data-panel="help">❓ HOW TO PLAY</button><button data-panel="shop">🛒 SHOP</button><button data-panel="account">👤 ACCOUNT</button><button data-panel="stats">📊 STATS</button><button data-panel="board">🏆 LEADERBOARD</button></nav><section id="lsOnlineContent"><h2>Welcome to Leristrike Online</h2><p>Choose a section to get started.</p></section><button id="lsOnlineBack">← CHANGE SERVER</button></div>
+<div id="lsOnlineHome"><header><b>LERISTRIKE ONLINE</b><button id="lsOnlineProfileBtn">👤 PROFILE</button></header><nav><button data-panel="play">▶ PLAY</button><button data-panel="shop">🛒 SHOP</button><button data-panel="help">❓ HOW TO PLAY</button><button data-panel="stats">📊 STATS</button><button data-panel="board">🏆 LEADERBOARD</button><button data-panel="account">👤 ACCOUNT</button></nav><section id="lsOnlineContent"><h2>Welcome to Leristrike Online</h2><p>Choose a section to get started.</p></section><button id="lsOnlineBack">← CHANGE SERVER</button></div>
 <div id="loadScr">
 <h1>LERISTRIKE</h1>
 <p>Loading</p>
@@ -254,7 +266,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div class="pill tbar" id="enemyPill" style="display:none"><i id="enemyFill" style="background:#ff5a5a"></i>🔴 Enemies <b id="enemyLeft">0</b>/<span id="enemyTotal">0</span></div>
 </div>
 <button id="pauseB" title="Pause (P)">⏸</button>
-<button id="musicB" title="Music (M)">🔊</button>
+<button id="musicB" title="Music" style="display:none">🔊</button>
 <div id="killfeed"></div>
 <div id="streakMsg"></div>
 <div id="reloadHint">RELOAD (Tab)</div>
@@ -274,13 +286,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 </div>
 <div id="deathUI">
 <button id="specBtn">👁 Spectate</button>
+<button id="specNextBtn" style="display:none;background:#8b5cf6;color:#fff">⏭ Next</button>
 <button id="endBtn">✖ End Match</button>
 </div>
+<div id="specOverview" style="display:none;position:fixed;top:4.2rem;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:.45rem .9rem;font:800 .85rem system-ui;pointer-events:none"></div>
 <button class="tb" id="fb">FIRE</button><button class="tb" id="tp">WALL</button><button class="tb" id="pw">POWER</button><button class="tb" id="bb">BUILD</button><button class="tb" id="sb">SPRINT</button><button class="tb" id="jb">JUMP</button><button class="tb" id="eb">USE</button><button class="tb" id="ib">INV</button><button class="tb" id="cb">CAR</button><button class="tb" id="scopeB">SCOPE</button><button class="tb" id="reviveB">REVIVE</button><button class="tb" id="nadeB" title="Throw grenade (V)">NADE · V</button><button class="tb" id="c4B" title="Plant C4 (N)">C4 · N</button><button class="tb" id="detB" title="Detonate C4 (J)">BOOM · J</button><button class="tb" id="emoteB" style="left:1rem;right:auto;bottom:1.2rem;background:rgba(255,176,32,.78)">EMOTE</button>
 
 <div id="pauseMenu"><div>
 <h2>⏸ PAUSED</h2>
-<h3>🎯 Target Lock</h3><div class="pgrid"><div class="pcard"><b>Target Lock</b><small>Toggle assisted targeting on foot and in vehicles.</small><button id="pauseTargetLock">ON</button></div></div>
+<div id="pauseTargetLockSection"><h3>🎯 Target Lock</h3><div class="pgrid"><div class="pcard"><b>Target Lock</b><small>Toggle assisted targeting (only if unlocked).</small><button id="pauseTargetLock">ON</button></div></div></div>
 <h3>🛒 Full Market · Buy & Equip During Match</h3><div id="pauseMarket" class="pauseMarket"></div>
 <h3>🧪 Fruit</h3>
 <div class="pgrid" id="pFruitGrid"></div>
@@ -302,7 +316,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <h1 id="ttl">LERISTRIKE</h1>
 <p id="sub">Pick your map, weather, and lobby size. Earn Lerocoins, buy starter weapons, fruits, outfits and vehicles, and win.</p>
 <div class="cn">🪙 <b id="cn">0</b> Lerocoins</div>
-<button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button> <button id="careerBtn" type="button" style="padding:.8rem 1rem;border:1px solid #38bdf8;border-radius:12px;background:rgba(56,189,248,.16);color:#b9edff;font:900 .95rem system-ui;cursor:pointer">📊 CAREER STATS</button>
+<button id="go">PLAY</button> <button id="shopb">SHOP</button> <button id="htpb">HOW TO PLAY</button> <button id="careerBtn" type="button" style="padding:.8rem 1rem;border:1px solid #38bdf8;border-radius:12px;background:rgba(56,189,248,.16);color:#b9edff;font:900 .95rem system-ui;cursor:pointer">📊 CAREER STATS</button> <button id="menuAccountBtn" type="button" style="padding:.8rem 1rem;border:1px solid #55d9ff;border-radius:12px;background:rgba(85,217,255,.14);color:#b9edff;font:900 .95rem system-ui;cursor:pointer">👤 ACCOUNT</button> <button id="menuBoardBtn" type="button" style="padding:.8rem 1rem;border:1px solid #ffd23f;border-radius:12px;background:rgba(255,210,63,.12);color:#ffe9a8;font:900 .95rem system-ui;cursor:pointer">🏆 LEADERBOARD</button> <button id="menuSettingsBtn" type="button" style="padding:.8rem 1rem;border:1px solid #a78bfa;border-radius:12px;background:rgba(167,139,250,.14);color:#ddd6fe;font:900 .95rem system-ui;cursor:pointer">⚙️ SETTINGS</button>
 
 <div id="cfg" hidden>
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between"><h3>⚙️ Match Setup</h3><button id="changeModeBtn" type="button" style="padding:.55rem .8rem;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.15);color:#8bdcff;font:800 .85rem system-ui;cursor:pointer">↔ CHANGE GAME TYPE</button></div>
@@ -344,10 +358,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1a;color:#fff;fon
 <div id="shop" hidden></div>
 <div id="htp" hidden>
 <h3>How to play</h3>
-<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock can be switched ON or OFF in the pause menu. On-foot target lock must first be unlocked in the Market; vehicle target lock is free. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
+<p class="keys">PC: SPACE jumps from the bus, then SPACE jumps on the ground. WASD move, SHIFT sprint, mouse look, click shoot. Z/X/R build Wall/Floor/Ramp, B or right-click builds. 1–9 switch weapon slot. Tab reloads. T toggles sniper scope. F uses your fruit power (including inside vehicles). C spawns your vehicle. Target lock can be switched ON or OFF in the pause menu once unlocked. Buy On-foot Target Lock and Vehicle Target Lock separately in the Market. E enters/exits a vehicle OR revives a downed ally. I toggles invisibility once unlocked. P or Esc pauses. M mutes music.</p>
 <p class="keys"><b>Bombs:</b> V throws a grenade (bounces, explodes after ~2.6s, wide blast). N plants a C4 where you stand. J detonates all your C4 from any distance. Hold E near a planted C4 (3 units) for ~1.6s to defuse it and get it back. Bombs hurt everyone, including you and your team. Only the player can throw grenades, plant C4, and detonate C4. Bots never use bombs. More bombs come from green ball pickups and supply drops.</p>
 <p class="keys">House rooftops are flat. Press E at a ladder to climb up or back down. Jumping off instead of using the ladder costs 50% of your health. Press B to open emotes, then press 1 Wave, 2 Dance, 3 Celebrate, or 4 Cool. Bots actively seek ladders, visibly climb to your roof, follow you between levels, and attack from roofs or the ground.
-Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Target lock is free in every vehicle; the marker follows opponents in front and your shots track the selected target. Buy On-foot Target Lock in the Market for 15,000 coins to use it on foot too. Power fruits can be activated while driving or riding as a passenger.</p>
+Helicopter: W/S fly, A/D turn, SPACE climbs, SHIFT descends, E exits. In Teams and Capture the Flag, allies can ride as passengers in your helicopter or Squad Jeep. Approach and press E for a passenger seat when the driver is already inside. Buy Vehicle Target Lock (10,000 coins) for assisted targeting in vehicles, and On-foot Target Lock (15,000 coins) for use on foot. Toggle ON/OFF in the pause menu after unlocking. Power fruits can be activated while driving or riding as a passenger.</p>
 <p class="keys">Supply drops: a crate with a yellow beam falls every 40–60s. Reach it first for a strong weapon, shield, health, ammo and bombs.</p>
 <p class="keys">Phone: FIRE jumps from the bus, then shoots. WALL cycles piece, BUILD places it, POWER uses fruit, SPRINT runs, JUMP hops, USE enters/exits vehicles (hold it near a C4 to defuse), REVIVE taps once to revive a nearby ally, CAR spawns your vehicle, SCOPE toggles zoom, INV toggles invisibility, NADE throws a grenade, C4 plants a bomb, BOOM detonates it. In a helicopter JUMP climbs and SPRINT descends. Tap ⏸ to pause.</p>
 <p class="keys">Customize your look in the SHOP: outfits, helmets, backpacks and gear colours.</p>
@@ -382,7 +396,10 @@ const WP=[
   {n:"Revolver",    rate:.60, dmg:45, pel:1, sp:.01, spd:120, ammo:"special",max:24,  shape:6, reload:2.0},
   {n:"Crossbow",    rate:1.0, dmg:60, pel:1, sp:0,   spd:150, ammo:"special",max:12,  shape:7, reload:2.2},
   {n:"Minigun",     rate:.06, dmg:6,  pel:1, sp:.08, spd:95,  ammo:"special",max:300, shape:8, reload:4.0},
-  {n:"Burst Rifle", rate:.15, dmg:16, pel:1, sp:.03, spd:115, ammo:"light",  max:60,  shape:9, reload:1.9}
+  {n:"Burst Rifle", rate:.15, dmg:16, pel:1, sp:.03, spd:115, ammo:"light",  max:60,  shape:9, reload:1.9},
+  {n:"Rocket Launcher", rate:1.4, dmg:90, pel:1, sp:0,   spd:70,  ammo:"special",max:8,   shape:10, reload:2.8, rocket:true},
+  {n:"Tactical Shotgun",rate:1.05,dmg:12, pel:8, sp:.16, spd:85,  ammo:"shell",  max:20,  shape:11, reload:2.5},
+  {n:"Dual Pistols",  rate:.12, dmg:14, pel:2, sp:.05, spd:100, ammo:"light",  max:40,  shape:12, reload:1.6}
 ];
 const AMMO_LABELS={light:"Light",heavy:"Heavy",shell:"Shells",sniper:"Sniper",special:"Special"};
 const AMMO_COLORS={light:0xffd23f,heavy:0x38bdf8,shell:0xff5a5a,sniper:0xa855f7,special:0xff9ecb};
@@ -397,18 +414,24 @@ const START=[
 {n:"Uncommon Shotgun",t:1,r:1,p:250},
 {n:"Rare Rifle",t:2,r:2,p:500},
 {n:"Epic Sniper",t:3,r:3,p:900},
-{n:"Legendary Rifle",t:2,r:4,p:1500}
+{n:"Legendary Rifle",t:2,r:4,p:1500},
+{n:"Epic Rocket Launcher",t:10,r:3,p:1800},
+{n:"Rare Tactical Shotgun",t:11,r:2,p:700},
+{n:"Epic Dual Pistols",t:12,r:3,p:1100}
 ];
 const MAPS=[
 {id:"grass",n:"Grasslands",ground:0x568b43,sky:[0x83b5c8,0xd1dfd0],fog:420,obs:"trees",dens:90,mult:1.0},
-{id:"city",n:"Citiville",ground:0x77766f,sky:[0x9babb0,0xd4d0c3],fog:400,obs:"buildings",dens:75,mult:1.1},
+{id:"city",n:"Citiville",ground:0x77766f,sky:[0x9babb0,0xd4d0c3],fog:400,obs:"buildings",dens:48,mult:1.1},
 {id:"frost",n:"Frostpeak",ground:0xcbd5d1,sky:[0x9eb6bd,0xe0e5dc],fog:340,obs:"rocks",dens:85,mult:1.2},
 {id:"desert",n:"Desert Dunes",ground:0xc59a5c,sky:[0xd99a68,0xf0d2a2],fog:460,obs:"cactus",dens:65,mult:1.15},
-{id:"forest",n:"Dense Forest",ground:0x2f6a35,sky:[0x6f9a8a,0xc4d6c0],fog:300,obs:"trees",dens:170,mult:1.1},
+{id:"forest",n:"Dense Forest",ground:0x2f6a35,sky:[0x6f9a8a,0xc4d6c0],fog:300,obs:"trees",dens:95,mult:1.1},
 {id:"snow",n:"Snowy Mountains",ground:0xe4ecf2,sky:[0x9fb8d0,0xe6eef4],fog:330,obs:"rocks",dens:110,mult:1.25},
-{id:"town",n:"Desert Town",ground:0xc9a56b,sky:[0xe0a56c,0xf3d9ad],fog:440,obs:"buildings",dens:60,mult:1.2,bh:[5,11],pal:[0xd9bf94,0xc7a574,0xe6d3ab,0xb98f62],grid:true,noSea:true},
-{id:"ruins",n:"Abandoned City",ground:0x5d5c58,sky:[0x7c8288,0xb3b3ab],fog:300,obs:"buildings",dens:85,mult:1.3,bh:[8,30],pal:[0x5e5f5c,0x77736b,0x4b4c4a,0x6a625a],grid:true},
-{id:"base",n:"Military Base",ground:0x6b7350,sky:[0x8fa4b0,0xd3d8cc],fog:400,obs:"buildings",dens:55,mult:1.3,bh:[4,8],pal:[0x59623f,0x4a5238,0x6a6f58,0x3f4635],crates:30}
+{id:"town",n:"Desert Town",ground:0xc9a56b,sky:[0xe0a56c,0xf3d9ad],fog:440,obs:"buildings",dens:40,mult:1.2,bh:[5,11],pal:[0xd9bf94,0xc7a574,0xe6d3ab,0xb98f62],grid:true,noSea:true},
+{id:"ruins",n:"Abandoned City",ground:0x5d5c58,sky:[0x7c8288,0xb3b3ab],fog:300,obs:"buildings",dens:52,mult:1.3,bh:[8,22],pal:[0x5e5f5c,0x77736b,0x4b4c4a,0x6a625a],grid:true},
+{id:"base",n:"Military Base",ground:0x6b7350,sky:[0x8fa4b0,0xd3d8cc],fog:400,obs:"buildings",dens:36,mult:1.3,bh:[4,8],pal:[0x59623f,0x4a5238,0x6a6f58,0x3f4635],crates:20},
+{id:"arena",n:"Indoor Arena",ground:0x3a3d45,sky:[0x1a1e28,0x2a3140],fog:220,obs:"buildings",dens:22,mult:1.15,bh:[6,14],pal:[0x4a5060,0x5a6270,0x3a4050,0x6a7080],grid:true,noSea:true,indoor:true},
+{id:"nightcity",n:"Night City",ground:0x2a2c32,sky:[0x0a0e18,0x151a28],fog:280,obs:"buildings",dens:44,mult:1.35,bh:[10,28],pal:[0x2e3340,0x3a4252,0x252a35,0x4a5568],grid:true},
+{id:"snowbase",n:"Snow Base",ground:0xe8eef5,sky:[0xb8c8d8,0xe8eef4],fog:360,obs:"buildings",dens:28,mult:1.3,bh:[4,10],pal:[0xd0d8e0,0xc0c8d0,0xe0e6ec,0xa8b0b8],crates:18}
 ];
 const WX=[
 {id:"clear",n:"Clear",mult:1.0,skyMul:1.0,fogMul:1.0,sunI:1.0,hemiI:1.0,rain:0,sprintMul:1.0,aimMul:1.0},
@@ -454,8 +477,9 @@ const TEAM_PERKS=[
 ];
 const CTF_WIN=3;
 
-let SAVE={coins:150,fruits:[],eq:-1,groundLock:false,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0};
+let SAVE={coins:150,fruits:[],eq:-1,groundLock:false,vehLock:false,outs:[0],out:0,starters:[0],starter:0,vehs:[0],veh:0,leaderboard:[],teamPerks:[],quests:null,helms:[0],helm:0,packs:[0],pack:0,gcols:[0],gcol:0,fxTrail:0,fxLand:0,fxKill:0,settings:{sens:1,fov:68,gfx:"high",muteSfx:false,invertY:false}};
 if(typeof SAVE.groundLock!=="boolean")SAVE.groundLock=false;
+if(typeof SAVE.vehLock!=="boolean")SAVE.vehLock=false;
 if(typeof SAVE.targetLockEnabled!=="boolean")SAVE.targetLockEnabled=true;
 try{if(!localStorage.getItem("leristrike_save")){const old=localStorage.getItem("lero_save");if(old)localStorage.setItem("leristrike_save",old)}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("leristrike_save")||"null");if(s&&typeof s.coins==="number")SAVE=Object.assign(SAVE,s)}catch(e){}
@@ -474,7 +498,54 @@ for(const k of ['matches','wins','totalPlacement','bestPlacement','topThreeFinis
 if(typeof SAVE.helm!=="number"||!SAVE.helms.includes(SAVE.helm))SAVE.helm=0;
 if(typeof SAVE.pack!=="number"||!SAVE.packs.includes(SAVE.pack))SAVE.pack=0;
 if(typeof SAVE.gcol!=="number"||!SAVE.gcols.includes(SAVE.gcol))SAVE.gcol=0;
-const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE))}catch(e){}};
+if(!SAVE.settings||typeof SAVE.settings!=="object")SAVE.settings={sens:1,fov:68,gfx:"high",muteSfx:false,invertY:false};
+SAVE.settings=Object.assign({sens:1,fov:68,gfx:"high",muteSfx:false,invertY:false},SAVE.settings);
+if(typeof SAVE.fxTrail!=="number")SAVE.fxTrail=0;
+if(typeof SAVE.fxLand!=="number")SAVE.fxLand=0;
+if(typeof SAVE.fxKill!=="number")SAVE.fxKill=0;
+if(!Array.isArray(SAVE.fxTrailOwned))SAVE.fxTrailOwned=[];
+if(!Array.isArray(SAVE.fxLandOwned))SAVE.fxLandOwned=[];
+if(!Array.isArray(SAVE.fxKillOwned))SAVE.fxKillOwned=[];
+function applySettings(){
+  const st=SAVE.settings||{};
+  if(cam){cam.fov=st.fov||68;cam.updateProjectionMatrix();}
+  if(ren){
+    if(st.gfx==="low"){ren.setPixelRatio(1);ren.shadowMap.enabled=false;if(sun)sun.castShadow=false;lowPerfMode=true;}
+    else if(st.gfx==="medium"){ren.setPixelRatio(Math.min(devicePixelRatio,1.25));ren.shadowMap.enabled=true;if(sun)sun.castShadow=true;lowPerfMode=false;}
+    else{ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;if(sun)sun.castShadow=true;lowPerfMode=false;}
+  }
+}
+
+const store=()=>{try{localStorage.setItem("leristrike_save",JSON.stringify(SAVE))}catch(e){} try{saveCareerForCurrentAccount()}catch(e){}};
+function careerStorageKey(){
+  if(typeof lsUser!=="undefined"&&lsUser){
+    const id=lsUser.id||lsUser.user_metadata?.username||lsUser.email;
+    if(id)return "leristrike_career_"+String(id);
+  }
+  return "leristrike_career_local";
+}
+function defaultCareer(){return {matches:0,wins:0,totalPlacement:0,bestPlacement:0,topThreeFinishes:0,eliminations:0,currentWinStreak:0,bestWinStreak:0,placementHistory:[]};}
+function saveCareerForCurrentAccount(){
+  try{localStorage.setItem(careerStorageKey(),JSON.stringify(SAVE.careerStats||defaultCareer()))}catch(e){}
+}
+function loadCareerForCurrentAccount(){
+  try{
+    const key=careerStorageKey();
+    const raw=localStorage.getItem(key);
+    if(raw){
+      const c=JSON.parse(raw);
+      SAVE.careerStats=Object.assign(defaultCareer(),c||{});
+      if(!Array.isArray(SAVE.careerStats.placementHistory))SAVE.careerStats.placementHistory=[];
+    }else if(key==="leristrike_career_local" && SAVE.careerStats && (SAVE.careerStats.matches||0)>0){
+      // migrate legacy career stored inside the shared save file
+      saveCareerForCurrentAccount();
+    }else{
+      SAVE.careerStats=defaultCareer();
+    }
+  }catch(e){SAVE.careerStats=defaultCareer();}
+}
+loadCareerForCurrentAccount();
+
 const earn=n=>{SAVE.coins+=n;if(S)S.earned=(S.earned||0)+n};
 function hasPerk(id){return SAVE.teamPerks.includes(id);}
 
@@ -485,22 +556,27 @@ function randW(){
 }
 
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(70,1,.1,900);
-const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const cam=new THREE.PerspectiveCamera(68,1,.1,1100);
+const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false});
+ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
 ren.shadowMap.enabled=true;
-ren.shadowMap.type=THREE.PCFShadowMap;
+ren.shadowMap.type=THREE.PCFSoftShadowMap;
+if(THREE.sRGBEncoding!==undefined){ren.outputEncoding=THREE.sRGBEncoding;}
+if(THREE.SRGBColorSpace!==undefined){ren.outputColorSpace=THREE.SRGBColorSpace;}
+if(THREE.ACESFilmicToneMapping!==undefined){ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.35;}
+ren.physicallyCorrectLights=true;
 $("#gl").appendChild(ren.domElement);
 function rs(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",rs);rs();
-const hemi=new THREE.HemisphereLight(0xffffff,0x334422,.9);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff2dd,1.1);
-sun.position.set(80,140,60);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+const hemi=new THREE.HemisphereLight(0xf2f7ff,0x4a5a3a,1.05);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d8,1.85);
+sun.position.set(110,180,85);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=2;
 const d=R*1.2;
 sun.shadow.camera.left=-d;sun.shadow.camera.right=d;sun.shadow.camera.top=d;sun.shadow.camera.bottom=-d;
 sun.shadow.camera.near=1;sun.shadow.camera.far=400;
 scene.add(sun);
-const rim=new THREE.DirectionalLight(0x99bbff,.35);rim.position.set(-80,50,-60);scene.add(rim);
+const rim=new THREE.DirectionalLight(0xc5d8ff,.55);rim.position.set(-90,55,-70);scene.add(rim);const fill=new THREE.AmbientLight(0x2a3448,.45);scene.add(fill);
 let skyDome=null;
 const stormM=new THREE.Mesh(new THREE.CylinderGeometry(1,1,140,32,1,true),new THREE.MeshBasicMaterial({color:0x8b2bd6,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));stormM.position.y=70;scene.add(stormM);
 const gBul=new THREE.SphereGeometry(.2,5,5),mBul=new THREE.MeshBasicMaterial({color:0xfff2a8});
@@ -532,8 +608,9 @@ function makeGrassTexture(){
 if(_grassTex)return _grassTex;
 const c=document.createElement('canvas');c.width=128;c.height=128;
 const x=c.getContext('2d');
-x.fillStyle='#4aa35a';x.fillRect(0,0,128,128);
-for(let i=0;i<800;i++){const g=rnd(60,140);x.fillStyle=`rgba(${g*0.3|0},${g|0},${g*0.35|0},0.5)`;x.fillRect(rnd(0,128),rnd(0,128),2,2);}
+x.fillStyle='#3f9a52';x.fillRect(0,0,128,128);
+for(let i=0;i<1100;i++){const g=rnd(55,150);x.fillStyle=`rgba(${g*0.28|0},${g|0},${g*0.32|0},${rnd(.35,.7)})`;x.fillRect(rnd(0,128),rnd(0,128),rnd(1,3),rnd(1,3));}
+for(let i=0;i<80;i++){x.fillStyle='rgba(30,70,35,0.25)';x.fillRect(rnd(0,128),rnd(0,128),6,2);}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(R/20,R/20);
 _grassTex=t;return t;
 }
@@ -571,7 +648,7 @@ scene.fog=new THREE.Fog(new THREE.Color(mp.sky[0]).multiplyScalar(wx.skyMul).get
 hemi.intensity=wx.hemiI;sun.intensity=wx.sunI;
 const wet=CFG.wx==="rain"||CFG.wx==="storm";
 const groundTint=wet?new THREE.Color(mp.ground).multiplyScalar(CFG.wx==="storm"?.58:.78):new THREE.Color(mp.ground);
-ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:groundTint,roughness:wet?.42:1,metalness:wet?.12:0}));
+ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshStandardMaterial({map:makeGrassTexture(),color:groundTint,roughness:wet?.38:.92,metalness:wet?.14:.02}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 if(!mp.noSea&&CFG.map!=="desert"){
 sea=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:CFG.wx==="storm"?0x263b49:CFG.wx==="fog"?0x607d82:0x477f83,roughness:.32,metalness:.18}));
@@ -616,11 +693,11 @@ if(CFG.mode==="teams"&&bot&&!pl){
 const shirtM=M(new THREE.Color().setHSL(shirtHue/360,.6,.45),.8,.05);
 const pantsHue=[.07,.10,.12,.58,.02][Math.floor(rnd(0,5))];
 const pantsM=M(new THREE.Color().setHSL(pantsHue,.12+Math.random()*.12,.20+Math.random()*.10),.9,.02);
-const skinM=M(skinC,.7,.0);
+const skinM=M(skinC,.62,.04);
 const hairC=pl?0x1a1a1a:[0x1a1a1a,0x4a3020,0xc9a24a,0x7a2a1a][Math.floor(rnd(0,4))];
 const hairM=M(hairC,.9,.0);
-const darkM=M(0x20232a,.6,.4);
-const accM=M(0x9aa0a6,.3,.85);
+const darkM=M(0x1a1d24,.55,.55);
+const accM=M(0xb0b6bf,.28,.9);
 const bx=(w,h,d,m,x,y,z,sh)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(!bot&&sh){o.castShadow=true;o.receiveShadow=true}return o};
 const pv=(x,y,w,h,d,m)=>{
 const q=new THREE.Group();q.position.set(x,y,0);
@@ -664,7 +741,7 @@ const f=new THREE.Mesh(new THREE.ConeGeometry(.1,.25,6),new THREE.MeshBasicMater
 }
 }
 }
-const guns=[0,1,2,3,4,5,6,7,8,9].map(t=>{
+const guns=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(t=>{
 const q=new THREE.Group();
 if(t===0){q.add(bx(.12,.16,.5,darkM,0,0,-.2,false),bx(.13,.05,.5,accM,0,.1,-.2,false));}
 else if(t===1){q.add(bx(.12,.14,.8,darkM,0,0,-.4,false),bx(.14,.05,.7,accM,0,.09,-.35,false));}
@@ -676,6 +753,9 @@ else if(t===6){q.add(bx(.13,.18,.6,darkM,0,0,-.3,false),bx(.14,.06,.5,accM,0,.1,
 else if(t===7){q.add(bx(.09,.09,1,darkM,0,0,-.5,false),bx(.16,.09,.06,darkM,0,0,-1.02,false),bx(.09,.13,.6,darkM,0,.1,-.4,false));}
 else if(t===8){q.add(bx(.2,.24,1.4,darkM,0,0,-.55,false),bx(.06,.06,1,darkM,0,0,-1.4,false),bx(.15,.05,1,accM,0,.15,-.8,false));}
 else if(t===9){q.add(bx(.12,.16,.9,darkM,0,0,-.4,false),bx(.14,.05,.8,accM,0,.1,-.4,false),bx(.09,.2,.2,darkM,0,-.15,.1,false));}
+else if(t===10){q.add(bx(.18,.2,1.3,darkM,0,0,-.55,false),bx(.22,.18,.5,accM,0,.05,-1.1,false),bx(.14,.14,.4,darkM,0,-.15,.2,false));}
+else if(t===11){q.add(bx(.14,.16,.95,darkM,0,0,-.45,false),bx(.16,.06,.75,accM,0,.1,-.4,false),bx(.12,.2,.25,darkM,0,-.15,.15,false));}
+else if(t===12){q.add(bx(.1,.14,.45,darkM,-.12,0,-.2,false),bx(.1,.14,.45,darkM,.12,0,-.2,false),bx(.11,.05,.4,accM,-.12,.08,-.2,false),bx(.11,.05,.4,accM,.12,.08,-.2,false));}
 q.position.set(.1,1.62,-.55);
 q.visible=t===0;
 g.add(q);return q;
@@ -1213,6 +1293,7 @@ const dist=Math.hypot(e.x-S.p.x,e.z-S.p.z);
 if(dist>S.stats.longestKill)S.stats.longestKill=dist;
 const bonus=Math.round((20+CFG.players)*WX.find(w=>w.id===CFG.wx).mult*MAPS.find(m=>m.id===CFG.map).mult);
 S.kills++;earn(bonus);msg("Eliminated an enemy! +"+bonus+" Lerocoins");
+try{spawnKillFx(e.x,e.y||0,e.z)}catch(_){}
 streak++;
 if(streak===2)showStreak("DOUBLE KILL!");
 else if(streak===3)showStreak("TRIPLE KILL!");
@@ -1532,8 +1613,8 @@ if(v.hp<=0)destroyVehicle(v,attacker);
 }
 function updateVehicleLock(p){
 const onVehicle=!!(p&&p.veh);
-const onFootUnlocked=!onVehicle&&!SAVE.groundLock;
-if(!S||!p||!SAVE.targetLockEnabled||onFootUnlocked){if(S)S.vehicleLock=null;return null;}
+const lockOwned=onVehicle?!!SAVE.vehLock:!!SAVE.groundLock;
+if(!S||!p||!SAVE.targetLockEnabled||!lockOwned){if(S)S.vehicleLock=null;return null;}
 const a=onVehicle?p.veh.yaw:yaw,[fx,fz]=fwd(a);
 let best=null,bestScore=Infinity;
 for(const e of [S.p,...S.bots]){
@@ -1557,7 +1638,7 @@ return Math.atan2(-(target.x-p.x),-(target.z-p.z));
 }
 function updateLockMarker(){
 const el=$("#lockMark");
-if(!el||!S||!S.p||!SAVE.targetLockEnabled||(!S.p.veh&&!SAVE.groundLock)||!S.vehicleLock){if(el)el.style.display="none";return;}
+if(!el||!S||!S.p||!SAVE.targetLockEnabled||(S.p.veh?!SAVE.vehLock:!SAVE.groundLock)||!S.vehicleLock){if(el)el.style.display="none";return;}
 const t=S.vehicleLock;
 const v=new THREE.Vector3(t.x,t.y+2.1,t.z).project(cam);
 if(v.z<0||v.z>1){el.style.display="none";return;}
@@ -1599,6 +1680,33 @@ e.x=Math.max(-R,Math.min(R,e.x));e.z=Math.max(-R,Math.min(R,e.z));
 }
 const fwd=a=>[-Math.sin(a),-Math.cos(a)];
 
+
+function spawnTrailFx(x,y,z){
+  if(!S||!SAVE.fxTrail)return;
+  const cols=[0x55d9ff,0xff6a1a,0xffd23f];
+  const c=cols[(SAVE.fxTrail-1)%cols.length]||0x55d9ff;
+  fxm(x,y+.35,z,c,false,.25,.08,.4);
+}
+function spawnLandFx(x,z){
+  if(!S||!SAVE.fxLand)return;
+  const col=SAVE.fxLand===2?0x88ccff:0xc2b280;
+  fxm(x,.4,z,col,false,.5,3.2,.55);
+}
+function rocketExplode(x,y,z,owner,baseDmg){
+  if(!S)return;
+  fxm(x,y,z,0xff6a1a,false,1.2,16,.9);
+  for(const t of [S.p,...S.bots]){
+    if(!t||!t.alive||t.downed)continue;
+    const d=Math.hypot(t.x-x,t.z-z);
+    if(d<7){const fall=Math.max(0.25,1-d/7);dmg(t,(baseDmg||90)*fall,owner);}
+  }
+}
+function spawnKillFx(x,y,z){
+  if(!S||!SAVE.fxKill)return;
+  const col=SAVE.fxKill===2?0xffd23f:0xff4242;
+  fxm(x,(y||0)+1.2,z,col,false,.6,4.2,.65);
+}
+
 function shoot(e,a){
 if(!e||!S)return;
 const cw=currentWeapon(e);
@@ -1619,6 +1727,7 @@ e.cd=w.rate*(e.pl?1:botRate/sprintMul);
 if(cw.t!==0)e.ammo--;
 e.fl=.07;
 if(S.bul.length>250)S.bul.shift();
+if(w.rocket){const[dx,dz]=fwd(a);const rm=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),new THREE.MeshBasicMaterial({color:0xff6a1a}));rm.position.set(e.x+dx,e.y+1.6,e.z+dz);scene.add(rm);S.bul.push({x:e.x+dx,z:e.z+dz,y:e.y+1.6,vx:dx*w.spd,vz:dz*w.spd,l:0,life:90/w.spd,d:w.dmg*RA[cw.r][2],o:e,m:rm,rocket:true});return;}
 for(let i=0;i<w.pel;i++){
 const locked=e.pl&&S.vehicleLock&&S.vehicleLock.alive&&!S.vehicleLock.downed;
 const aa=locked?a:a+rnd(-w.sp,w.sp),[dx,dz]=fwd(aa),m=new THREE.Mesh(gBul,mBul);
@@ -2350,7 +2459,7 @@ if(e.y>bl.y+.2&&performance.now()-lastDodgeMsg>600){lastDodgeMsg=performance.now
 }
 }
 }
-S.bul=S.bul.filter(b=>{if(b.dead){scene.remove(b.m);if(b.fx===0)boom(b.x,b.z,b.o)}return!b.dead});
+S.bul=S.bul.filter(b=>{if(b.dead){scene.remove(b.m);if(b.rocket){try{rocketExplode(b.x,b.y||1,b.z,b.o,b.d)}catch(_){}}else if(b.fx===0)boom(b.x,b.z,b.o)}return!b.dead});
 S.walls=S.walls.filter(w=>{if(w.hp<=0)scene.remove(w.m);return w.hp>0});
 S.fx=S.fx.filter(f=>{f.t+=dt;const k=f.t/f.life;if(k>=1){scene.remove(f.m);f.m.geometry?.dispose?.();f.m.material?.dispose?.();return false}if(!f.bolt)f.m.scale.setScalar(f.s0+(f.s1-f.s0)*k);f.m.material.opacity=(f.bolt?.9:.6)*(1-k);return true});
 for(const l of S.loot){l.m.rotation.y+=dt*2;l.m.position.y=1+Math.sin(S.t*3+l.x)*.2}
@@ -2384,6 +2493,18 @@ if(CFG.ctf){
 }
 }
 
+
+function cycleSpecTarget(){
+  if(!S||!specMode)return;
+  const list=S.bots.filter(b=>b&&b.alive&&b.isBot);
+  if(!list.length){S.specTarget=null;S.specFree=true;msg('No alive players — free cam');return;}
+  let idx=0;
+  if(S.specTarget){const i=list.indexOf(S.specTarget);idx=(i+1)%list.length;}
+  S.specTarget=list[idx];S.specFree=false;
+  msg('Spectating '+ (S.specTarget.name||'Bot'));
+  const overview=document.getElementById('specOverview');
+  if(overview)overview.textContent='👁 Following '+(S.specTarget.name||'Bot')+' · Alive '+list.length+' · [N] next · [F] free cam';
+}
 function showDeathUI(){
 if(specMode)return;
 const ui=$("#deathUI");
@@ -2392,6 +2513,8 @@ ui.style.display='flex';
 const sb=$("#specBtn"), eb=$("#endBtn");
 if(sb)sb.onclick=()=>{
 specMode=true;
+S.specTarget=null;
+S.specFree=true;
 sprintHeld=!!K.shift;
 ui.style.display='none';
 S.p.stam=100;
@@ -2401,10 +2524,18 @@ S.p.ph='land';
 S.p.invis=true;
 if(S.p.m){
 S.p.m.visible=true;
-S.p.m.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=0.2;}});
+S.p.m.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=0.15;}});
 }
 const ip=$("#invPill");if(ip)ip.style.display='inline-block';
-msg("Spectating — WASD to move, SHIFT to sprint; shooting disabled");
+const nbtn=document.getElementById('specNextBtn');if(nbtn)nbtn.style.display='inline-block';
+const overview=document.getElementById('specOverview');
+if(overview){
+  const alive=S.bots.filter(b=>b&&b.alive&&b.isBot).length;
+  overview.style.display='block';
+  overview.textContent='👁 SPECTATING · Alive: '+(alive+(S.p.alive?0:0))+' · [N] next player · WASD free cam · Click END when done';
+}
+msg("Spectating — WASD free cam · N next player · shooting disabled");
+const nx=document.getElementById('specNextBtn');if(nx)nx.onclick=()=>cycleSpecTarget();
 };
 if(eb)eb.onclick=()=>{
   ui.style.display='none';
@@ -2558,10 +2689,11 @@ const sub=$("#sub");if(sub)sub.textContent=win
 const go=$("#go");if(go)go.textContent="PLAY";
 renderShop();renderCfg();renderLeaderboard();
 const ov=$("#ov");if(ov)ov.style.display="flex";
+const accBtnEnd=$("#lsAccountBtn");if(accBtnEnd)accBtnEnd.style.display="";const lbBtnEnd=$("#lsLeaderboardBtn");if(lbBtnEnd)lbBtnEnd.style.display="";
 const cfg=$("#cfg");if(cfg)cfg.hidden=true;
 const shop=$("#shop");if(shop)shop.hidden=true;
 const htp=$("#htp");if(htp)htp.hidden=true;
-const dui=$("#deathUI");if(dui)dui.style.display='none';
+const dui=$("#deathUI");if(dui)dui.style.display='none';const so=$("#specOverview");if(so)so.style.display='none';const sn=$("#specNextBtn");if(sn)sn.style.display='none';
 showStats(win,pl);
 },900);
 }
@@ -2579,7 +2711,7 @@ if(e===p)e.m.visible=e.alive||specMode;
 else e.m.visible=e.alive;
 if(!e.alive&&!(e===p&&specMode))continue;
 const dx=e.x-(e.lx??e.x),dz=e.z-(e.lz??e.z);
-const d=Math.hypot(dx,dz);e.lx=e.x;e.lz=e.z;e.wk=(e.wk||0)+d*2.4;
+const d=Math.hypot(dx,dz);e.lx=e.x;e.lz=e.z;e.wk=(e.wk||0)+d*2.4;if(e.pl&&SAVE.fxTrail&&e.sprint&&d>0.01&&Math.random()<.4)spawnTrailFx(e.x,e.y,e.z);
 const am=e.ph==="land"?Math.min(1,d*9):0;
 const legMul=(e.sprint?1.7:1);
 u.legL.rotation.x=Math.sin(e.wk)*.8*am*legMul;u.legR.rotation.x=-Math.sin(e.wk)*.8*am*legMul;
@@ -2598,7 +2730,7 @@ const cw=currentWeapon(e);
 const shapeIdx=WP[cw.t].shape;
 u.guns.forEach((q,i)=>q.visible=i===shapeIdx);
 u.acc.color.setHex(RA[cw.r][1]);
-e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.3,-2.0,-1.1,-1.3,-2.2,-1.7][shapeIdx];
+e.fl=(e.fl||0)-.016;u.fl.visible=e.fl>0;u.fl.position.z=[-1.1,-1.6,-1.6,-2.1,-1.3,-2.0,-1.1,-1.3,-2.2,-1.7,-2.0,-1.7,-1.2][shapeIdx]|| -1.5;
 if(e.downed){if(e.m)e.m.rotation.z=Math.PI/2;}else{if(e.m)e.m.rotation.z=0;}
 }
 if(S.vehs)for(const v of S.vehs){v.m.position.set(v.x,v.y||0,v.z);v.m.rotation.y=v.yaw;if(v.m.userData.rotor)v.m.userData.rotor.rotation.y+=v.driver?.6:.04;}
@@ -2618,12 +2750,18 @@ cam.lookAt(p.x+fx*30,p.y+2.6-pitch*4,p.z+fz*30);
 }else if(p.downed){
 cam.position.set(p.x-fx*4,p.y+1.5,p.z-fz*4);
 cam.lookAt(p.x+fx*10,p.y+1,p.z+fz*10);
+}else if(specMode&&S.specTarget&&!S.specFree&&S.specTarget.alive){
+const t=S.specTarget;const[tfx,tfz]=fwd(t.yaw||0);
+cam.position.set(t.x-tfx*9,t.y+5+pitch*6,t.z-tfz*9);
+cam.lookAt(t.x,t.y+1.8,t.z);
 }else{
 cam.position.set(p.x-fx*8,p.y+4+pitch*8,p.z-fz*8);
 cam.lookAt(p.x+fx*14,p.y+2.6-pitch*6,p.z+fz*14);
 }
 ren.render(scene,cam);
-if(!lowPerfMode&&ren.info.render.calls>1000){slowFrames++;if(slowFrames>30){lowPerfMode=true;ren.shadowMap.enabled=false;sun.castShadow=false;}}else{slowFrames=0;}
+
+
+if(!lowPerfMode&&ren.info.render.calls>650){slowFrames++;if(slowFrames>12){lowPerfMode=true;ren.shadowMap.enabled=false;sun.castShadow=false;ren.setPixelRatio(1);}}else if(lowPerfMode){slowFrames=0;}else{slowFrames=0;}
 const k=220/(R*2),st=S.st;
 mmc.clearRect(0,0,220,220);
 mmc.fillStyle="#3b8447";mmc.fillRect(0,0,220,220);
@@ -2725,7 +2863,7 @@ else{last=performance.now();if(!matchMedia("(pointer:coarse)").matches&&ren.domE
 function renderPauseMenu(){
 const fg=$("#pFruitGrid"), wg=$("#pWeaponGrid"), sg=$("#pSkinGrid");
 if(!fg||!wg||!sg)return;
-const lockBtn=$("#pauseTargetLock");if(lockBtn){lockBtn.textContent=SAVE.targetLockEnabled?"ON":"OFF";lockBtn.classList.toggle("on",SAVE.targetLockEnabled);lockBtn.onclick=()=>{SAVE.targetLockEnabled=!SAVE.targetLockEnabled;if(!SAVE.targetLockEnabled&&S)S.vehicleLock=null;store();renderPauseMenu();msg("Target Lock "+(SAVE.targetLockEnabled?"enabled":"disabled"));};}
+const lockSec=$("#pauseTargetLockSection");const lockBtn=$("#pauseTargetLock");const hasAnyLock=!!(SAVE.groundLock||SAVE.vehLock);if(lockSec)lockSec.style.display=hasAnyLock?"":"none";if(lockBtn){lockBtn.textContent=SAVE.targetLockEnabled?"ON":"OFF";lockBtn.classList.toggle("on",SAVE.targetLockEnabled);lockBtn.onclick=()=>{if(!(SAVE.groundLock||SAVE.vehLock))return;SAVE.targetLockEnabled=!SAVE.targetLockEnabled;if(!SAVE.targetLockEnabled&&S)S.vehicleLock=null;store();renderPauseMenu();msg("Target Lock "+(SAVE.targetLockEnabled?"enabled":"disabled"));};}
 renderShop();const pauseMarket=$("#pauseMarket"),mainShop=$("#shop");if(pauseMarket&&mainShop)pauseMarket.innerHTML=mainShop.innerHTML;
 fg.innerHTML="";
 FR.forEach((f,i)=>{
@@ -2773,7 +2911,7 @@ return true;
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();K[k]=true;if(k==="shift")sprintHeld=true;if(!S||!run)return;
 const emotePanel=$("#emotePanel");
 if(emotePanel&&emotePanel.style.display!=="none"&&EMOTE_KEYS[k]){e.preventDefault();playEmote(EMOTE_KEYS[k]);return;}
-if(k==="p"){togglePause();return;}
+if(k==="p"){togglePause();return;}if(specMode&&k==="n"){cycleSpecTarget();return;}if(specMode&&k==="f"){S.specFree=true;S.specTarget=null;msg("Free cam");return;}
 if(k==="b"){toggleEmotes();return;}
 if(paused){if(k==="escape")togglePause();return;}
 if(k===" "){if(S.p.ph==="bus")jump(S.p);else if(!S.p.veh&&!S.p.downed)groundJump(S.p);}
@@ -2794,7 +2932,7 @@ if(k==="f")power(S.p);
 if(k==="i")toggleInvis();
 if(k==="t")toggleScope();
 if(k==="tab"){e.preventDefault();reloadWeapon(S.p);}
-if(k==="m"){toggleMute();return;}
+if(k==="m"){return;}
 if(k>="1"&&k<="9"){const idx=+k-1;if(S.p.inventory[idx]){switchSlot(S.p,idx);}return;}
 if(k==="z"){setPiece(0);build(S.p);}
 if(k==="x"){setPiece(1);build(S.p);}
@@ -2802,7 +2940,7 @@ if(k==="r"){setPiece(2);build(S.p);}
 if(k==="q"){setPiece((S.piece+1)%3);}
 if(k==="b"&&S.p.alive&&!S.p.veh)build(S.p);});
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();K[k]=false;if(k==="shift")sprintHeld=false;});
-let mx=0,my=0;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(document.pointerLockElement){yaw-=e.movementX*.003;pitch=Math.max(-.3,Math.min(.6,pitch+e.movementY*.002))}});
+let mx=0,my=0;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;if(document.pointerLockElement){const st=SAVE.settings||{};const s=(st.sens||1)*.003;const iy=st.invertY?-1:1;yaw-=e.movementX*s;pitch=Math.max(-.3,Math.min(.6,pitch+e.movementY*s*0.66*iy))}});
 function beginPlayerFire(){
 if(!run||paused||!S||!S.p||!S.p.alive||S.p.downed||specMode)return;
 if(S.p.ph==="bus"){jump(S.p);return;}
@@ -2879,6 +3017,35 @@ $("#forfeitBtn").onclick=()=>{
 };
 $("#statsClose").onclick=()=>{const st=$("#statsScreen");if(st)st.style.display='none';const title=$("#statsTitle");if(title)title.textContent="MATCH RESULTS";const close=$("#statsClose");if(close)close.textContent="CONTINUE";};
 const careerBtn=$("#careerBtn");if(careerBtn)careerBtn.onclick=showCareerStats;
+const menuAccountBtn=$("#menuAccountBtn");if(menuAccountBtn)menuAccountBtn.onclick=()=>{const a=document.getElementById('lsAuth');if(a)a.style.display='flex';};
+const menuBoardBtn=$("#menuBoardBtn");if(menuBoardBtn)menuBoardBtn.onclick=()=>{const m=document.getElementById('lsBoardModal');if(m)m.style.display='flex';if(typeof lsLoadBoard==='function')lsLoadBoard();};
+function openSettings(){
+  const scr=document.getElementById('settingsScr');if(!scr)return;
+  const st=SAVE.settings||{};
+  const sens=document.getElementById('setSens'),fov=document.getElementById('setFov');
+  if(sens){sens.value=st.sens||1;document.getElementById('sensVal').textContent=Number(sens.value).toFixed(1);}
+  if(fov){fov.value=st.fov||68;document.getElementById('fovVal').textContent=fov.value;}
+  document.getElementById('setInvertY').checked=!!st.invertY;
+  document.getElementById('setMuteSfx').checked=!!st.muteSfx;
+  document.querySelectorAll('#setGfx button').forEach(b=>{b.style.borderColor=b.dataset.g===(st.gfx||'high')?'#ffb020':'#40516c';});
+  scr.style.display='flex';
+}
+function closeSettings(){
+  const st=SAVE.settings||{};
+  st.sens=parseFloat(document.getElementById('setSens').value)||1;
+  st.fov=parseInt(document.getElementById('setFov').value,10)||68;
+  st.invertY=!!document.getElementById('setInvertY').checked;
+  st.muteSfx=!!document.getElementById('setMuteSfx').checked;
+  SAVE.settings=st;store();applySettings();
+  document.getElementById('settingsScr').style.display='none';
+  msg('Settings saved');
+}
+const menuSettingsBtn=$("#menuSettingsBtn");if(menuSettingsBtn)menuSettingsBtn.onclick=openSettings;
+const setClose=document.getElementById('setClose');if(setClose)setClose.onclick=closeSettings;
+const setSens=document.getElementById('setSens');if(setSens)setSens.oninput=()=>{document.getElementById('sensVal').textContent=Number(setSens.value).toFixed(1);};
+const setFov=document.getElementById('setFov');if(setFov)setFov.oninput=()=>{document.getElementById('fovVal').textContent=setFov.value;};
+document.querySelectorAll('#setGfx button').forEach(b=>b.onclick=()=>{SAVE.settings=SAVE.settings||{};SAVE.settings.gfx=b.dataset.g;document.querySelectorAll('#setGfx button').forEach(x=>x.style.borderColor=x.dataset.g===b.dataset.g?'#ffb020':'#40516c');});
+
 
 function renderShop(){
 setText("#cn",String(SAVE.coins));const d=c=>c?"disabled":"";
@@ -2899,9 +3066,18 @@ o+=`<div class="sc"><b${isCol?' style="color:'+hx6(x.c)+'"':''}>${x.n}</b><butto
 sec("🪖 Helmets",HELMETS,SAVE.helms,SAVE.helm,"h");
 sec("🎒 Backpacks",PACKS,SAVE.packs,SAVE.pack,"k");
 sec("🎨 Gear Colours (helmet & pack)",GCOLS,SAVE.gcols,SAVE.gcol,"c",true);
+o+='</div><h3>✨ Visual Effects</h3><div class="sg">';
+const trails=[{n:"None",p:0},{n:"Cyan Trail",p:400},{n:"Ember Trail",p:500},{n:"Gold Trail",p:800}];
+const lands=[{n:"None",p:0},{n:"Dust Landing",p:350},{n:"Shock Landing",p:600}];
+const kills=[{n:"None",p:0},{n:"Red Flash",p:450},{n:"Gold Burst",p:900}];
+trails.forEach((x,i)=>{const own=i===0||(SAVE.fxTrailOwned||[]).includes(i)||i===SAVE.fxTrail;const eq=SAVE.fxTrail===i;o+=`<div class="sc"><b>${x.n}</b><small>Sprint trail</small><button data-t="fxt" data-i="${i}" ${eq||(!own&&i>0&&SAVE.coins<x.p)?"disabled":""}>${eq?"Equipped":i===0||(SAVE.fxTrailOwned||[]).includes(i)?"Equip":"Buy 🪙"+x.p}</button></div>`;});
+lands.forEach((x,i)=>{const owned=(SAVE.fxLandOwned||[]).includes(i)||i===0;const eq=SAVE.fxLand===i;o+=`<div class="sc"><b>${x.n}</b><small>Landing effect</small><button data-t="fxl" data-i="${i}" ${eq||(!owned&&i>0&&SAVE.coins<x.p)?"disabled":""}>${eq?"Equipped":owned?"Equip":"Buy 🪙"+x.p}</button></div>`;});
+kills.forEach((x,i)=>{const owned=(SAVE.fxKillOwned||[]).includes(i)||i===0;const eq=SAVE.fxKill===i;o+=`<div class="sc"><b>${x.n}</b><small>Elimination effect</small><button data-t="fxk" data-i="${i}" ${eq||(!owned&&i>0&&SAVE.coins<x.p)?"disabled":""}>${eq?"Equipped":owned?"Equip":"Buy 🪙"+x.p}</button></div>`;});
 o+='</div><h3>🎯 Target Lock</h3><div class="sg">';
 const lockOwned=!!SAVE.groundLock;
-o+=`<div class="sc"><b>On-foot Target Lock</b><small>Automatically locks an enemy in front of you. Vehicle target lock is always free in every vehicle.</small><button data-t="gl" ${lockOwned?"disabled":(SAVE.coins<15000?"disabled":"")}>${lockOwned?"Unlocked":"Buy 🪙15,000"}</button></div>`;
+const vehLockOwned=!!SAVE.vehLock;
+o+=`<div class="sc"><b>On-foot Target Lock</b><small>Automatically locks an enemy in front of you while on foot.</small><button data-t="gl" ${lockOwned?"disabled":(SAVE.coins<15000?"disabled":"")}>${lockOwned?"Unlocked":"Buy 🪙15,000"}</button></div>`;
+o+=`<div class="sc"><b>Vehicle Target Lock</b><small>Assisted targeting while driving or riding in any vehicle.</small><button data-t="vl" ${vehLockOwned?"disabled":(SAVE.coins<10000?"disabled":"")}>${vehLockOwned?"Unlocked":"Buy 🪙10,000"}</button></div>`;
 o+='</div><h3>🚗 Vehicles</h3><div class="sg">';
 VEH.forEach((v,i)=>{const own=SAVE.vehs.includes(i),eq=SAVE.veh===i;
 const availability=v.multiplayerOnly?"Team modes only · ":"All modes · ";
@@ -2917,6 +3093,10 @@ const pmShop=$("#pauseMarket");if(pmShop&&paused)pmShop.innerHTML=$("#shop").inn
 }
 function handleShopPurchaseClick(e){const b=e.target.closest("button");if(!b||b.disabled)return;const t=b.dataset.t,i=b.dataset.i;
 if(t==="gl"){if(SAVE.groundLock||SAVE.coins<15000)return;SAVE.coins-=15000;SAVE.groundLock=true;msg("🎯 On-foot Target Lock unlocked!");}
+else if(t==="vl"){if(SAVE.vehLock||SAVE.coins<10000)return;SAVE.coins-=10000;SAVE.vehLock=true;msg("🎯 Vehicle Target Lock unlocked!");}
+else if(t==="fxt"){const idx=+i;const prices=[0,400,500,800];if(!(SAVE.fxTrailOwned||[]).includes(idx)&&idx>0){if(SAVE.coins<(prices[idx]||9999))return;SAVE.coins-=prices[idx];SAVE.fxTrailOwned=SAVE.fxTrailOwned||[];SAVE.fxTrailOwned.push(idx);}SAVE.fxTrail=idx;msg("Trail equipped");}
+else if(t==="fxl"){const idx=+i;const prices=[0,350,600];if(!(SAVE.fxLandOwned||[]).includes(idx)&&idx>0){if(SAVE.coins<(prices[idx]||9999))return;SAVE.coins-=prices[idx];SAVE.fxLandOwned=SAVE.fxLandOwned||[];SAVE.fxLandOwned.push(idx);}SAVE.fxLand=idx;msg("Landing effect equipped");}
+else if(t==="fxk"){const idx=+i;const prices=[0,450,900];if(!(SAVE.fxKillOwned||[]).includes(idx)&&idx>0){if(SAVE.coins<(prices[idx]||9999))return;SAVE.coins-=prices[idx];SAVE.fxKillOwned=SAVE.fxKillOwned||[];SAVE.fxKillOwned.push(idx);}SAVE.fxKill=idx;msg("Kill effect equipped");}
 else if(t==="f"){const idx=+i;if(!SAVE.fruits.includes(idx)){if(SAVE.coins<PR[idx])return;SAVE.coins-=PR[idx];SAVE.fruits.push(idx)}SAVE.eq=idx}
 else if(t==="s"){const idx=+i;if(!SAVE.starters.includes(idx)){if(SAVE.coins<START[idx].p)return;SAVE.coins-=START[idx].p;SAVE.starters.push(idx)}SAVE.starter=idx}
 else if(t==="v"){const idx=+i;if(!VEH[idx])return;if(!SAVE.vehs.includes(idx)){if(SAVE.coins<VEH[idx].price)return;SAVE.coins-=VEH[idx].price;SAVE.vehs.push(idx)}SAVE.veh=idx;if(VEH[idx].multiplayerOnly)msg("Selected! This vehicle spawns in team modes only.");}
@@ -3030,6 +3210,7 @@ $("#shopb").onclick=()=>{const s=$("#shop"),c=$("#cfg"),h=$("#htp");if(!s)return
 $("#htpb").onclick=()=>{const h=$("#htp"),c=$("#cfg"),s=$("#shop");if(!h)return;h.hidden=!h.hidden;if(!h.hidden){if(c)c.hidden=true;if(s)s.hidden=true;}};
 
 $("#startBtn").onclick=()=>{
+const accBtn=$("#lsAccountBtn");if(accBtn)accBtn.style.display="none";const lbBtn=$("#lsLeaderboardBtn");if(lbBtn)lbBtn.style.display="none";const bm=$("#lsBoardModal");if(bm)bm.style.display="none";
 const ov=$("#ov");if(ov)ov.style.display="none";
 const sc=$("#statsScreen");if(sc)sc.style.display="none";
 const statsTitle=$("#statsTitle");if(statsTitle)statsTitle.textContent="MATCH RESULTS";
@@ -3039,6 +3220,14 @@ lowPerfMode=false;slowFrames=0;paused=false;specMode=false;deathPlacement=0;scop
 const pm=$("#pauseMenu");if(pm)pm.style.display="none";
 ren.shadowMap.enabled=true;sun.castShadow=true;
 newGame();setPiece(0);run=true;
+{
+  const mp=MAPS.find(m=>m.id===CFG.map);
+  if(mp&&(mp.obs==="buildings"||mp.dens>80)){
+    lowPerfMode=true;ren.shadowMap.enabled=false;sun.castShadow=false;ren.setPixelRatio(Math.min(devicePixelRatio,1.15));
+  }else{
+    lowPerfMode=false;ren.shadowMap.enabled=true;sun.castShadow=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  }
+}
 cam.fov=70;cam.updateProjectionMatrix();
 if(!matchMedia("(pointer:coarse)").matches&&ren.domElement.requestPointerLock)try{ren.domElement.requestPointerLock()}catch(_){}
 };
@@ -3054,7 +3243,8 @@ if(loadPct>=100){
 clearInterval(loadInterval);
 setTimeout(()=>{
 if(loadScr){loadScr.style.opacity=0;setTimeout(()=>loadScr.style.display="none",600);}
-const ms=document.getElementById("modeScr");if(ms)ms.style.display="flex";
+const gate=document.getElementById("lsGateway");
+if(gate){gate.style.display="flex";}
 },350);
 }
 },80);
@@ -3125,8 +3315,8 @@ function renderTeamShop(){
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S)run=false;}else{last=performance.now();if(S&&!S.over)run=true;}});
 
-let _muted=false;
-try{_muted=localStorage.getItem('leristrike_mute')==='1'}catch(_){}
+let _muted=true;
+try{_muted=true}catch(_){}
 const MUSIC={
 ctx:null,musicGain:null,compressor:null,playing:false,
 muted:_muted,
@@ -3184,15 +3374,9 @@ if(MUSIC.hatPattern[h16])playHat(now,h16===14);
 if(MUSIC.snarePattern[h16])playSnare(now);
 MUSIC.step++;
 }
-function startMusic(){
-if(!initAudio())return;
-if(MUSIC.playing)return;
-const go=()=>{MUSIC.playing=true;MUSIC.musicGain.gain.value=MUSIC.muted?0:.16;if(MUSIC.timer)clearInterval(MUSIC.timer);MUSIC.timer=setInterval(musicTick,60/MUSIC.bpm/4*1000);};
-if(MUSIC.ctx.state==='suspended'){MUSIC.ctx.resume().then(go).catch(e=>console.warn('[music] resume failed:',e));}
-else{go();}
-}
+function startMusic(){/* music removed */}
 function stopMusic(){MUSIC.playing=false;if(MUSIC.timer){clearInterval(MUSIC.timer);MUSIC.timer=null;}}
-function toggleMute(){MUSIC.muted=!MUSIC.muted;try{localStorage.setItem('leristrike_mute',MUSIC.muted?'1':'0')}catch(_){}if(MUSIC.musicGain)MUSIC.musicGain.gain.value=MUSIC.muted?0:.16;const btn=document.getElementById('musicB');if(btn)btn.textContent=MUSIC.muted?'🔇':'🔊';}
+function toggleMute(){/* music removed */}
 
 let __audioUnlocked=false;
 document.addEventListener('click',()=>{if(__audioUnlocked)return;__audioUnlocked=true;if(!MUSIC.ctx)initAudio();if(MUSIC.ctx&&MUSIC.ctx.state==='suspended')MUSIC.ctx.resume().catch(()=>{});},{capture:true});
@@ -3341,7 +3525,10 @@ function useNearbyZipline(e){
 const _placeObstaclesZiplineBase=placeObstacles;
 placeObstacles=function(mp){
  _placeObstaclesZiplineBase(mp);
- decorateExistingBuildings();
+ // Skip expensive rooftop facade meshes on heavy maps to reduce lag
+ if(!(mp&&mp.obs==="buildings"&&(mp.dens||0)>45)){
+   decorateExistingBuildings();
+ }else if(Math.random()<0){decorateExistingBuildings();}
  addZiplineNetwork();
 };
 
@@ -3381,8 +3568,9 @@ if(_mb){_mb.onclick=toggleMute;_mb.textContent=MUSIC.muted?'🔇':'🔊';}
 
 renderShop();renderCfg();renderLeaderboard();
 const ttl=$("#ttl");if(ttl)ttl.textContent="LERISTRIKE";
-const ov=$("#ov");if(ov)ov.style.display="flex";
+const ov=$("#ov");if(ov)ov.style.display="none";
 buildWorld();
+try{applySettings()}catch(_){}
 requestAnimationFrame(frame);
 
 // ===== LERISTRIKE ONLINE ACCOUNTS + GLOBAL LEADERBOARD =====
@@ -3398,7 +3586,7 @@ async function lsInit(){
  try{
   if(!window.supabase){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
   lsSupabase=window.supabase.createClient(LS_SUPABASE_URL,LS_SUPABASE_KEY);
-  const {data}=await lsSupabase.auth.getSession();lsUser=data.session?.user||null;lsRefreshAuthUI();
+  const {data}=await lsSupabase.auth.getSession();lsUser=data.session?.user||null;try{loadCareerForCurrentAccount()}catch(_){}lsRefreshAuthUI();
   if(lsUser)lsLoadBoard();
  }catch(e){lsStatus('Could not connect. Check your internet and Supabase setup.');}
 }
@@ -3415,7 +3603,7 @@ async function lsSignup(){
  const {data,error}=await lsSupabase.auth.signUp({email:lsEmailForUsername(u),password:p,options:{data:{username:u}}});
  if(error)return lsStatus(error.message);
  if(!data.session){return lsStatus('Account created. In Supabase, turn OFF email confirmations under Authentication → Providers → Email, then try signing up again.');}
- lsUser=data.user;lsRefreshAuthUI();lsStatus('Account created! Welcome to Leristrike.');await lsLoadBoard();lsEl('lsAuth').style.display='none';lsRenderOnlinePanel('play');
+ try{saveCareerForCurrentAccount()}catch(_){}lsUser=data.user;try{loadCareerForCurrentAccount()}catch(_){}lsRefreshAuthUI();lsStatus('Account created! Welcome to Leristrike.');await lsLoadBoard();if(typeof lsEnterOnlineHub==='function')lsEnterOnlineHub(); else {lsEl('lsAuth').style.display='none'; if(lsHome){lsHome.style.display='block';lsRenderOnlinePanel('play');}}
 }
 async function lsLogin(){
  if(!lsSupabase)return lsStatus('Connecting to online services…');
@@ -3423,15 +3611,15 @@ async function lsLogin(){
  if(!lsSafeName(u)||!p)return lsStatus('Enter your username and password.');
  lsStatus('Logging in…');const {data,error}=await lsSupabase.auth.signInWithPassword({email:lsEmailForUsername(u),password:p});
  if(error)return lsStatus('Login failed. Check your username and password.');
- lsUser=data.user;lsRefreshAuthUI();lsStatus('Logged in successfully.');await lsLoadBoard();lsEl('lsAuth').style.display='none';lsRenderOnlinePanel('play');
+ try{saveCareerForCurrentAccount()}catch(_){}lsUser=data.user;try{loadCareerForCurrentAccount()}catch(_){}lsRefreshAuthUI();lsStatus('Logged in successfully.');await lsLoadBoard();if(typeof lsEnterOnlineHub==='function')lsEnterOnlineHub(); else {lsEl('lsAuth').style.display='none'; if(lsHome){lsHome.style.display='block';lsRenderOnlinePanel('play');}}
 }
-async function lsLogout(){if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;lsRefreshAuthUI();lsStatus('You are logged out.');lsEl('lsAuth').style.display='flex';}
+async function lsLogout(){try{saveCareerForCurrentAccount()}catch(_){}if(lsSupabase)await lsSupabase.auth.signOut();lsUser=null;try{loadCareerForCurrentAccount()}catch(_){}lsRefreshAuthUI();lsStatus('You are logged out.');if(lsHome)lsHome.style.display='none';lsEl('lsAuth').style.display='flex';}
 async function lsLoadBoard(){
- const box=lsEl('lsOnlineBoard');if(!lsSupabase)return;
+ const box=lsEl('lsOnlineBoard');if(!lsSupabase||!box)return;
  box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Loading players…</p>';
  const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);
  if(error){box.innerHTML='<b>🌍 GLOBAL LEADERBOARD</b><p>Leaderboard setup is not finished yet. Run the SQL setup supplied with this game.</p>';return;}
- box.innerHTML='<b>🌍 GLOBAL TOP 50</b>'+(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.style.visibility='hidden'" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><span>${Number(r.points)||0} pts</span><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'<p>No players yet. Be the first!</p>';
+ box.innerHTML='<b>🌍 GLOBAL TOP 50</b>'+(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;64&quot;><rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;%2325364c&quot;/><text x=&quot;50%&quot; y=&quot;58%&quot; text-anchor=&quot;middle&quot; font-size=&quot;28&quot; fill=&quot;white&quot;>👤</text></svg>')" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><span>${Number(r.points)||0} pts</span><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'<p>No players yet. Be the first!</p>';
 }
 async function lsSubmitMatch(win,place,kills){
  if(!lsSupabase||!lsUser)return;
@@ -3441,22 +3629,47 @@ async function lsSubmitMatch(win,place,kills){
  const {error}=await lsSupabase.rpc('ls_submit_match',{p_eliminations:elims,p_won:!!win,p_placement:pos,p_points:points});
  if(error)console.warn('Online match score was not saved:',error.message);else lsLoadBoard();
 }
-lsEl('lsAccountBtn').addEventListener('click',()=>{lsEl('lsAuth').style.display='flex';if(lsUser)lsLoadBoard();});
-lsEl('lsClose').addEventListener('click',()=>{lsEl('lsAuth').style.display='none';if(lsUser&&lsHome.style.display==='block')lsRenderOnlinePanel('play');});
-lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);lsEl('lsRefresh').addEventListener('click',lsLoadBoard);
+lsEl('lsAccountBtn').addEventListener('click',()=>{lsEl('lsAuth').style.display='flex';});
+lsEl('lsLeaderboardBtn').addEventListener('click',()=>{const m=lsEl('lsBoardModal');if(m)m.style.display='flex';lsLoadBoard();});
+lsEl('lsBoardClose').addEventListener('click',()=>{const m=lsEl('lsBoardModal');if(m)m.style.display='none';});
+lsEl('lsRefresh').addEventListener('click',lsLoadBoard);
+lsEl('lsClose').addEventListener('click',()=>{lsEl('lsAuth').style.display='none';if(lsUser){if(lsHome)lsHome.style.display='none';const ms=document.getElementById('modeScr');if(ms)ms.style.display='flex';}else{if(lsHome)lsHome.style.display='none';if(lsGate)lsGate.style.display='flex';}});
+lsEl('lsSignup').addEventListener('click',lsSignup);lsEl('lsLogin').addEventListener('click',lsLogin);lsEl('lsLogout').addEventListener('click',lsLogout);// lsRefresh removed — leaderboard is separate from account
 // Save one result per completed match to the signed-in player's online profile.
 const lsOriginalEnd=end;
 end=function(win,pl){const wasOver=!!(S&&S.over);lsOriginalEnd(win,pl);if(!wasOver){const place=Number.isFinite(S.playerFinishPlace)?S.playerFinishPlace:(Number.isFinite(pl)?pl:(win?1:99));lsSubmitMatch(!!win,place,S.kills);}};
 
 // Server choice and online hub
 const lsGate=document.getElementById('lsGateway'),lsHome=document.getElementById('lsOnlineHome');
-document.getElementById('lsLocalChoice').onclick=()=>{lsGate.style.display='none';document.getElementById('modeScr').style.display='flex';};
-document.getElementById('lsOnlineChoice').onclick=()=>{lsGate.style.display='none';lsHome.style.display='block';document.getElementById('lsAuth').style.display='flex';};
-document.getElementById('lsOnlineBack').onclick=()=>{lsHome.style.display='none';lsGate.style.display='flex';};
-document.getElementById('lsOnlineProfileBtn').onclick=()=>{document.getElementById('lsAuth').style.display='flex';};
-function lsRenderOnlinePanel(panel){const c=document.getElementById('lsOnlineContent');document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='account'){c.innerHTML='<h2>👤 ACCOUNT SETTINGS</h2><p>Manage your username, profile picture, password and sign-in.</p><button id="lsHubAccount">OPEN ACCOUNT SETTINGS</button>';document.getElementById('lsHubAccount').onclick=()=>{document.getElementById('lsAuth').style.display='flex';};}else if(panel==='board'){c.innerHTML='<h2>🏆 GLOBAL LEADERBOARD</h2><div id="lsHubBoard">Loading players…</div>';lsLoadBoardInto(document.getElementById('lsHubBoard'));}else if(panel==='stats'){c.innerHTML='<h2>📊 YOUR ONLINE STATS</h2><div id="lsHubStats">Loading…</div>';lsLoadStats(document.getElementById('lsHubStats'));}else if(panel==='play'){c.innerHTML='<h2>▶ PLAY</h2><p>Choose a game mode to continue.</p><button id="lsHubStartLocal">CHOOSE GAME MODE</button>';document.getElementById('lsHubStartLocal').onclick=()=>{lsHome.style.display='none';document.getElementById('modeScr').style.display='flex';};}else if(panel==='shop'){c.innerHTML='<h2>🛒 SHOP</h2><p>Open the game shop to browse weapons, fruits, outfits and vehicles.</p><button id="lsHubShop">OPEN SHOP</button>';document.getElementById('lsHubShop').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('shopb').click();};}else{c.innerHTML='<h2>❓ HOW TO PLAY</h2><p>Learn the controls, movement, combat, vehicles, bombs, building and team rules.</p><button id="lsHubHelp">OPEN HOW TO PLAY</button>';document.getElementById('lsHubHelp').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('htpb').click();};}}
+function lsEnterOnlineHub(){
+  // Online hub screen removed — go straight to game mode select
+  if(lsGate)lsGate.style.display='none';
+  if(lsHome)lsHome.style.display='none';
+  const auth=document.getElementById('lsAuth');if(auth)auth.style.display='none';
+  const ms=document.getElementById('modeScr');if(ms)ms.style.display='flex';
+}
+function lsRequireOnlineAuth(){
+  if(lsGate)lsGate.style.display='none';
+  if(lsHome)lsHome.style.display='none';
+  const auth=document.getElementById('lsAuth');if(auth)auth.style.display='flex';
+}
+document.getElementById('lsLocalChoice').onclick=()=>{
+  if(lsGate)lsGate.style.display='none';
+  if(lsHome)lsHome.style.display='none';
+  const auth=document.getElementById('lsAuth');if(auth)auth.style.display='none';
+  document.getElementById('modeScr').style.display='flex';
+};
+document.getElementById('lsOnlineChoice').onclick=()=>{
+  if(lsUser){lsEnterOnlineHub();}
+  else{lsRequireOnlineAuth();}
+};
+const _lsOnlineBack=document.getElementById('lsOnlineBack');
+if(_lsOnlineBack)_lsOnlineBack.onclick=()=>{if(lsHome)lsHome.style.display='none';const auth=document.getElementById('lsAuth');if(auth)auth.style.display='none';if(lsGate)lsGate.style.display='flex';};
+const _lsOnlineProfileBtn=document.getElementById('lsOnlineProfileBtn');
+if(_lsOnlineProfileBtn)_lsOnlineProfileBtn.onclick=()=>{document.getElementById('lsAuth').style.display='flex';};
+function lsRenderOnlinePanel(panel){const c=document.getElementById('lsOnlineContent');document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='account'){c.innerHTML='<h2>👤 ACCOUNT SETTINGS</h2><p>Edit username, password, profile picture (shown on the leaderboard), log out, or delete your account.</p><button id="lsHubAccount">OPEN ACCOUNT SETTINGS</button>';document.getElementById('lsHubAccount').onclick=()=>{document.getElementById('lsAuth').style.display='flex';};}else if(panel==='board'){c.innerHTML='<h2>🏆 GLOBAL LEADERBOARD</h2><div id="lsHubBoard">Loading players…</div>';lsLoadBoardInto(document.getElementById('lsHubBoard'));}else if(panel==='stats'){c.innerHTML='<h2>📊 YOUR ONLINE STATS</h2><div id="lsHubStats">Loading…</div>';lsLoadStats(document.getElementById('lsHubStats'));}else if(panel==='play'){c.innerHTML='<h2>▶ PLAY</h2><p>Choose a game mode to continue.</p><button id="lsHubStartLocal">CHOOSE GAME MODE</button>';document.getElementById('lsHubStartLocal').onclick=()=>{lsHome.style.display='none';document.getElementById('modeScr').style.display='flex';};}else if(panel==='shop'){c.innerHTML='<h2>🛒 SHOP</h2><p>Open the game shop to browse weapons, fruits, outfits and vehicles.</p><button id="lsHubShop">OPEN SHOP</button>';document.getElementById('lsHubShop').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('shopb').click();};}else{c.innerHTML='<h2>❓ HOW TO PLAY</h2><p>Learn the controls, movement, combat, vehicles, bombs, building and team rules.</p><button id="lsHubHelp">OPEN HOW TO PLAY</button>';document.getElementById('lsHubHelp').onclick=()=>{lsHome.style.display='none';document.getElementById('ov').style.display='flex';document.getElementById('htpb').click();};}}
 document.querySelectorAll('#lsOnlineHome nav button').forEach(b=>b.onclick=()=>lsRenderOnlinePanel(b.dataset.panel));
-async function lsLoadBoardInto(el){if(!el||!lsSupabase)return;const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);if(error){el.textContent='Could not load leaderboard: '+error.message;return;}el.innerHTML=(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.style.visibility='hidden'" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><b>${Number(r.points)||0} pts</b><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'No players yet.';}
+async function lsLoadBoardInto(el){if(!el||!lsSupabase)return;const {data,error}=await lsSupabase.from('ls_public_leaderboard').select('username,avatar_url,points,eliminations,wins,matches').order('points',{ascending:false}).limit(50);if(error){el.textContent='Could not load leaderboard: '+error.message;return;}el.innerHTML=(data||[]).map((r,i)=>`<div class="lsBoardRow"><b>#${i+1}</b><img src="${r.avatar_url||''}" onerror="this.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;64&quot;><rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;%2325364c&quot;/><text x=&quot;50%&quot; y=&quot;58%&quot; text-anchor=&quot;middle&quot; font-size=&quot;28&quot; fill=&quot;white&quot;>👤</text></svg>')" alt=""><span>${String(r.username).replace(/[&<>"']/g,'')}</span><b>${Number(r.points)||0} pts</b><small>${Number(r.wins)||0} wins · ${Number(r.eliminations)||0} elims</small></div>`).join('')||'No players yet.';}
 async function lsLoadStats(el){if(!el||!lsSupabase||!lsUser)return;if(!lsUser){el.textContent='Sign in to see your stats.';return;}const {data,error}=await lsSupabase.from('ls_players').select('points,eliminations,wins,matches,best_placement').eq('id',lsUser.id).single();if(error){el.textContent=error.message;return;}el.innerHTML=`<h3>${Number(data.points)||0} POINTS</h3><p>${data.eliminations} eliminations · ${data.wins} victories · ${data.matches} matches · Best placement: ${data.best_placement??'—'}</p>`;}
 async function lsSaveUsername(){const u=lsEl('lsEditUsername').value.trim();if(!lsSafeName(u))return lsStatus('Username must be 3–18 letters, numbers or underscores.');const {error}=await lsSupabase.rpc('ls_update_username',{p_username:u});if(error)return lsStatus(error.message+' (Run the profile SQL add-on.)');const {data}=await lsSupabase.auth.updateUser({data:{username:u}});if(data?.user)lsUser=data.user;lsRefreshAuthUI();lsStatus('Username updated.');await lsLoadBoard();}
 async function lsSavePassword(){const p=lsEl('lsNewPassword').value;if(p.length<8)return lsStatus('Password must be at least 8 characters.');const {error}=await lsSupabase.auth.updateUser({password:p});if(error)return lsStatus(error.message);lsEl('lsNewPassword').value='';lsStatus('Password changed successfully.');}
